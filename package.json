@@ -10,5 +10,8 @@
     "check:js": "node scripts/check-js.mjs",
     "test:js": "node scripts/check-js.mjs && node --test tests/*.test.js",
     "test": "npm run test:js"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.60.0"
   }
 }

@@ -23,7 +23,7 @@ import {
 } from "./core/dom.js";
 import { loadSettings, loadTheme, nextTheme, saveSettings, saveTheme } from "./core/settings.js";
 import { createPersonSegmenter } from "./engines/mediapipe.js";
-import { ENGINES, FALLBACK_ENGINE_ID, SERVER_ENGINE, defaultEngineId, engineById } from "./engines/registry.js";
+import { ENGINES, FALLBACK_ENGINE_ID, SERVER_ENGINE, defaultEngineId, engineById, engineFromUrl } from "./engines/registry.js";
 import { createGlide } from "./glide.js";
 import {
   ROI_COLORS,
@@ -233,6 +233,8 @@ function yoloAvailable() {
   return state.serverAvailable && state.yoloStatus !== "error";
 }
 
+const urlEngine = engineFromUrl(location.search);
+
 function resolveEngine(id) {
   if (id === "server") {
     return yoloAvailable() ? "server" : defaultEngineId(false);
@@ -244,8 +246,11 @@ function resolveEngine(id) {
 }
 
 function renderEngineList() {
+  const listed = state.engineId && !ENGINES.some((engine) => engine.id === state.engineId)
+    ? [...ENGINES, engineById(state.engineId)]
+    : ENGINES;
   els.engineList.replaceChildren(
-    ...ENGINES.map((engine) => {
+    ...listed.map((engine) => {
       const disabled = engine.id === "server" && !yoloAvailable();
       const tags = [...(engine.tags || [])];
       let description = engine.description;
@@ -2318,7 +2323,7 @@ async function boot() {
   wireKeys();
   updateTally();
   syncTransport();
-  state.engineId = resolveEngine(settings.engine);
+  state.engineId = urlEngine && urlEngine !== "server" ? urlEngine : resolveEngine(urlEngine || settings.engine);
   renderEngineList();
   updateEngineUi();
   requestAnimationFrame(renderLoop);
@@ -2334,7 +2339,7 @@ async function boot() {
     }
     copilot.loadCatalog();
   }
-  state.engineId = resolveEngine(settings.engine);
+  state.engineId = urlEngine && urlEngine !== "server" ? urlEngine : resolveEngine(urlEngine || settings.engine);
   renderEngineList();
   updateEngineUi();
   copilot.renderThread();
