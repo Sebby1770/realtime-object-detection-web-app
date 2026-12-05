@@ -1,10 +1,10 @@
-# Architecture (v3.0)
+# Architecture (v3.1)
 
 Realtime Detection is one page that runs in two places. GitHub Pages serves it as static files and detection runs in the tab. The local FastAPI server serves the same `index.html` and adds YOLOv8, the virtual camera bridge, and the copilot. There is no build step: the browser loads ES modules from `static/` directly.
 
 ```
                  ┌──────────────── browser tab ────────────────┐
- camera / still ─┤ capture canvas ─┬─► browser engine ──────────┤─► detection JSON ─► monitor, zones, session, diary
+ camera / file  ─┤ capture canvas ─┬─► browser engine ──────────┤─► detection JSON ─► monitor, zones, session, diary
  synthetic feed  │                 │   (MediaPipe / TF.js)      │
                  │                 └─► WebSocket ───────────────┼──► FastAPI /ws/detect ─► YOLOv8 + tracker
                  │ studio canvas ◄── person mask / box mask     │
@@ -52,6 +52,8 @@ Every engine produces the same payload, so nothing downstream knows or cares whi
 | Module | Job |
 |---|---|
 | `app.js` | Orchestrator: sources, the detection loop, the render loop, zones, studio wiring, session views, commands and shortcuts |
+| `local-video.js` | Loads a playable local clip and releases its object URL when the source closes |
+| `image-review.js`, `ui/image-review.js` | Serial image queue, cancellation, per-file results, thumbnail selection and JSON export |
 | `core/dom.js` | `h()` element builder (text nodes only, never `innerHTML`), downloads, time stamps |
 | `core/settings.js` | Validated, versioned settings store. Migrates 2.x settings. Pure, with injected storage |
 | `engines/registry.js` | The engine list, the default (EfficientDet-Lite0 without a server), and the fallback (COCO-SSD Lite) |
@@ -71,8 +73,8 @@ Every engine produces the same payload, so nothing downstream knows or cares whi
 
 ### Two loops
 
-- **Detection loop** (`tick`): runs at the chosen detections per second. It draws the source into the capture canvas at the processing width, then either runs the browser engine or sends a JPEG over the WebSocket (one frame in flight at a time). Stills run once per change instead.
-- **Render loop** (`renderFrame`): runs on `requestAnimationFrame`. It composites the studio picture, steps the glide, draws the overlay and heatmap, and updates the tally. While an output (clean feed, recording, or virtual camera) is running, a 40 ms timer takes over if animation frames stop, which browsers do for covered windows.
+- **Detection loop** (`tick`): runs at the chosen detections per second. It draws the source into the capture canvas at the processing width, then either runs the browser engine or sends a JPEG over the WebSocket (one frame in flight at a time). Stills run once per change. A paused video runs once after a seek or an inference setting change. Reading independent photos leaves live tracks and session counters intact.
+- **Render loop** (`renderFrame`): runs on `requestAnimationFrame` while a source is attached. It composites the studio picture, steps the glide, draws the overlay and heatmap, and updates the tally. While an output (clean feed, recording, or virtual camera) is running, a 40 ms timer takes over if animation frames stop, which browsers do for covered windows.
 
 ### Studio masks
 
@@ -96,7 +98,7 @@ Both go through the same compositor. Invisible fills the person region from the 
 
 ### WebSocket protocol
 
-Client to server: binary JPEG frames; `{"type": "config", "confidence", "classes"}`; `{"type": "roi_alert"}`.
+The client sends binary JPEG frames, configuration messages, zone alerts and `{"type":"reset_tracks"}`. Resetting the tracker after a seek preserves the open connection’s filters and session totals.
 
 Server to client: `detections` (above), `config_ack`, `roi_alert_ack`, `throttled` (the client ignores it), `dropped`, and `error` (with `code: "model_unavailable"` when YOLO cannot load; the page switches to a browser engine).
 

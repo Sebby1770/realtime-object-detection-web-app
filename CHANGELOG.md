@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.1.0 — 2026-12-06
+
+- Start a browser-only workspace with `python3 -m app --browser` using Python’s standard library.
+- Open a local video, pause it on a frame, seek through the timeline or replay it with either detection runtime.
+- Review multiple images individually, retry failed files and export their boxes, labels and confidence scores as JSON. Changing engines or filters rechecks the images.
+- Drop files on the monitor, compare confidence scores in the inspector and save detections for the displayed frame.
+- Isolate tracking across sources and seeks. Late browser or server responses can no longer attach an old result to a new frame source.
+
 ## 3.0.0 — 2026-11-06
 
 A new interface and a deeper engine. Everything from 2.8 is still here.

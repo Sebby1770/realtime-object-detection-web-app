@@ -81,7 +81,8 @@ export function createMediaPipeDetector({ id, label, short, description, tags })
             module.ObjectDetector.createFromOptions(fileset, {
               baseOptions: { modelAssetPath: DETECTOR_MODELS[id], delegate: device },
               runningMode: "VIDEO",
-              scoreThreshold: 0.1,
+              // Keep candidates down to the lowest confidence offered by the slider.
+              scoreThreshold: 0.05,
               maxResults: 40,
             }),
           );
@@ -191,8 +192,10 @@ export function createPersonSegmenter() {
       maskCanvas.width = width;
       maskCanvas.height = height;
       imageData = new ImageData(width, height);
-      previous = new Float32Array(width * height);
+      previous = null;
     }
+    // The first mask after a source change has no earlier frame to blend with.
+    if (!previous) previous = new Float32Array(values);
     const pixels = imageData.data;
     for (let index = 0; index < values.length; index += 1) {
       // Temporal smoothing keeps hair and shoulders from shimmering.
@@ -253,6 +256,9 @@ export function createPersonSegmenter() {
   return {
     load,
     segment,
+    resetMask() {
+      previous = null;
+    },
     coverage,
     coverageBands,
     get ready() {

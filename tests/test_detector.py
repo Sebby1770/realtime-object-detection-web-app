@@ -64,7 +64,7 @@ def test_health_reports_version() -> None:
     assert response.status_code == 200
     assert response.json()["status"] == "ok"
     payload = response.json()
-    assert payload["version"] == app.__version__ == "3.0.0"
+    assert payload["version"] == app.__version__
     assert main.APP_VERSION == app.__version__
     assert set(payload["model"]) == {"name", "loaded", "mock", "error", "warmup_ms"}
     assert payload["features"]["copilot"] is True
@@ -348,7 +348,9 @@ def test_index_served_from_repo_root() -> None:
     response = client.get("/")
     assert response.status_code == 200
     assert "Realtime Detection" in response.text
-    assert "Go invisible" in response.text
+    assert 'data-action="studio.goInvisible"' in response.text
+    assert 'data-action="source.video"' in response.text
+    assert 'id="imageReview"' in response.text
     assert "Copilot" in response.text
     assert "ChatGPT" in response.text
     assert "Claude" in response.text
@@ -543,6 +545,31 @@ def test_websocket_reports_model_unavailable(monkeypatch: pytest.MonkeyPatch) ->
         websocket.send_bytes(b"frame-1")
         message = websocket.receive_json()
     assert message == {"type": "error", "code": "model_unavailable", "message": "Ultralytics is not installed."}
+
+
+def test_websocket_seek_resets_tracks_but_keeps_session_and_filters(monkeypatch: pytest.MonkeyPatch) -> None:
+    import cv2
+    import numpy as np
+
+    detector = MockModel()
+    monkeypatch.setattr("app.detector.load_model", lambda: detector)
+    monkeypatch.setattr(main, "MIN_FRAME_INTERVAL_SECONDS", 0)
+    _, encoded = cv2.imencode(".jpg", np.zeros((80, 120, 3), dtype=np.uint8))
+    frame = encoded.tobytes()
+    client = TestClient(main.app)
+    with client.websocket_connect("/ws/detect", headers={"origin": "http://127.0.0.1:8000"}) as websocket:
+        websocket.send_json({"type": "config", "classes": ["cup"]})
+        assert websocket.receive_json()["type"] == "config_ack"
+        websocket.send_bytes(frame)
+        assert websocket.receive_json()["detections"][0]["hits"] == 1
+        websocket.send_bytes(frame)
+        assert websocket.receive_json()["detections"][0]["hits"] == 2
+        websocket.send_json({"type": "reset_tracks"})
+        websocket.send_bytes(frame)
+        after_seek = websocket.receive_json()
+    assert after_seek["class_counts"] == {"cup": 1}
+    assert after_seek["detections"][0]["hits"] == 1
+    assert after_seek["session"]["frames_processed"] == 3
 
 
 def test_first_frame_is_never_throttled_on_a_freshly_booted_machine(monkeypatch: pytest.MonkeyPatch) -> None:
