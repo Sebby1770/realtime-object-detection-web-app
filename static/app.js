@@ -1,5 +1,5 @@
 /**
- * Realtime Detection 3.0 — orchestrates sources, engines, the detection loop,
+ * Realtime Detection — orchestrates sources, engines, the detection loop,
  * the monitor, the studio, and the inspector panels.
  */
 
@@ -25,6 +25,9 @@ import { loadSettings, loadTheme, nextTheme, saveSettings, saveTheme } from "./c
 import { createPersonSegmenter } from "./engines/mediapipe.js";
 import { ENGINES, FALLBACK_ENGINE_ID, SERVER_ENGINE, defaultEngineId, engineById } from "./engines/registry.js";
 import { createGlide } from "./glide.js";
+import { createImageQueue, imageReviewReport } from "./image-review.js";
+import { createImageReviewView } from "./ui/image-review.js";
+import { clipClock, clipDuration, loadLocalVideo } from "./local-video.js";
 import {
   ROI_COLORS,
   drawBars,
@@ -58,11 +61,12 @@ import { createCommandPalette, renderShortcutSheet } from "./ui/palette.js";
 import { createTabs } from "./ui/tabs.js";
 import { createToaster } from "./ui/toast.js";
 
-const VERSION = "3.0.0";
+const VERSION = "3.1.0";
 const CAMERA_TIMEOUT_MS = 8000;
 const ROI_COOLDOWN_MS = 1200;
 const MAX_ROIS = 3;
 const MAX_IMAGE_BYTES = 1_500_000;
+const REVIEW_MAX_EDGE = 2048;
 
 const SAMPLE_SCENES = {
   desk: { src: "static/samples/desk.jpg", label: "Desk sample" },
@@ -89,7 +93,7 @@ const ids = [
   "tallyLamp", "osdEngine", "osdSource", "osdFps", "osdLatency", "osdObjects", "engineButton", "paletteButton",
   "themeButton", "themeLabel", "helpButton", "monitor", "tallyTag", "monitorTitle", "monitorMeta", "videoStage",
   "video", "studioCanvas", "heatmap", "overlay", "boothCountdown", "modelOverlay", "modelOverlayStatus", "emptyState",
-  "slateLead", "demoBadge", "hudState", "invisibleChip", "maskChip", "hudStats", "cameraToggle", "cameraToggleLabel",
+  "frameExport", "runtimeLocation", "engineSummary", "engineSettings", "filterSummary", "demoBadge", "hudState", "invisibleChip", "maskChip", "hudStats", "cameraToggle", "cameraToggleLabel",
   "pauseButton", "pauseLabel", "snapshotButton", "uploadDetect", "zoneButton", "fullscreenButton", "classChips",
   "nowEmpty", "diaryLatest", "engineList", "engineNote", "confidenceRange", "confidenceValue", "fpsRange", "fpsValue",
   "widthRange", "widthValue", "classSearch", "classChipList", "classNote", "labelToggle", "cornerBoxToggle",
@@ -105,7 +109,7 @@ const ids = [
   "historyCount", "historyList", "exportHistoryButton", "clearHistoryButton", "copilotModel", "copilotModels",
   "copilotKey", "copilotUseScene", "copilotAttachFrame", "copilotPrivacy", "copilotThread", "copilotInput",
   "copilotListen", "copilotAsk", "copilotStatus", "paletteDialog", "paletteInput", "paletteList", "helpDialog",
-  "shortcutList", "toasts", "srSummary", "captureCanvas",
+  "shortcutList", "toasts", "srSummary", "captureCanvas", "videoFile", "videoTransport", "videoSeek", "videoTime",
 ];
 const els = Object.fromEntries(ids.map((id) => [id, document.getElementById(id)]));
 els.stage = els.videoStage;
@@ -142,6 +146,7 @@ const state = {
   loopTimer: null,
   paused: false,
   inFlight: false,
+  frameReport: null,
   detections: [],
   ghosts: [],
   frameSize: { width: 640, height: 360 },
@@ -190,6 +195,7 @@ const state = {
   tally: "off",
   // Bumped on every source change; a result tagged with an older generation is dropped.
   sourceGen: 0,
+  sourceRequest: 0,
   wsFrameGen: -1,
   stillRun: 0,
 };
@@ -284,21 +290,22 @@ function updateEngineUi() {
   const server = state.engineId === "server";
   els.osdEngine.textContent = engine?.short || "None";
   els.engineNote.textContent = server
-    ? "Frames go to the YOLOv8 server on this computer. Nothing leaves the machine."
-    : "Detection runs in this tab. Frames are never uploaded.";
+    ? "Frames are sent to the YOLOv8 server that serves this page."
+    : "This engine processes images and video in your browser.";
   els.privacyNote.textContent = server
-    ? "With YOLOv8, people are also blurred in the frame before it is sent to the local server."
+    ? "For video and camera feeds, the last known person boxes are blurred before each frame is sent. Still images are sent to the server for detection."
     : "On-device: frames stay in this tab.";
-  els.slateLead.textContent = server
-    ? "Start your camera or open a sample scene. YOLOv8 runs on the local server, so frames stay on this computer."
-    : "Start your camera or open a sample scene. Objects are found on this device, and frames stay in this tab.";
+  els.runtimeLocation.textContent = server
+    ? (state.yoloStatus === "mock" ? "Simulated server" : "Server engine")
+    : "Browser engine";
+  els.engineSummary.textContent = engine?.short || "None";
   for (const input of $$('input[name="engine"]')) {
     input.checked = input.value === state.engineId;
   }
 }
 
 function setLoading(message) {
-  els.modelOverlay.hidden = !message;
+  els.modelOverlay.hidden = !message || !state.source;
   if (message) {
     els.modelOverlayStatus.textContent = message;
   }
@@ -373,11 +380,17 @@ async function selectEngine(id, { user = false } = {}) {
   }
   updateEngineUi();
   if (previous !== state.engineId) {
+    state.stillRun += 1;
     browserSession.resetTracks();
     glide.reset();
   }
+  if (imageQueue.entries.length) {
+    serverRuntime?.disconnect();
+    if (previous !== state.engineId) recheckImages();
+    return;
+  }
   if (state.engineId === "server") {
-    if (state.source) {
+    if (isLive()) {
       ensureServerRuntime().connect();
     }
   } else {
@@ -390,9 +403,8 @@ async function selectEngine(id, { user = false } = {}) {
     // The loop may have stopped after a failed load; picking a working engine starts it again.
     scheduleTick(0);
   }
-  if (state.source?.kind === "still") {
-    runStill();
-  }
+  if (state.source?.kind === "still") runStill();
+  else refreshPausedClip();
 }
 
 // ---------------------------------------------------------------- server ---
@@ -410,7 +422,7 @@ function ensureServerRuntime() {
     },
     onDetections(payload) {
       // A reply for a frame grabbed before the source changed belongs to the old source.
-      if (state.wsFrameGen === state.sourceGen) {
+      if (state.engineId === "server" && state.wsFrameGen === state.sourceGen) {
         applyDetections(payload);
       }
     },
@@ -445,11 +457,12 @@ function sendDetectionConfig() {
 }
 
 async function probeHealth() {
+  if (location.hostname.endsWith(".github.io")) return null;
   const controller = new AbortController();
   const timer = window.setTimeout(() => controller.abort(), 2000);
   try {
     const response = await fetch(apiUrl("health"), { cache: "no-store", signal: controller.signal });
-    if (!response.ok) {
+    if (!response.ok || response.status === 204) {
       return null;
     }
     const payload = await response.json();
@@ -462,6 +475,16 @@ async function probeHealth() {
 }
 
 // --------------------------------------------------------------- sources ---
+
+let pendingSource = new AbortController();
+
+function beginSourceRequest({ keepImageReview = false } = {}) {
+  pendingSource.abort();
+  pendingSource = new AbortController();
+  if (!keepImageReview) closeImageReview();
+  els.cameraToggle.disabled = false;
+  return ++state.sourceRequest;
+}
 
 function currentSource() {
   return state.source?.element || null;
@@ -480,7 +503,8 @@ function setStageRatio(width, height) {
   }
 }
 
-function clearStageMedia() {
+function clearStageMedia({ keepCamera = false } = {}) {
+  state.source?.clip?.dispose();
   window.clearInterval(state.demoTimer);
   state.demoTimer = null;
   for (const node of $$(".still-frame, .demo-feed", els.stage)) {
@@ -490,18 +514,21 @@ function clearStageMedia() {
     state.stream.getTracks().forEach((track) => track.stop());
     state.stream = null;
   }
-  els.video.srcObject = null;
+  if (!keepCamera) els.video.srcObject = null;
   els.video.hidden = false;
   els.demoBadge.hidden = true;
 }
 
 function resetSourceState() {
+  state.frameReport = null;
+  els.frameExport.disabled = true;
   state.detections = [];
   state.ghosts = [];
   state.classCounts = {};
   state.roiOccupied = state.rois.map(() => false);
   state.zoneCounts = state.rois.map(() => 0);
   state.mask = null;
+  segmenter.resetMask();
   state.crop = null;
   state.heat.fill(0);
   // The plate belongs to one source, and nothing is learned before that source has detections.
@@ -510,9 +537,27 @@ function resetSourceState() {
   state.maskMissed = false;
   glide.reset();
   browserSession.resetTracks();
+  serverRuntime?.resetTracks();
   // A new source starts a fresh diary baseline instead of logging everything as "left".
   state.diaryReady = false;
   state.diaryCounts = {};
+  state.diaryLast = "";
+  state.fpsFrames = 0;
+  state.fps = 0;
+  state.fpsStartedAt = performance.now();
+  state.latency = [];
+  state.density = [];
+  els.osdFps.textContent = "—";
+  els.osdLatency.textContent = "—";
+  els.osdObjects.textContent = "0";
+  els.hudStats.textContent = "0 objects";
+  els.radarCount.textContent = "0 objects";
+  els.latencyAvg.textContent = "0 ms avg";
+  els.densityAvg.textContent = "0 avg";
+  els.lastUpdated.textContent = "";
+  els.srSummary.textContent = "";
+  state.srText = "";
+  renderCharts();
   renderClassChips();
   renderDetectionList();
   updateStudioChips();
@@ -522,33 +567,36 @@ function hudLabel() {
   if (!state.source) {
     return "Idle";
   }
+  if (state.source.kind === "video" && state.source.element.ended) return "Ended";
   if (state.paused) {
     return "Paused";
   }
-  return { camera: "Live", synthetic: "Synthetic", still: "Still" }[state.source.kind] || "Live";
+  return { camera: "Live", synthetic: "Synthetic", still: "Still", video: "Playing" }[state.source.kind] || "Live";
 }
 
 function attachSource(source) {
   state.sourceGen += 1;
   clearTimeout(state.loopTimer);
   state.source = source;
-  state.paused = false;
-  state.inFlight = false;
+  startRendering();
+  state.paused = source.kind === "video";
   resetSourceState();
   els.emptyState.hidden = true;
   const size = sourceSize(source.element);
   setStageRatio(size.width, size.height);
+  els.monitorMeta.textContent = `${size.width}×${size.height}`;
   state.frameSize = { width: size.width, height: size.height };
   syncTransport();
   els.monitorTitle.textContent = source.label;
   els.osdSource.textContent = source.short || source.label;
-  els.hudState.textContent = source.kind === "camera" ? "Live" : source.kind === "synthetic" ? "Synthetic" : "Still";
+  els.hudState.textContent = hudLabel();
   els.demoBadge.hidden = source.kind !== "synthetic";
   updateStudioChips();
   updateTally();
 }
 
 function detachSource() {
+  beginSourceRequest();
   state.sourceGen += 1;
   clearTimeout(state.loopTimer);
   // Finish and save a running clip rather than recording a frozen picture.
@@ -559,13 +607,15 @@ function detachSource() {
   clearStageMedia();
   state.source = null;
   state.paused = false;
+  setLoading("");
   resetSourceState();
+  stopRendering();
   els.emptyState.hidden = false;
   els.monitorTitle.textContent = "No source";
   els.monitorMeta.textContent = "";
   els.osdSource.textContent = "None";
-  els.osdFps.textContent = "0 fps";
-  els.osdLatency.textContent = "0 ms";
+  els.osdFps.textContent = "—";
+  els.osdLatency.textContent = "—";
   els.osdObjects.textContent = "0";
   els.hudState.textContent = "Idle";
   els.hudStats.textContent = "0 objects";
@@ -615,10 +665,15 @@ async function startCamera() {
   if (state.source?.kind === "camera") {
     return;
   }
+  const request = beginSourceRequest();
   resumeAudio();
   els.cameraToggle.disabled = true;
   els.cameraToggleLabel.textContent = "Starting camera";
   const camera = await requestCameraStream();
+  if (request !== state.sourceRequest) {
+    camera.stream?.getTracks().forEach((track) => track.stop());
+    return;
+  }
   els.cameraToggle.disabled = false;
   if (!camera.stream) {
     syncTransport();
@@ -626,8 +681,6 @@ async function startCamera() {
     await loadSample("desk");
     return;
   }
-  clearStageMedia();
-  state.stream = camera.stream;
   els.video.srcObject = camera.stream;
   await els.video.play().catch(() => {});
   if (!els.video.videoWidth) {
@@ -636,12 +689,20 @@ async function startCamera() {
       window.setTimeout(resolve, 1500);
     });
   }
+  if (request !== state.sourceRequest) {
+    camera.stream.getTracks().forEach((track) => track.stop());
+    if (els.video.srcObject === camera.stream) els.video.srcObject = null;
+    return;
+  }
+  clearStageMedia({ keepCamera: true });
+  state.stream = camera.stream;
   const trackLabel = camera.stream.getVideoTracks()[0]?.label || "Camera";
   attachSource({ kind: "camera", element: els.video, label: trackLabel, short: "Camera" });
   await startDetection();
 }
 
 function startSynthetic() {
+  beginSourceRequest();
   clearStageMedia();
   const canvas = document.createElement("canvas");
   canvas.className = "demo-feed";
@@ -655,6 +716,88 @@ function startSynthetic() {
   state.demoTimer = window.setInterval(draw, 1000 / 24);
   attachSource({ kind: "synthetic", element: canvas, label: "Synthetic test feed", short: "Synthetic" });
   startDetection();
+}
+
+function renderClipTime(video) {
+  const duration = clipDuration(video);
+  const elapsed = clipClock(video.currentTime);
+  const total = duration ? clipClock(duration) : "—";
+  els.videoSeek.disabled = !duration;
+  els.videoSeek.max = String(duration);
+  els.videoSeek.value = String(video.currentTime);
+  els.videoSeek.setAttribute("aria-valuetext", duration ? `${elapsed} of ${total}` : elapsed);
+  els.videoTime.textContent = `${elapsed} / ${total}`;
+}
+
+// A paused clip needs exactly one result for the displayed frame, including after a settings change.
+function refreshPausedClip() {
+  if (state.source?.kind !== "video" || !state.paused) return;
+  state.sourceGen += 1;
+  state.source.needsFrame = true;
+  scheduleTick(0);
+}
+
+async function openVideo(file) {
+  const request = beginSourceRequest({ keepImageReview: true });
+  let clip;
+  try {
+    clip = await loadLocalVideo(file, pendingSource.signal);
+  } catch (error) {
+    if (request === state.sourceRequest) toast.error(error.message || "This video could not be opened.");
+    return;
+  }
+  if (request !== state.sourceRequest) {
+    clip.dispose();
+    return;
+  }
+  const video = clip.element;
+  closeImageReview();
+  clearStageMedia();
+  els.video.hidden = true;
+  els.stage.insertBefore(video, els.studioCanvas);
+  attachSource({ kind: "video", element: video, clip, label: file.name, short: "Video", needsFrame: true });
+  const options = { signal: clip.events };
+
+  const syncPlayback = () => {
+    state.paused = video.paused || video.ended;
+    syncTransport();
+    els.hudState.textContent = hudLabel();
+    if (state.paused) {
+      els.osdFps.textContent = "—";
+      refreshPausedClip();
+    } else {
+      scheduleTick(0);
+    }
+    renderClipTime(video);
+  };
+  video.addEventListener("play", syncPlayback, options);
+  video.addEventListener("pause", syncPlayback, options);
+  video.addEventListener("ended", syncPlayback, options);
+  video.addEventListener("seeking", () => {
+    // Trail, mask, heatmap and zone-entry state belong to the preceding timeline.
+    state.sourceGen += 1;
+    resetSourceState();
+    state.source.zoneBaseline = true;
+    state.source.needsFrame = true;
+    renderZones();
+    renderClipTime(video);
+  }, options);
+  video.addEventListener("seeked", () => {
+    state.source.needsFrame = true;
+    scheduleTick(0);
+    syncTransport();
+    els.hudState.textContent = hudLabel();
+    renderClipTime(video);
+  }, options);
+  video.addEventListener("timeupdate", () => renderClipTime(video), options);
+  video.addEventListener("durationchange", () => renderClipTime(video), options);
+  video.addEventListener("error", () => {
+    detachSource();
+    toast.error("This browser could not continue decoding the video.");
+  }, options);
+
+  renderClipTime(video);
+  await startDetection();
 }
 
 function drawSyntheticFrame(canvas) {
@@ -680,18 +823,26 @@ function drawSyntheticFrame(canvas) {
   context.fillText("For checking the pipeline. The models see no real objects here.", 28, height * 0.7 + 72);
 }
 
-function showStill(image, label, short) {
+function showStill(image, label, short, reviewEntry = null) {
   clearStageMedia();
-  const canvas = document.createElement("canvas");
+  const canvas = image instanceof HTMLCanvasElement ? image : imageCanvas(image);
   canvas.className = "still-frame";
-  canvas.width = image.naturalWidth || image.width;
-  canvas.height = image.naturalHeight || image.height;
-  canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
   canvas.setAttribute("role", "img");
   canvas.setAttribute("aria-label", label);
   els.stage.insertBefore(canvas, els.heatmap);
   els.video.hidden = true;
-  attachSource({ kind: "still", element: canvas, label, short });
+  attachSource({ kind: "still", element: canvas, label, short, reviewEntry });
+}
+
+function imageCanvas(image, maxEdge = Infinity) {
+  const width = image.naturalWidth || image.width;
+  const height = image.naturalHeight || image.height;
+  const scale = Math.min(1, maxEdge / Math.max(width, height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(width * scale));
+  canvas.height = Math.max(1, Math.round(height * scale));
+  canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
+  return canvas;
 }
 
 async function loadSample(id) {
@@ -699,64 +850,101 @@ async function loadSample(id) {
   if (!scene) {
     return;
   }
-  resumeAudio();
+  const request = beginSourceRequest();
+  if (navigator.userActivation?.hasBeenActive) resumeAudio();
   try {
     const image = await loadImage(scene.src);
+    if (request !== state.sourceRequest) return;
     showStill(image, scene.label, scene.label.replace(" sample", ""));
     await runStill();
-    els.uploadDetectStatus.textContent = `${scene.label}: ${plural(state.detections.length, "object")}.`;
   } catch (error) {
-    toast.error(error.message || "That sample could not load.");
+    if (request === state.sourceRequest) toast.error(error.message || "That sample could not load.");
   }
 }
 
-async function openImages(fileList) {
-  const files = [...(fileList || [])].filter((file) => file && file.type.startsWith("image/"));
-  if (!files.length) {
-    toast.error("Choose an image file: JPEG, PNG, WebP or GIF.");
-    return;
+// Keep files and tiny thumbnails in the queue. Only the monitor and the current
+// inference need decoded pixels, even for a long selection of phone photos.
+let selectedImage = null;
+const imageQueue = createImageQueue(analyzeReviewEntry, (changed) => {
+  renderImageReview(imageQueue.entries, selectedImage, changed);
+  if (changed && state.source?.reviewEntry === changed) {
+    if (changed.status === "ready") applyDetections(changed.result.payload, { replay: true });
+    if (changed.status === "error") els.nowEmpty.textContent = changed.error;
   }
-  const [first, ...rest] = files;
+});
+const renderImageReview = createImageReviewView($("#imageReview"), {
+  select: selectReviewImage,
+  retry: () => imageQueue.recheck(stillOptions(), true),
+  save: () => {
+    const blob = new Blob([JSON.stringify(imageReviewReport(imageQueue), null, 2)], { type: "application/json" });
+    downloadBlob(blob, `image-review-${fileStamp()}.json`);
+  },
+  clear: () => {
+    detachSource();
+    document.querySelector('[data-action="source.open"]')?.focus();
+  },
+});
+
+function stillOptions() {
+  return { engineId: state.engineId, confidence: settings.confidence, classes: [...settings.selectedClasses] };
+}
+
+function closeImageReview() {
+  if (!imageQueue.entries.length) return;
+  if (state.source?.reviewEntry) state.source.reviewEntry = null;
+  selectedImage = null;
+  imageQueue.clear();
+}
+
+function openImages(fileList) {
+  const files = Array.from(fileList || []);
+  if (!files.length) return;
+  detachSource();
+  imageQueue.open(files, stillOptions());
+}
+
+function showReviewImage(entry, canvas) {
+  selectedImage = entry;
+  showStill(canvas, entry.file.name, "Image", entry);
+  renderImageReview(imageQueue.entries, selectedImage);
+  if (entry.result) {
+    applyDetections(entry.result.payload, { replay: true });
+  } else {
+    els.osdObjects.textContent = "—";
+    els.hudStats.textContent = "—";
+    els.nowEmpty.textContent = entry.error || "Checking image…";
+  }
+}
+
+async function selectReviewImage(entry) {
+  if (state.source?.reviewEntry === entry) return;
+  const request = beginSourceRequest({ keepImageReview: true });
   try {
-    showStill(await fileToImage(first), first.name, "Image");
+    const image = await fileToImage(entry.file);
+    if (request === state.sourceRequest) showReviewImage(entry, imageCanvas(image, REVIEW_MAX_EDGE));
   } catch (error) {
-    toast.error(error.message);
-    return;
+    if (request === state.sourceRequest) toast.error(error.message);
   }
-  await runStill();
-  if (!rest.length) {
-    els.uploadDetectStatus.textContent = `${first.name}: ${plural(state.detections.length, "object")}.`;
-    return;
+}
+
+async function analyzeReviewEntry(entry, options, signal) {
+  const image = await fileToImage(entry.file);
+  signal.throwIfAborted();
+  const canvas = imageCanvas(image, REVIEW_MAX_EDGE);
+  if (!entry.thumbnail) entry.thumbnail = imageCanvas(canvas, 128).toDataURL("image/jpeg", 0.75);
+  if (!selectedImage) showReviewImage(entry, canvas);
+  else renderImageReview(imageQueue.entries, selectedImage, entry);
+  return analyzeStill(canvas, options, signal);
+}
+
+function recheckImages() {
+  if (state.source?.reviewEntry) {
+    resetSourceState();
+    els.osdObjects.textContent = "—";
+    els.hudStats.textContent = "—";
+    els.nowEmpty.textContent = "Checking image…";
   }
-  els.uploadDetectStatus.textContent = `Checking ${files.length} images…`;
-  let total = state.detections.length;
-  try {
-    if (state.engineId === "server") {
-      const form = new FormData();
-      rest.forEach((file) => form.append("images", file));
-      const response = await fetch(apiUrl(`api/detect/batch?confidence=${settings.confidence}`), { method: "POST", body: form });
-      const payload = await response.json();
-      if (!response.ok) {
-        throw new Error(payload.detail || "The batch was rejected.");
-      }
-      total += (payload.results || []).reduce((sum, item) => sum + (item.detections?.length || 0), 0);
-    } else {
-      const engine = await ensureEngine();
-      for (const file of rest) {
-        const image = await fileToImage(file);
-        const payload = await browserSession.detect(engine, image, {
-          confidence: settings.confidence,
-          classes: settings.selectedClasses,
-          track: false,
-        });
-        total += payload.detections.length;
-      }
-    }
-    els.uploadDetectStatus.textContent = `${files.length} images: ${plural(total, "object")} in all. The first is on the monitor.`;
-  } catch (error) {
-    els.uploadDetectStatus.textContent = error.message || "The batch could not be checked.";
-    toast.error(els.uploadDetectStatus.textContent);
-  }
+  imageQueue.recheck(stillOptions());
 }
 
 // ------------------------------------------------------------- detection ---
@@ -770,7 +958,7 @@ function grabFrame() {
   if (!size.width || !size.height) {
     return null;
   }
-  if (source === els.video && els.video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) {
+  if (source instanceof HTMLVideoElement && (source.seeking || source.readyState < HTMLMediaElement.HAVE_CURRENT_DATA)) {
     return null;
   }
   const width = Math.min(settings.processingWidth, size.width);
@@ -822,7 +1010,7 @@ async function startDetection() {
 
 function scheduleTick(delay) {
   clearTimeout(state.loopTimer);
-  if (isLive()) {
+  if (isLive() && (!state.paused || state.source.needsFrame)) {
     state.loopTimer = window.setTimeout(tick, delay);
   }
 }
@@ -832,7 +1020,7 @@ async function tick() {
     return;
   }
   const started = performance.now();
-  if (!state.paused && !state.inFlight) {
+  if ((!state.paused || state.source?.needsFrame) && !state.inFlight) {
     await detectOnce();
   }
   const spent = performance.now() - started;
@@ -877,97 +1065,116 @@ async function detectOnce() {
       applyDetections(payload);
     }
   } catch (error) {
-    els.lastUpdated.textContent = error.message || "Detection failed on this frame.";
+    if (gen === state.sourceGen && state.engineId === engine.id) {
+      els.lastUpdated.textContent = error.message || "Detection failed on this frame.";
+    }
   } finally {
     state.inFlight = false;
   }
 }
 
+async function analyzeStill(still, options, signal) {
+  if (options.engineId !== "server") {
+    // A review shares one engine load. A failed model download retries only on a new check.
+    options.engineLoad ??= ensureEngine();
+    const engine = await options.engineLoad;
+    signal?.throwIfAborted();
+    if (!engine || engine.kind === "server" || engine.id !== state.engineId) {
+      throw new Error("The detection engine changed.");
+    }
+    const payload = await browserSession.detect(engine, still, { ...options, track: false });
+    return { engine: engine.id, payload };
+  }
+
+  const blob = await new Promise((resolve) => still.toBlob(resolve, "image/jpeg", 0.9));
+  signal?.throwIfAborted();
+  if (!blob) throw new Error("The image could not be encoded.");
+  const form = new FormData();
+  form.append("image", blob, "still.jpg");
+  const started = performance.now();
+  const response = await fetch(apiUrl(`api/detect?confidence=${options.confidence}`), { method: "POST", body: form, signal });
+  const payload = await response.json();
+  if (!response.ok) throw new Error(payload.detail || "The server could not check that image.");
+  payload.rtt_ms = Math.round((performance.now() - started) * 10) / 10;
+  if (options.classes.length) {
+    const wanted = new Set(options.classes);
+    payload.detections = payload.detections.filter((item) => wanted.has(item.label));
+    payload.class_counts = countLabels(payload.detections);
+  }
+  return { engine: engineName("server"), payload };
+}
+
 async function runStill() {
-  const still = state.source?.kind === "still" ? state.source.element : null;
-  if (!still) {
-    return;
-  }
-  browserSession.resetTracks();
-  glide.reset();
-  const gen = state.sourceGen;
+  const source = state.source;
+  if (source?.kind !== "still" || source.reviewEntry) return;
   const run = ++state.stillRun;
-  // An older check of this still (other engine, other confidence) or of another source must not win.
-  const stale = () => gen !== state.sourceGen || run !== state.stillRun;
-  if (state.engineId === "server") {
-    const blob = await new Promise((resolve) => still.toBlob(resolve, "image/jpeg", 0.9));
-    if (!blob) {
-      return;
-    }
-    const form = new FormData();
-    form.append("image", blob, "still.jpg");
-    try {
-      const started = performance.now();
-      const response = await fetch(apiUrl(`api/detect?confidence=${settings.confidence}`), { method: "POST", body: form });
-      const payload = await response.json();
-      if (!response.ok) {
-        throw new Error(payload.detail || "The server could not check that image.");
-      }
-      if (stale()) {
-        return;
-      }
-      payload.rtt_ms = Math.round((performance.now() - started) * 10) / 10;
-      const wanted = settings.selectedClasses.length ? new Set(settings.selectedClasses) : null;
-      if (wanted) {
-        payload.detections = payload.detections.filter((item) => wanted.has(item.label));
-        payload.class_counts = countLabels(payload.detections);
-      }
-      applyDetections(payload);
-    } catch (error) {
-      toast.error(error.message);
-    }
-    return;
-  }
+  const current = () => source === state.source && run === state.stillRun;
+  const rechecking = state.detectionsReady;
+  glide.reset();
+  els.uploadDetectStatus.textContent = "";
   try {
-    const engine = await ensureEngine();
-    const payload = await browserSession.detect(engine, still, {
-      confidence: settings.confidence,
-      classes: settings.selectedClasses,
-    });
-    if (!stale() && engine?.id === state.engineId) {
-      applyDetections(payload);
+    const { payload } = await analyzeStill(source.element, stillOptions());
+    if (current()) {
+      applyDetections(payload, { replay: rechecking });
+      els.uploadDetectStatus.textContent = `${source.label} · ${plural(payload.detections.length, "object")}`;
     }
   } catch (error) {
-    els.lastUpdated.textContent = error.message || "Detection failed.";
+    if (current()) {
+      resetSourceState();
+      els.osdObjects.textContent = "—";
+      els.hudStats.textContent = "—";
+      els.nowEmpty.textContent = error.message || "Detection failed.";
+      els.uploadDetectStatus.textContent = els.nowEmpty.textContent;
+      toast.error(els.nowEmpty.textContent);
+    }
   }
 }
 
 function rerunIfStill() {
-  if (state.source?.kind === "still") {
-    runStill();
-  }
+  if (imageQueue.entries.length) recheckImages();
+  else if (state.source?.kind === "still") runStill();
+  else refreshPausedClip();
 }
 
-function applyDetections(payload) {
+function engineName(id) {
+  return id === "server" && state.yoloStatus === "mock" ? "server-mock" : id;
+}
+
+function applyDetections(payload, { replay = false } = {}) {
   if (!payload || payload.type !== "detections" || !state.source) {
     return;
   }
   const now = performance.now();
+  if (state.source.kind === "video") state.source.needsFrame = false;
   state.ghosts = settings.ghostMode ? state.detections.map((item) => ({ ...item, box: { ...item.box } })) : [];
   state.detections = payload.detections || [];
   state.detectionsReady = true;
+  state.frameReport = {
+    schema_version: 1,
+    source: state.source.label,
+    engine: state.source.reviewEntry?.result?.engine ?? engineName(state.engineId),
+    confidence_threshold: payload.confidence_threshold,
+    frame_width: payload.frame_width,
+    frame_height: payload.frame_height,
+    detections: state.detections,
+    class_counts: payload.class_counts || countLabels(state.detections),
+  };
+  els.frameExport.disabled = false;
   state.classCounts = payload.class_counts || countLabels(state.detections);
   state.frameSize = { width: payload.frame_width || 1, height: payload.frame_height || 1 };
   glide.update(state.detections, state.frameSize, now);
-  noteSceneDiary(state.detections);
-  if (settings.sonify) {
-    sonifyDetections(state.detections, { enabled: true, chord: true });
-  }
-  state.density = [...state.density, state.detections.length].slice(-48);
   const latency = typeof payload.rtt_ms === "number" ? payload.rtt_ms : payload.latency_ms;
-  if (typeof latency === "number") {
-    state.latency = [...state.latency, latency].slice(-48);
-  }
   updateHeatmap(state.heat, state.detections, state.frameSize);
-  recordHistory(state.detections);
-  updateSessionStats(payload.session);
-  checkZones(state.detections);
-  countFps();
+  if (!replay) {
+    noteSceneDiary(state.detections);
+    if (settings.sonify) sonifyDetections(state.detections, { enabled: true, chord: true });
+    state.density = [...state.density, state.detections.length].slice(-48);
+    if (typeof latency === "number") state.latency = [...state.latency, latency].slice(-48);
+    recordHistory(state.detections);
+    updateSessionStats(payload.session);
+    checkZones(state.detections);
+    countFps();
+  }
   renderReadouts(latency);
   renderClassChips();
   renderDetectionList();
@@ -987,11 +1194,12 @@ function countFps() {
 
 function renderReadouts(latency) {
   const average = state.latency.length ? state.latency.reduce((sum, value) => sum + value, 0) / state.latency.length : 0;
-  els.osdFps.textContent = isLive() ? `${state.fps} fps` : "Still";
+  els.osdFps.textContent = isLive() ? `${state.paused ? 0 : state.fps} fps` : "Still";
   els.osdLatency.textContent = `${Math.round(latency ?? average)} ms`;
   els.osdObjects.textContent = String(state.detections.length);
   els.hudStats.textContent = plural(state.detections.length, "object");
-  els.monitorMeta.textContent = `${state.frameSize.width}×${state.frameSize.height}`;
+  const size = state.source?.kind === "video" ? sourceSize(currentSource()) : state.frameSize;
+  els.monitorMeta.textContent = `${size.width}×${size.height}`;
   els.lastUpdated.textContent = clockTime();
   els.latencyAvg.textContent = `${Math.round(average)} ms avg`;
   const density = state.density.length ? state.density.reduce((sum, value) => sum + value, 0) / state.density.length : 0;
@@ -1023,7 +1231,9 @@ function renderClassChips() {
   const entries = Object.entries(state.classCounts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
   els.nowEmpty.hidden = entries.length > 0;
   if (!state.source) {
-    els.nowEmpty.textContent = "Nothing in frame yet.";
+    els.nowEmpty.textContent = "Open a source to see its objects and confidence scores.";
+  } else if (!state.detectionsReady) {
+    els.nowEmpty.textContent = "Waiting for a detection result.";
   } else if (!entries.length) {
     els.nowEmpty.textContent = settings.selectedClasses.length ? "Nothing from the class filter in frame." : "Nothing detected in frame.";
   }
@@ -1043,7 +1253,7 @@ function renderDetectionList() {
         { style: { "--swatch": colorForLabel(detection.label) } },
         h("i"),
         h("span", {}, detection.label, detection.track_id ? h("span", { class: "track" }, `  track ${detection.track_id}`) : null),
-        h("span", { class: "confidence" }, `${Math.round(detection.confidence * 100)}%`),
+        h("span", { class: "confidence confidence-meter", style: { "--score": `${detection.confidence * 100}%` } }, `${Math.round(detection.confidence * 100)}%`),
       ),
     );
   els.detectionList.replaceChildren(...rows);
@@ -1177,6 +1387,8 @@ function clearZones() {
 }
 
 function checkZones(detections) {
+  const afterSeek = state.source?.zoneBaseline;
+  if (afterSeek) state.source.zoneBaseline = false;
   if (!state.rois.length) {
     return;
   }
@@ -1200,7 +1412,7 @@ function checkZones(detections) {
       changed = true;
     }
     state.zoneCounts[index] = items.length;
-    if (is && !was && now - (state.roiCooldown[index] || 0) >= ROI_COOLDOWN_MS) {
+    if (!afterSeek && is && !was && now - (state.roiCooldown[index] || 0) >= ROI_COOLDOWN_MS) {
       state.roiCooldown[index] = now;
       zoneAlert(items[0], index);
       changed = true;
@@ -1667,9 +1879,12 @@ function syncTransport() {
   const hasSource = Boolean(state.source);
   const camera = state.source?.kind === "camera";
   els.cameraToggleLabel.textContent = camera ? "Stop camera" : hasSource ? "Close source" : "Start camera";
-  els.cameraToggle.dataset.state = camera ? "live" : "";
+  els.cameraToggle.dataset.state = camera ? "live" : hasSource ? "attached" : "";
   els.pauseButton.disabled = !isLive();
-  els.pauseLabel.textContent = state.paused ? "Resume" : "Pause";
+  const video = state.source?.kind === "video" ? state.source.element : null;
+  els.videoTransport.hidden = !video;
+  els.pauseLabel.textContent = video?.ended ? "Replay" : state.paused ? (video ? "Play" : "Resume") : "Pause";
+  els.pauseButton.querySelector("svg path").setAttribute("d", state.paused ? "m7 5 11 7-11 7z" : "M8 5v14M16 5v14");
   els.snapshotButton.disabled = !hasSource;
   els.zoneButton.disabled = !hasSource;
   els.roiDrawButton.disabled = !hasSource;
@@ -1690,7 +1905,20 @@ function togglePause() {
   if (!isLive()) {
     return;
   }
+  if (state.source.kind === "video") {
+    const video = state.source.element;
+    if (video.ended || video.paused) {
+      if (video.ended) video.currentTime = 0;
+      video.play().catch(() => {
+        if (video === currentSource()) toast.error("This video could not play.");
+      });
+    } else {
+      video.pause();
+    }
+    return;
+  }
   state.paused = !state.paused;
+  scheduleTick(0);
   syncTransport();
   els.hudState.textContent = hudLabel();
   toast.show(state.paused ? "Detection paused" : "Detection running");
@@ -1756,15 +1984,29 @@ function outputsActive() {
  * is running, a timer keeps the studio drawing (hidden tabs still throttle
  * timers, so keep the window visible).
  */
-window.setInterval(() => {
-  if (outputsActive() && performance.now() - lastFrameAt > 120) {
-    renderFrame(performance.now());
+let paintFrame = 0;
+let backgroundTimer = 0;
+
+function startRendering() {
+  if (!paintFrame) paintFrame = requestAnimationFrame(renderLoop);
+  if (!backgroundTimer) {
+    backgroundTimer = window.setInterval(() => {
+      if (outputsActive() && performance.now() - lastFrameAt > 120) renderFrame(performance.now());
+    }, 40);
   }
-}, 40);
+}
+
+function stopRendering() {
+  cancelAnimationFrame(paintFrame);
+  paintFrame = 0;
+  clearInterval(backgroundTimer);
+  backgroundTimer = 0;
+  renderFrame(performance.now());
+}
 
 function renderLoop(now) {
   renderFrame(now);
-  requestAnimationFrame(renderLoop);
+  paintFrame = requestAnimationFrame(renderLoop);
 }
 
 function renderFrame(now) {
@@ -1821,6 +2063,7 @@ function renderClassPicker() {
       ),
     ),
   );
+  els.filterSummary.textContent = settings.selectedClasses.length ? plural(settings.selectedClasses.length, "class", "classes") : "All classes";
   els.classNote.textContent = settings.selectedClasses.length
     ? `Only ${settings.selectedClasses.length === 1 ? settings.selectedClasses[0] : `${settings.selectedClasses.length} classes`} will be detected.`
     : "No filter: every class is detected.";
@@ -1902,7 +2145,34 @@ function bindToggle(input, key, after) {
   });
 }
 
+function wireFileDrop(stage) {
+  const hasFiles = (event) => event.dataTransfer?.types.includes("Files");
+  stage.addEventListener("dragover", (event) => {
+    if (!hasFiles(event)) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "copy";
+    stage.classList.add("is-drop-target");
+  });
+  stage.addEventListener("dragleave", (event) => {
+    if (!stage.contains(event.relatedTarget)) stage.classList.remove("is-drop-target");
+  });
+  stage.addEventListener("drop", (event) => {
+    stage.classList.remove("is-drop-target");
+    if (!hasFiles(event)) return;
+    event.preventDefault();
+    const files = Array.from(event.dataTransfer.files);
+    if (files.length === 1 && (files[0].type.startsWith("video/") || /\.(mp4|m4v|mov|webm|ogv)$/i.test(files[0].name))) {
+      openVideo(files[0]);
+    } else if (files.length && files.every((file) => file.type.startsWith("image/") || (!file.type && /\.(jpg|jpeg|png|webp|gif|bmp|avif)$/i.test(file.name)))) {
+      openImages(files);
+    } else {
+      toast.error("Drop images together, or open one video at a time.");
+    }
+  });
+}
+
 function wireControls() {
+  wireFileDrop(els.stage);
   bindRange(els.confidenceRange, "confidence", (value) => {
     els.confidenceValue.textContent = `${Math.round(value * 100)}%`;
   }, { after: () => sendDetectionConfig() });
@@ -1961,6 +2231,14 @@ function wireControls() {
   });
   els.virtualCamToggle.addEventListener("change", () => setVirtualCam(els.virtualCamToggle.checked));
   els.classSearch.addEventListener("input", renderClassPicker);
+  els.videoFile.addEventListener("change", () => {
+    const file = els.videoFile.files[0];
+    els.videoFile.value = "";
+    if (file) openVideo(file);
+  });
+  els.videoSeek.addEventListener("input", () => {
+    if (state.source?.kind === "video") state.source.element.currentTime = Number(els.videoSeek.value);
+  });
   els.uploadDetect.addEventListener("change", () => {
     openImages(els.uploadDetect.files);
     els.uploadDetect.value = "";
@@ -1987,6 +2265,7 @@ function wireControls() {
 
   els.engineButton.addEventListener("click", () => {
     tabs.select("detect");
+    els.engineSettings.open = true;
     els.engineList.querySelector("input:checked")?.focus();
   });
   els.paletteButton.addEventListener("click", () => palette.open());
@@ -2042,18 +2321,21 @@ function wireControls() {
   });
 
   window.addEventListener("pointerdown", () => resumeAudio(), { once: true });
-  window.addEventListener("pagehide", () => {
-    clearStageMedia();
-    serverRuntime?.disconnect();
-  });
+  window.addEventListener("pagehide", detachSource);
 }
 
 // ------------------------------------------------------ commands + keys ---
 
 const ACTIONS = {
+  "source.open": () => els.uploadDetect.click(),
   "camera.start": () => startCamera(),
   "camera.toggle": () => toggleCamera(),
   "detect.pause": () => togglePause(),
+  "frame.export": () => {
+    if (!state.frameReport) return;
+    const blob = new Blob([JSON.stringify(state.frameReport, null, 2)], { type: "application/json" });
+    downloadBlob(blob, `detection-frame-${fileStamp()}.json`);
+  },
   "capture.snapshot": () => snapshot(),
   "view.fullscreen": () => toggleFullscreen(),
   "zones.draw": () => startZoneDraw(),
@@ -2063,6 +2345,7 @@ const ACTIONS = {
   },
   "zones.exportGallery": () => exportGallery(),
   "source.synthetic": () => startSynthetic(),
+  "source.video": () => els.videoFile.click(),
   "studio.goInvisible": () => goInvisible(),
   "studio.capturePlate": () => {
     if (!state.source) {
@@ -2118,8 +2401,10 @@ function commandList() {
     { id: "camera.toggle", group: "Source", title: "Stop or close the source", enabled: hasSource },
     ...Object.entries(SAMPLE_SCENES).map(([id, scene]) => ({ id: `sample.${id}`, group: "Source", title: `Open the ${scene.label.toLowerCase()}`, run: () => loadSample(id) })),
     { id: "source.synthetic", group: "Source", title: "Synthetic test feed" },
-    { id: "source.open", group: "Source", title: "Open image files", run: () => els.uploadDetect.click() },
+    { id: "source.open", group: "Source", title: "Open image files" },
+    { id: "source.video", group: "Source", title: "Open a video file" },
     { id: "detect.pause", group: "Detect", title: "Pause or resume detection", keys: ["Space"], enabled: isLive },
+    { id: "frame.export", group: "Detect", title: "Save frame detections as JSON", enabled: () => Boolean(state.frameReport) },
     { id: "capture.snapshot", group: "Detect", title: "Save a snapshot", keys: ["S"], enabled: hasSource },
     ...ENGINES.map((engine) => ({
       id: `engine.${engine.id}`,
@@ -2321,7 +2606,6 @@ async function boot() {
   state.engineId = resolveEngine(settings.engine);
   renderEngineList();
   updateEngineUi();
-  requestAnimationFrame(renderLoop);
 
   const health = await probeHealth();
   if (health) {
@@ -2334,15 +2618,16 @@ async function boot() {
     }
     copilot.loadCatalog();
   }
-  state.engineId = resolveEngine(settings.engine);
+  // A user may already be analysing local media on-device while the probe was pending.
+  // Keep the selected runtime and its in-flight work intact when the server announces itself.
+  if (!state.sourceRequest) state.engineId = resolveEngine(settings.engine);
   renderEngineList();
   updateEngineUi();
   copilot.renderThread();
-  els.lastUpdated.textContent = `Ready, v${VERSION}`;
 
   // ?sample=desk|kitchen|street opens a sample straight away (shareable demo links).
   const sample = new URLSearchParams(location.search).get("sample");
-  if (sample && SAMPLE_SCENES[sample]) {
+  if (!state.sourceRequest && sample && SAMPLE_SCENES[sample]) {
     loadSample(sample);
   }
 }

@@ -26,42 +26,19 @@
     <title>Realtime Detection</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="preload" href="static/fonts/saira-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="static/styles.css?v=3.0.0" />
-    <script type="module" src="static/app.js?v=3.0.0"></script>
+    <link rel="stylesheet" href="static/styles.css?v=3.1.0" />
+    <link rel="stylesheet" href="static/image-review.css?v=3.1.0" />
+    <script type="module" src="static/app.js?v=3.1.0"></script>
   </head>
   <body>
     <a class="skip-link" href="#inspector">Skip to controls</a>
     <div class="app" id="app">
       <header class="masthead">
-        <div class="brand">
-          <span class="lamp" id="tallyLamp" data-state="off" aria-hidden="true"></span>
+        <a class="brand" href="./" aria-label="Realtime Detection home">
+          <span class="brand-mark" aria-hidden="true"><i></i></span>
           <span class="wordmark">Realtime Detection</span>
-        </div>
-
-        <div class="osd" aria-label="Live readout">
-          <button class="osd-cell osd-engine" id="engineButton" type="button" aria-describedby="osdEngineHint">
-            <span class="osd-key">Engine</span>
-            <span class="osd-value" id="osdEngine">COCO-SSD Lite</span>
-            <span class="visually-hidden" id="osdEngineHint">Change the detection engine</span>
-          </button>
-          <div class="osd-cell">
-            <span class="osd-key">Source</span>
-            <span class="osd-value" id="osdSource">None</span>
-          </div>
-          <div class="osd-cell">
-            <span class="osd-key">Rate</span>
-            <span class="osd-value num" id="osdFps">0 fps</span>
-          </div>
-          <div class="osd-cell">
-            <span class="osd-key">Latency</span>
-            <span class="osd-value num" id="osdLatency">0 ms</span>
-          </div>
-          <div class="osd-cell">
-            <span class="osd-key">Objects</span>
-            <span class="osd-value num" id="osdObjects">0</span>
-          </div>
-        </div>
-
+        </a>
+        <span class="runtime-indicator"><i aria-hidden="true"></i><span id="runtimeLocation">Browser engine</span></span>
         <div class="masthead-actions">
           <button class="icon-button" id="paletteButton" type="button" aria-keyshortcuts="Meta+K Control+K" title="Commands (⌘K)">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3z" /></svg>
@@ -78,10 +55,36 @@
         </div>
       </header>
 
-      <main class="workspace">
+      <main>
+        <div class="workspace-heading">
+          <div>
+            <h1>Detection workspace</h1>
+            <p>Drop images or a video onto the monitor, or start your camera.</p>
+          </div>
+          <div class="source-actions" role="group" aria-label="Open a source">
+            <button class="button button-primary" id="cameraToggle" type="button" data-action="camera.toggle">
+              <svg class="camera-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h11v10H4z" /><path d="m15 10 5-3v10l-5-3" /></svg>
+              <svg class="close-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+              <span id="cameraToggleLabel">Start camera</span>
+            </button>
+            <button class="button" type="button" data-action="source.open">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1"/><path d="m4 17 5-5 4 4 3-3 4 4"/></svg>
+              Open images
+            </button>
+            <input id="uploadDetect" type="file" accept="image/*" multiple hidden />
+            <button class="button" type="button" data-action="source.video">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m10 8 6 4-6 4z"/></svg>
+              Open video
+            </button>
+            <input id="videoFile" type="file" accept="video/*" hidden />
+          </div>
+        </div>
+      <div class="workspace">
         <section class="monitor-column" aria-label="Monitor">
           <div class="monitor" id="monitor" data-tally="off">
             <div class="monitor-top">
+              <span class="lamp" id="tallyLamp" data-state="off" aria-hidden="true"></span>
+              <span class="monitor-label">Monitor</span>
               <span class="tally-tag" id="tallyTag">Idle</span>
               <span class="monitor-title" id="monitorTitle">No source</span>
               <span class="monitor-meta num" id="monitorMeta"></span>
@@ -92,7 +95,6 @@
               <canvas id="studioCanvas" hidden></canvas>
               <canvas id="heatmap" aria-hidden="true"></canvas>
               <canvas id="overlay" aria-hidden="true"></canvas>
-              <div class="frame-lines" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
               <div class="countdown" id="boothCountdown" hidden aria-live="assertive"></div>
               <div class="loading" id="modelOverlay" hidden>
                 <span class="loading-bar" aria-hidden="true"></span>
@@ -100,32 +102,21 @@
               </div>
 
               <div class="slate" id="emptyState">
-                <h1 class="slate-title">Show it something.</h1>
-                <p class="slate-lead" id="slateLead">
-                  Start your camera or open a sample scene. Objects are found on this device, and frames stay in this tab.
-                </p>
-                <div class="slate-actions">
-                  <button class="button button-primary" type="button" data-action="camera.start">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h11v10H4z" /><path d="m15 10 5-3v10l-5-3" /></svg>
-                    Start camera
-                  </button>
-                  <button class="button" type="button" data-action="studio.goInvisible">Go invisible</button>
-                </div>
-                <div class="slate-samples" role="group" aria-label="Sample scenes">
-                  <button class="sample" type="button" data-sample="desk">
-                    <img src="static/samples/desk.jpg" alt="" width="330" height="216" decoding="async" />
-                    <span>Desk</span>
-                  </button>
-                  <button class="sample" type="button" data-sample="kitchen">
-                    <img src="static/samples/kitchen.jpg" alt="" width="330" height="216" decoding="async" />
-                    <span>Kitchen</span>
-                  </button>
-                  <button class="sample" type="button" data-sample="street">
-                    <img src="static/samples/street.jpg" alt="" width="330" height="216" decoding="async" />
-                    <span>Street</span>
+                <div class="slate-copy">
+                  <span class="slate-eyebrow">Sample preview</span>
+                  <h2 class="slate-title">The desk scene</h2>
+                  <p class="slate-lead">See which objects the model can find on this desk.</p>
+                  <button class="button button-primary" type="button" data-sample="desk">
+                    Analyze this scene <span aria-hidden="true">→</span>
                   </button>
                 </div>
               </div>
+              <div class="drop-hint" aria-hidden="true">Drop to analyze</div>
+            </div>
+            <div class="video-transport" id="videoTransport" role="group" aria-label="Video playback" hidden>
+              <label for="videoSeek">Playhead</label>
+              <input type="range" id="videoSeek" min="0" max="0" step="0.1" value="0" aria-label="Seek video" />
+              <output id="videoTime" for="videoSeek">0:00 / 0:00</output>
             </div>
 
             <div class="monitor-foot">
@@ -140,10 +131,6 @@
 
           <div class="transport" role="toolbar" aria-label="Transport">
             <div class="transport-group">
-              <button class="button button-primary" id="cameraToggle" type="button" data-action="camera.toggle">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h11v10H4z" /><path d="m15 10 5-3v10l-5-3" /></svg>
-                <span id="cameraToggleLabel">Start camera</span>
-              </button>
               <button class="button" id="pauseButton" type="button" data-action="detect.pause" disabled aria-keyshortcuts="Space">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" /></svg>
                 <span id="pauseLabel">Pause</span>
@@ -152,11 +139,6 @@
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>
                 Snapshot
               </button>
-              <label class="button" for="uploadDetect">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z" /><path d="m4 16 5-5 4 4 3-3 4 4" /></svg>
-                Open image
-              </label>
-              <input id="uploadDetect" class="visually-hidden" type="file" accept="image/*" multiple />
               <button class="button" id="zoneButton" type="button" data-action="zones.draw" disabled>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h4M15 5h4v4M19 15v4h-4M9 19H5v-4M5 9V5" /></svg>
                 Draw zone
@@ -173,14 +155,51 @@
             </div>
           </div>
 
-          <div class="now-strip">
-            <div class="class-chips" id="classChips" aria-label="In frame now"></div>
-            <p class="now-empty" id="nowEmpty">Nothing in frame yet.</p>
-            <p class="now-diary" id="diaryLatest" hidden></p>
+          <section id="imageReview" class="image-review" aria-labelledby="imageReviewTitle" hidden></section>
+          <div class="osd" aria-label="Live readout">
+            <button class="osd-cell osd-engine" id="engineButton" type="button" aria-describedby="osdEngineHint">
+              <span class="osd-key">Engine</span>
+              <span class="osd-value" id="osdEngine">EfficientDet-Lite0</span>
+              <span class="visually-hidden" id="osdEngineHint">Change the detection engine</span>
+            </button>
+            <div class="osd-cell">
+              <span class="osd-key">Source</span>
+              <span class="osd-value" id="osdSource">None</span>
+            </div>
+            <div class="osd-cell">
+              <span class="osd-key">Rate</span>
+              <span class="osd-value num" id="osdFps">—</span>
+            </div>
+            <div class="osd-cell">
+              <span class="osd-key">Latency</span>
+              <span class="osd-value num" id="osdLatency">—</span>
+            </div>
           </div>
+          <section class="sample-library" aria-labelledby="sampleHeading">
+            <h2 id="sampleHeading">Sample scenes</h2>
+            <div class="sample-grid">
+              <button class="scene-option" type="button" data-sample="desk">
+                <img src="static/samples/desk.jpg" alt="" width="120" height="84" />
+                <span><strong>Desk</strong><small>Office objects</small></span>
+                <span class="scene-arrow" aria-hidden="true">↗</span>
+              </button>
+              <button class="scene-option" type="button" data-sample="kitchen">
+                <img src="static/samples/kitchen.jpg" alt="" width="120" height="84" />
+                <span><strong>Kitchen</strong><small>Fruit and tableware</small></span>
+                <span class="scene-arrow" aria-hidden="true">↗</span>
+              </button>
+              <button class="scene-option" type="button" data-sample="street">
+                <img src="static/samples/street.jpg" alt="" width="120" height="84" />
+                <span><strong>Street</strong><small>Cyclist and traffic</small></span>
+                <span class="scene-arrow" aria-hidden="true">↗</span>
+              </button>
+            </div>
+          </section>
+          <p class="note source-note" id="uploadDetectStatus" role="status"></p>
         </section>
 
         <aside class="inspector" id="inspector" aria-label="Controls">
+          <h2 class="inspector-heading">Inspector</h2>
           <div class="tabs" role="tablist" aria-label="Panels">
             <button class="tab" type="button" role="tab" id="tab-detect" aria-controls="panel-detect" aria-selected="true">Detect</button>
             <button class="tab" type="button" role="tab" id="tab-studio" aria-controls="panel-studio" aria-selected="false" tabindex="-1">Studio</button>
@@ -191,12 +210,28 @@
 
           <!-- Detect -->
           <section class="panel" role="tabpanel" id="panel-detect" aria-labelledby="tab-detect">
-            <fieldset class="group">
-              <legend>Engine</legend>
-              <div class="engine-list" id="engineList"></div>
-              <p class="note" id="engineNote">Frames stay in this tab.</p>
-            </fieldset>
+            <div class="group results-group">
+              <div class="group-head">
+                <h3 class="group-title">Frame results <span class="object-total num" id="osdObjects">0</span></h3>
+                <button class="text-button" type="button" data-action="frame.export" id="frameExport" disabled>Save frame JSON</button>
+              </div>
+              <div class="now-strip">
+                <div class="class-chips" id="classChips" aria-label="In frame now"></div>
+                <p class="now-empty" id="nowEmpty">Open a source to see its objects and confidence scores.</p>
+                <p class="now-diary" id="diaryLatest" hidden></p>
+              </div>
+              <ol class="detection-list" id="detectionList" aria-label="Objects ordered by confidence"></ol>
+              <span class="note" id="lastUpdated"></span>
+            </div>
 
+            <details class="disclosure" id="engineSettings">
+              <summary>Detection engine <span class="disclosure-value" id="engineSummary">EfficientDet-Lite0</span></summary>
+              <fieldset class="group">
+                <legend class="visually-hidden">Detection engine</legend>
+                <div class="engine-list" id="engineList"></div>
+              </fieldset>
+            </details>
+            <p class="note engine-note" id="engineNote">Frames stay in this tab.</p>
             <div class="group">
               <h2 class="group-title">Sensitivity</h2>
               <div class="field">
@@ -222,62 +257,60 @@
               </div>
             </div>
 
-            <div class="group">
-              <h2 class="group-title">Classes</h2>
-              <div class="segmented compact" role="group" aria-label="Class presets">
-                <button type="button" data-preset="all">All</button>
-                <button type="button" data-preset="people">People</button>
-                <button type="button" data-preset="vehicles">Vehicles</button>
-                <button type="button" data-preset="kitchen">Kitchen</button>
+            <details class="disclosure">
+              <summary>Class filter <span class="disclosure-value" id="filterSummary">All classes</span></summary>
+              <div class="group">
+                <div class="segmented compact" role="group" aria-label="Class presets">
+                  <button type="button" data-preset="all">All</button>
+                  <button type="button" data-preset="people">People</button>
+                  <button type="button" data-preset="vehicles">Vehicles</button>
+                  <button type="button" data-preset="kitchen">Kitchen</button>
+                </div>
+                <div class="field">
+                  <label class="visually-hidden" for="classSearch">Search classes</label>
+                  <input id="classSearch" type="search" placeholder="Search 80 classes" autocomplete="off" />
+                </div>
+                <div class="class-picker" id="classChipList" role="group" aria-label="Class filter"></div>
+                <p class="note" id="classNote">No filter: every class is detected.</p>
               </div>
-              <div class="field">
-                <label class="visually-hidden" for="classSearch">Search classes</label>
-                <input id="classSearch" type="search" placeholder="Search 80 classes" autocomplete="off" />
+            </details>
+
+            <details class="disclosure">
+              <summary>Overlay</summary>
+              <div class="group">
+                <label class="switch"><input id="labelToggle" type="checkbox" checked /><span>Labels</span></label>
+                <label class="switch"><input id="cornerBoxToggle" type="checkbox" /><span>Corner brackets</span></label>
+                <label class="switch"><input id="trailToggle" type="checkbox" checked /><span>Motion trails</span></label>
+                <label class="switch"><input id="glideToggle" type="checkbox" checked /><span>Smooth box motion</span></label>
+                <label class="switch"><input id="ghostToggle" type="checkbox" /><span>Ghost of the last frame</span></label>
+                <div class="field indent">
+                  <label for="ghostOpacityRange">Ghost strength</label>
+                  <div class="range">
+                    <input id="ghostOpacityRange" type="range" min="0.08" max="0.55" step="0.01" value="0.28" />
+                    <output id="ghostOpacityValue" class="num" for="ghostOpacityRange">28%</output>
+                  </div>
+                </div>
+                <label class="switch"><input id="heatmapToggle" type="checkbox" checked /><span>Heatmap</span></label>
+                <label class="switch"><input id="privacyToggle" type="checkbox" /><span>Blur people on the monitor</span></label>
+                <div class="field indent">
+                  <label for="privacyBlurRange">Blur strength</label>
+                  <div class="range">
+                    <input id="privacyBlurRange" type="range" min="6" max="28" value="14" />
+                    <output id="privacyBlurValue" class="num" for="privacyBlurRange">14 px</output>
+                  </div>
+                </div>
+                <p class="note" id="privacyNote">On-device: frames stay in this tab.</p>
               </div>
-              <div class="class-picker" id="classChipList" role="group" aria-label="Class filter"></div>
-              <p class="note" id="classNote">No filter: every class is detected.</p>
-            </div>
+            </details>
 
             <div class="group">
-              <h2 class="group-title">Overlay</h2>
-              <label class="switch"><input id="labelToggle" type="checkbox" checked /><span>Labels</span></label>
-              <label class="switch"><input id="cornerBoxToggle" type="checkbox" /><span>Corner brackets</span></label>
-              <label class="switch"><input id="trailToggle" type="checkbox" checked /><span>Motion trails</span></label>
-              <label class="switch"><input id="glideToggle" type="checkbox" checked /><span>Smooth box motion</span></label>
-              <label class="switch"><input id="ghostToggle" type="checkbox" /><span>Ghost of the last frame</span></label>
-              <div class="field indent">
-                <label for="ghostOpacityRange">Ghost strength</label>
-                <div class="range">
-                  <input id="ghostOpacityRange" type="range" min="0.08" max="0.55" step="0.01" value="0.28" />
-                  <output id="ghostOpacityValue" class="num" for="ghostOpacityRange">28%</output>
-                </div>
-              </div>
-              <label class="switch"><input id="heatmapToggle" type="checkbox" checked /><span>Heatmap</span></label>
-              <label class="switch"><input id="privacyToggle" type="checkbox" /><span>Blur people on the monitor</span></label>
-              <div class="field indent">
-                <label for="privacyBlurRange">Blur strength</label>
-                <div class="range">
-                  <input id="privacyBlurRange" type="range" min="6" max="28" value="14" />
-                  <output id="privacyBlurValue" class="num" for="privacyBlurRange">14 px</output>
-                </div>
-              </div>
-              <p class="note" id="privacyNote">On-device: frames stay in this tab.</p>
-            </div>
-
-            <div class="group">
-              <h2 class="group-title">Sources</h2>
-              <div class="segmented compact" role="group" aria-label="Sample scenes">
-                <button type="button" data-sample="desk">Desk</button>
-                <button type="button" data-sample="kitchen">Kitchen</button>
-                <button type="button" data-sample="street">Street</button>
-              </div>
-              <button class="button button-quiet" type="button" data-action="source.synthetic">Synthetic test feed</button>
-              <p class="note" id="uploadDetectStatus">Open image runs the active engine on stills. Several at once work too.</p>
+              <button class="button button-quiet" type="button" data-action="source.synthetic">Open synthetic test feed</button>
             </div>
           </section>
 
           <!-- Studio -->
           <section class="panel" role="tabpanel" id="panel-studio" aria-labelledby="tab-studio" hidden>
+            <div class="group"><button class="button" type="button" data-action="studio.goInvisible">Go invisible</button></div>
             <p class="lede" id="studioNote">The studio changes the outgoing picture: the clean feed, recordings, and the virtual camera.</p>
 
             <div class="group">
@@ -434,14 +467,6 @@
 
             <div class="group">
               <div class="group-head">
-                <h2 class="group-title">In this frame</h2>
-                <span class="count num" id="lastUpdated">Idle</span>
-              </div>
-              <ol class="detection-list" id="detectionList"></ol>
-            </div>
-
-            <div class="group">
-              <div class="group-head">
                 <h2 class="group-title">History</h2>
                 <span class="count num" id="historyCount">0</span>
               </div>
@@ -491,6 +516,7 @@
             </div>
           </section>
         </aside>
+      </div>
       </main>
     </div>
 

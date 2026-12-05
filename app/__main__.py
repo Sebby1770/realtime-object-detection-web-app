@@ -1,4 +1,4 @@
-"""Run the console: python -m app [--host 127.0.0.1] [--port 8000] [--reload] [--mock]."""
+"""Run the console: python -m app [--host 127.0.0.1] [--port 8000] [--reload] [--mock | --browser]."""
 
 from __future__ import annotations
 
@@ -12,8 +12,16 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--host", default="127.0.0.1", help="Interface to bind (default 127.0.0.1).")
     parser.add_argument("--port", type=int, default=8000, help="Port to listen on (default 8000).")
     parser.add_argument("--reload", action="store_true", help="Reload on code changes (development).")
-    parser.add_argument("--mock", action="store_true", help="Use the simulated detector instead of YOLO.")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--browser", action="store_true", help="Serve the browser workspace without dependencies")
+    mode.add_argument("--mock", action="store_true", help="Use the simulated detector instead of YOLO.")
     args = parser.parse_args(argv)
+
+    if args.browser:
+        from app.browser_preview import serve
+
+        serve(args.host.strip("[]"), args.port)
+        return
 
     if args.mock:
         os.environ["YOLO_MOCK"] = "1"

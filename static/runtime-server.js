@@ -13,103 +13,98 @@ function websocketUrl() {
 
 export function createServerRuntime(handlers = {}) {
   let socket = null;
-  let closedByUser = false;
   let attempt = 0;
   let reconnectTimer = null;
-  let awaitingFrame = false;
-  let sentAt = 0;
-  let watchdog = null;
+  let pendingFrame = null;
 
   function clearReconnect() {
-    if (reconnectTimer) {
-      window.clearTimeout(reconnectTimer);
-      reconnectTimer = null;
-    }
+    window.clearTimeout(reconnectTimer);
+    reconnectTimer = null;
   }
 
   function settle() {
-    awaitingFrame = false;
-    if (watchdog) {
-      window.clearTimeout(watchdog);
-      watchdog = null;
+    if (pendingFrame) {
+      window.clearTimeout(pendingFrame.timer);
+      pendingFrame = null;
     }
   }
 
+  function reconnect() {
+    settle();
+    handlers.onStatus?.("reconnecting");
+    reconnectTimer = window.setTimeout(connect, Math.min(8000, 400 * 2 ** attempt));
+    attempt += 1;
+  }
+
   function connect() {
-    closedByUser = false;
     clearReconnect();
     if (socket && (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING)) {
       return;
     }
-    socket = new WebSocket(websocketUrl());
-    socket.binaryType = "arraybuffer";
+    settle();
+    const connection = new WebSocket(websocketUrl());
+    socket = connection;
+    connection.binaryType = "arraybuffer";
     handlers.onStatus?.("connecting");
 
-    socket.addEventListener("open", () => {
+    connection.addEventListener("open", () => {
+      if (connection !== socket) return;
       attempt = 0;
-      settle();
       handlers.onStatus?.("open");
       handlers.onOpen?.();
     });
 
-    socket.addEventListener("message", (event) => {
+    connection.addEventListener("message", (event) => {
+      if (connection !== socket) return;
       let payload;
       try {
         payload = JSON.parse(event.data);
       } catch {
         return;
       }
-      if (!payload || typeof payload !== "object") {
-        return;
-      }
-      if (payload.type === "detections") {
-        payload.rtt_ms = Math.round((performance.now() - sentAt) * 10) / 10;
-        settle();
-        handlers.onDetections?.(payload);
-        return;
-      }
-      if (payload.type === "throttled" || payload.type === "dropped") {
-        settle();
-        return;
-      }
-      if (payload.type === "error") {
-        settle();
-        handlers.onError?.(payload.message || "The server could not process that frame.", payload.code || "");
-        return;
-      }
+      if (!payload || typeof payload !== "object") return;
       if (payload.type === "roi_alert_ack") {
         handlers.onRoiAck?.(payload);
+        return;
+      }
+      if (!pendingFrame || !["detections", "throttled", "dropped", "error"].includes(payload.type)) {
+        return;
+      }
+      const frame = pendingFrame;
+      settle();
+      if (frame.discard) return;
+      if (payload.type === "detections") {
+        payload.rtt_ms = Math.round((performance.now() - frame.sentAt) * 10) / 10;
+        handlers.onDetections?.(payload);
+      } else if (payload.type === "error") {
+        handlers.onError?.(payload.message || "The server could not process that frame.", payload.code || "");
       }
     });
 
-    socket.addEventListener("close", (event) => {
-      settle();
-      if (closedByUser) {
-        handlers.onStatus?.("closed");
-        return;
-      }
+    connection.addEventListener("close", (event) => {
+      if (connection !== socket) return;
+      socket = null;
       const reason = CLOSE_REASONS[event.code];
-      if (reason) {
-        handlers.onError?.(reason, `close_${event.code}`);
-      }
-      handlers.onStatus?.("reconnecting");
-      const delay = Math.min(8000, 400 * 2 ** attempt);
-      attempt += 1;
-      reconnectTimer = window.setTimeout(connect, delay);
+      if (reason) handlers.onError?.(reason, `close_${event.code}`);
+      reconnect();
     });
   }
 
   return {
     connect,
     disconnect() {
-      closedByUser = true;
       clearReconnect();
-      if (socket) {
-        socket.close();
-        socket = null;
-      }
+      const connection = socket;
+      socket = null;
+      connection?.close();
       settle();
       handlers.onStatus?.("closed");
+    },
+    resetTracks() {
+      if (pendingFrame) pendingFrame.discard = true;
+      if (socket?.readyState === WebSocket.OPEN) {
+        socket.send(JSON.stringify({ type: "reset_tracks" }));
+      }
     },
     sendConfig(config) {
       if (socket?.readyState !== WebSocket.OPEN) {
@@ -123,18 +118,24 @@ export function createServerRuntime(handlers = {}) {
       }
     },
     sendFrame(buffer) {
-      if (socket?.readyState !== WebSocket.OPEN || awaitingFrame) {
+      if (socket?.readyState !== WebSocket.OPEN || pendingFrame) {
         return false;
       }
-      awaitingFrame = true;
-      sentAt = performance.now();
-      socket.send(buffer);
-      // A lost reply must not stall the loop forever.
-      watchdog = window.setTimeout(settle, 4000);
+      const connection = socket;
+      connection.send(buffer);
+      // Replies carry no client request ID. Retire a stalled connection before
+      // admitting another frame, so a late reply cannot be drawn over a new source.
+      const timer = window.setTimeout(() => {
+        if (connection !== socket) return;
+        socket = null;
+        connection.close();
+        reconnect();
+      }, 30000);
+      pendingFrame = { sentAt: performance.now(), discard: false, timer };
       return true;
     },
     get busy() {
-      return awaitingFrame;
+      return Boolean(pendingFrame);
     },
     get isOpen() {
       return socket?.readyState === WebSocket.OPEN;

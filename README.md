@@ -1,10 +1,10 @@
 # Realtime Detection
 
-Point a camera at the room and watch it name what it sees. Detection runs in your browser, or on YOLOv8 on your own computer. A studio can take people out of the picture you send to Zoom, Meet or Photo Booth.
+Detect objects from a live camera, a recorded video or a folder’s worth of photos. Review each detection in the monitor and export boxes, labels and confidence scores. Run inference in the browser with EfficientDet or COCO-SSD, or use YOLOv8 with the local server.
 
 **Try it:** [sebby1770.github.io/realtime-object-detection-web-app](https://sebby1770.github.io/realtime-object-detection-web-app/). Open a sample scene if you would rather not use your camera: [desk](https://sebby1770.github.io/realtime-object-detection-web-app/?sample=desk), [kitchen](https://sebby1770.github.io/realtime-object-detection-web-app/?sample=kitchen), [street](https://sebby1770.github.io/realtime-object-detection-web-app/?sample=street).
 
-![The monitor with six objects found on the desk sample, and the Detect panel listing the engines](docs/screenshots/desktop.jpg)
+![Desk and kitchen images in the review queue, with detected objects and confidence scores for the desk](docs/screenshots/desktop.jpg)
 
 | Invisible, with a person mask | On a phone |
 |---|---|
@@ -12,7 +12,7 @@ Point a camera at the room and watch it name what it sees. Detection runs in you
 
 ## What it does
 
-- **Detect** objects from the 80 COCO classes, live from a camera, from sample scenes, or from images you open, one or many at a time. Boxes glide between detections, tracks keep their numbers, and each class keeps the same colour from the ColorChecker chart.
+- **Detect** objects from the 80 COCO classes, from a camera, a local video, photos or the three built-in sample scenes. Boxes glide between detections, tracks keep their numbers, and each class keeps the same colour from the ColorChecker chart.
 - **Choose an engine.** Three run in the browser; YOLOv8 runs on the local server. See [Engines](#engines).
 - **Shape the outgoing picture** in the Studio: Invisible, Portrait blur, Replace background, Pixelate, Spotlight, and Outline. Effects follow a person mask from MediaPipe and fall back to soft box masks. Colour grades, mirror, auto frame, a name plate, a four-shot photo booth, and the looks Plain, Call, and Booth complete the set.
 - **Send it** to a call: a clean-feed window to share, WebM recording, or OBS Virtual Camera through the local server. Zoom, Meet, Teams, Photo Booth, FaceTime, Discord, OBS, QuickTime, Slack, Webex, and Twitch each have setup steps in the Studio panel. The tally lamp turns red when the picture is on air.
@@ -21,11 +21,23 @@ Point a camera at the room and watch it name what it sees. Detection runs in you
 - **Ask the copilot** (Grok, ChatGPT, or Claude) about the scene. Replies stream in and stay in the panel, never in the outgoing picture. Sending the labels in frame, or one still, is opt-in.
 - **Drive it from the keyboard**: ⌘K / Ctrl+K opens every command, and ? lists the shortcuts.
 
+## Review local media
+
+- **Video.** Drop a clip on the monitor or choose **Open video**. The first frame stays paused while the engine loads. Press **Play**, drag the playhead to inspect a particular moment, or select **Replay** at the end. Video support depends on the codecs your browser can decode.
+- **Images.** Choose **Open images** or drop several image files together. Select a thumbnail to see its bounding boxes and confidence scores. Changing engines, classes or the confidence threshold checks the batch again. **Retry failed** checks the files that encountered an error.
+- **Export.** **Save frame JSON** downloads the current detection result. **Save batch JSON** in **Image review** downloads the whole batch in input order, including any errors. Each result gives the pixel dimensions its boxes refer to. Uploaded photos are scaled to a maximum long edge of 2048 pixels for analysis.
+
 ## Run it
 
 ### In the browser only
 
-Open the [GitHub Pages site](https://sebby1770.github.io/realtime-object-detection-web-app/), or serve the repo root with any static server. The page works out which engines it can use. Without a local server, it runs EfficientDet through MediaPipe in the tab, or COCO-SSD where MediaPipe cannot start.
+From the checkout, start the browser workspace with Python 3.11 or later. This mode uses only the standard library.
+
+```bash
+python3 -m app --browser
+```
+
+Open [localhost on port 8000](http://127.0.0.1:8000). The page works out which engines it can use. Without a local server, it runs EfficientDet through MediaPipe in the tab, or COCO-SSD where MediaPipe cannot start.
 
 ### With the local server (YOLOv8, virtual camera, copilot)
 
@@ -44,7 +56,7 @@ To try the server without Ultralytics or a GPU, run it with a simulated detector
 python -m app --mock
 ```
 
-`python -m app --help` lists `--host`, `--port`, `--reload`, and `--mock`.
+`python -m app --help` lists `--host`, `--port`, `--reload`, `--mock` and `--browser`.
 
 ### Use it as your camera
 
@@ -73,8 +85,8 @@ MediaPipe engines try the GPU first and fall back to the CPU. If one cannot star
 
 | | Browser engines (Pages) | Local server (YOLOv8) |
 |---|---|---|
-| Camera frames | Stay in the tab | Go to the FastAPI process on this computer |
-| Blur people on the monitor | Overlay | Overlay, and people are also blurred before the frame is encoded |
+| Camera frames, video frames and still images | Processed in the tab | Sent to the FastAPI server serving the page |
+| Blur people on the monitor | Overlay | Overlay for all sources. For live feeds and video, previously detected person boxes are blurred before sending subsequent frames. |
 | Copilot | Needs the local server | Your question goes to the provider you pick. Labels and one still go only if you turn them on. |
 | Model files | Downloaded from jsDelivr and Google's model storage | Ultralytics weights on disk |
 

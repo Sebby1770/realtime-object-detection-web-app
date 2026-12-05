@@ -222,6 +222,11 @@ async def index() -> FileResponse:
     return FileResponse(BASE_DIR / "index.html")
 
 
+@app.get("/favicon.svg", include_in_schema=False)
+async def favicon() -> FileResponse:
+    return FileResponse(BASE_DIR / "favicon.svg", media_type="image/svg+xml")
+
+
 def virtualcam_installed() -> bool:
     try:
         return importlib.util.find_spec("pyvirtualcam") is not None
@@ -486,6 +491,8 @@ async def detect_socket(websocket: WebSocket) -> None:
                             "classes": class_filter,
                         }
                     )
+                elif message_type == "reset_tracks":
+                    tracker.reset()
                 elif message_type == "roi_alert":
                     session_stats.record_roi_alert()
                     _sync_global_stats(session_stats)

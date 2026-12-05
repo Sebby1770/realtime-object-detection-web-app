@@ -1,6 +1,6 @@
 [project]
 name = "realtime-object-detection-web-app"
-version = "3.0.0"
+version = "3.1.0"
 description = "Dual-runtime realtime object detection: FastAPI + YOLOv8 or in-browser coco-ssd."
 readme = "README.md"
 license = { text = "MIT" }
