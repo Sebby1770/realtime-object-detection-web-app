@@ -8,3 +8,6 @@ __pycache__/
 *.pt
 _site/
 
+node_modules/
+test-results/
+playwright-report/
