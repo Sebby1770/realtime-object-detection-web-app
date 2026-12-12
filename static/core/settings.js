@@ -16,7 +16,7 @@ export const ENGINE_IDS = ["server", "efficientdet-lite2", "efficientdet-lite0",
 export const EFFECT_IDS = ["none", "disappear", "portrait", "replace", "pixelate", "spotlight", "outline"];
 export const GRADE_IDS = ["none", "warm", "noir", "vivid", "dawn"];
 export const VANISH_IDS = ["people", "selected", "all"];
-export const TAB_IDS = ["detect", "studio", "zones", "session", "copilot"];
+export const TAB_IDS = ["detect", "studio", "zones", "session", "copilot", "review"];
 export const THEMES = ["system", "dark", "light"];
 
 export const DEFAULTS = Object.freeze({

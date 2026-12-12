@@ -21,7 +21,8 @@ jobs:
       - name: Stage public site
         run: |
           mkdir -p _site/static
-          cp index.html LICENSE _site/
+          node scripts/offline-manifest.mjs --check
+          cp index.html sw.js LICENSE _site/
           if [ -f favicon.svg ]; then cp favicon.svg _site/; fi
           cp -R static/. _site/static/
           touch _site/.nojekyll

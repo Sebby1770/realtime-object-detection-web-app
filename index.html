@@ -9,7 +9,7 @@
     />
     <meta
       name="description"
-      content="Live object detection that runs on your device, with a studio that can take people out of the picture you send to a call."
+      content="Index a video, measure time inside a zone and review uncertain events with on-device object detection."
     />
     <meta name="theme-color" content="#1c1f24" media="(prefers-color-scheme: dark)" />
     <meta name="theme-color" content="#eceef1" media="(prefers-color-scheme: light)" />
@@ -18,7 +18,7 @@
     <meta property="og:title" content="Realtime Detection" />
     <meta
       property="og:description"
-      content="Point a camera at the room and watch it name what it sees. Detection runs in the tab; frames are not uploaded."
+      content="Measure object dwell time from local video. Replay the same evidence under different rules and export a review."
     />
     <meta property="og:url" content="https://sebby1770.github.io/realtime-object-detection-web-app/" />
     <meta property="og:image" content="https://sebby1770.github.io/realtime-object-detection-web-app/static/og.png" />
@@ -26,42 +26,21 @@
     <title>Realtime Detection</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="preload" href="static/fonts/saira-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="static/styles.css?v=3.0.0" />
-    <script type="module" src="static/app.js?v=3.0.0"></script>
+    <link rel="stylesheet" href="static/styles.css?v=4.0.0" />
+    <link rel="stylesheet" href="static/image-review.css?v=4.0.0" />
+    <link rel="stylesheet" href="static/review/workspace.css?v=4.0.0" />
+    <link rel="stylesheet" href="static/privacy.css?v=4.0.0" />
+    <script type="module" src="static/app.js?v=4.0.0"></script>
   </head>
   <body>
     <a class="skip-link" href="#inspector">Skip to controls</a>
     <div class="app" id="app">
       <header class="masthead">
-        <div class="brand">
-          <span class="lamp" id="tallyLamp" data-state="off" aria-hidden="true"></span>
+        <a class="brand" href="./" aria-label="Realtime Detection home">
+          <span class="brand-mark" aria-hidden="true"><i></i></span>
           <span class="wordmark">Realtime Detection</span>
-        </div>
-
-        <div class="osd" aria-label="Live readout">
-          <button class="osd-cell osd-engine" id="engineButton" type="button" aria-describedby="osdEngineHint">
-            <span class="osd-key">Engine</span>
-            <span class="osd-value" id="osdEngine">COCO-SSD Lite</span>
-            <span class="visually-hidden" id="osdEngineHint">Change the detection engine</span>
-          </button>
-          <div class="osd-cell">
-            <span class="osd-key">Source</span>
-            <span class="osd-value" id="osdSource">None</span>
-          </div>
-          <div class="osd-cell">
-            <span class="osd-key">Rate</span>
-            <span class="osd-value num" id="osdFps">0 fps</span>
-          </div>
-          <div class="osd-cell">
-            <span class="osd-key">Latency</span>
-            <span class="osd-value num" id="osdLatency">0 ms</span>
-          </div>
-          <div class="osd-cell">
-            <span class="osd-key">Objects</span>
-            <span class="osd-value num" id="osdObjects">0</span>
-          </div>
-        </div>
-
+        </a>
+        <span class="runtime-indicator"><i aria-hidden="true"></i><span id="runtimeLocation">Browser engine</span></span>
         <div class="masthead-actions">
           <button class="icon-button" id="paletteButton" type="button" aria-keyshortcuts="Meta+K Control+K" title="Commands (⌘K)">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3z" /></svg>
@@ -78,10 +57,36 @@
         </div>
       </header>
 
-      <main class="workspace">
+      <main>
+        <div class="workspace-heading">
+          <div>
+            <h1 id="workspaceTitle">Detection workspace</h1>
+            <p id="workspaceLead">Drop images or a video onto the monitor, or start your camera.</p>
+          </div>
+          <div class="source-actions" role="group" aria-label="Open a source">
+            <button class="button button-primary" id="cameraToggle" type="button" data-action="camera.toggle">
+              <svg class="camera-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h11v10H4z" /><path d="m15 10 5-3v10l-5-3" /></svg>
+              <svg class="close-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+              <span id="cameraToggleLabel">Start camera</span>
+            </button>
+            <button class="button" type="button" data-action="source.open">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1"/><path d="m4 17 5-5 4 4 3-3 4 4"/></svg>
+              Open images
+            </button>
+            <input id="uploadDetect" type="file" accept="image/*" multiple hidden />
+            <button class="button" type="button" data-action="source.video">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m10 8 6 4-6 4z"/></svg>
+              Open video
+            </button>
+            <input id="videoFile" type="file" accept="video/*" hidden />
+          </div>
+        </div>
+      <div class="workspace">
         <section class="monitor-column" aria-label="Monitor">
           <div class="monitor" id="monitor" data-tally="off">
             <div class="monitor-top">
+              <span class="lamp" id="tallyLamp" data-state="off" aria-hidden="true"></span>
+              <span class="monitor-label">Monitor</span>
               <span class="tally-tag" id="tallyTag">Idle</span>
               <span class="monitor-title" id="monitorTitle">No source</span>
               <span class="monitor-meta num" id="monitorMeta"></span>
@@ -92,7 +97,6 @@
               <canvas id="studioCanvas" hidden></canvas>
               <canvas id="heatmap" aria-hidden="true"></canvas>
               <canvas id="overlay" aria-hidden="true"></canvas>
-              <div class="frame-lines" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
               <div class="countdown" id="boothCountdown" hidden aria-live="assertive"></div>
               <div class="loading" id="modelOverlay" hidden>
                 <span class="loading-bar" aria-hidden="true"></span>
@@ -100,32 +104,21 @@
               </div>
 
               <div class="slate" id="emptyState">
-                <h1 class="slate-title">Show it something.</h1>
-                <p class="slate-lead" id="slateLead">
-                  Start your camera or open a sample scene. Objects are found on this device, and frames stay in this tab.
-                </p>
-                <div class="slate-actions">
-                  <button class="button button-primary" type="button" data-action="camera.start">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h11v10H4z" /><path d="m15 10 5-3v10l-5-3" /></svg>
-                    Start camera
-                  </button>
-                  <button class="button" type="button" data-action="studio.goInvisible">Go invisible</button>
-                </div>
-                <div class="slate-samples" role="group" aria-label="Sample scenes">
-                  <button class="sample" type="button" data-sample="desk">
-                    <img src="static/samples/desk.jpg" alt="" width="330" height="216" decoding="async" />
-                    <span>Desk</span>
-                  </button>
-                  <button class="sample" type="button" data-sample="kitchen">
-                    <img src="static/samples/kitchen.jpg" alt="" width="330" height="216" decoding="async" />
-                    <span>Kitchen</span>
-                  </button>
-                  <button class="sample" type="button" data-sample="street">
-                    <img src="static/samples/street.jpg" alt="" width="330" height="216" decoding="async" />
-                    <span>Street</span>
+                <div class="slate-copy">
+                  <span class="slate-eyebrow">Prepared example · 42 s</span>
+                  <h2 class="slate-title">Bench review</h2>
+                  <p class="slate-lead">How long was the bottle in the zone? Change the time limit and inspect the evidence.</p>
+                  <button class="button button-primary" type="button" id="openBench">
+                    Open example <span aria-hidden="true">→</span>
                   </button>
                 </div>
               </div>
+              <div class="drop-hint" aria-hidden="true">Drop to analyze</div>
+            </div>
+            <div class="video-transport" id="videoTransport" role="group" aria-label="Video playback" hidden>
+              <label for="videoSeek">Playhead</label>
+              <input type="range" id="videoSeek" min="0" max="0" step="0.1" value="0" aria-label="Seek video" />
+              <output id="videoTime" for="videoSeek" aria-live="off">0:00 / 0:00</output>
             </div>
 
             <div class="monitor-foot">
@@ -140,10 +133,6 @@
 
           <div class="transport" role="toolbar" aria-label="Transport">
             <div class="transport-group">
-              <button class="button button-primary" id="cameraToggle" type="button" data-action="camera.toggle">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h11v10H4z" /><path d="m15 10 5-3v10l-5-3" /></svg>
-                <span id="cameraToggleLabel">Start camera</span>
-              </button>
               <button class="button" id="pauseButton" type="button" data-action="detect.pause" disabled aria-keyshortcuts="Space">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" /></svg>
                 <span id="pauseLabel">Pause</span>
@@ -152,11 +141,6 @@
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>
                 Snapshot
               </button>
-              <label class="button" for="uploadDetect">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z" /><path d="m4 16 5-5 4 4 3-3 4 4" /></svg>
-                Open image
-              </label>
-              <input id="uploadDetect" class="visually-hidden" type="file" accept="image/*" multiple />
               <button class="button" id="zoneButton" type="button" data-action="zones.draw" disabled>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h4M15 5h4v4M19 15v4h-4M9 19H5v-4M5 9V5" /></svg>
                 Draw zone
@@ -173,15 +157,61 @@
             </div>
           </div>
 
-          <div class="now-strip">
-            <div class="class-chips" id="classChips" aria-label="In frame now"></div>
-            <p class="now-empty" id="nowEmpty">Nothing in frame yet.</p>
-            <p class="now-diary" id="diaryLatest" hidden></p>
+          <section id="reviewTimeline" aria-label="Observation timeline" hidden>
+            <div class="rv-line"><strong id="rvTitle">Bench review</strong><span id="rvStats"></span></div>
+            <div id="rvTrack"><div id="rvMarks"></div><output id="rvHover" hidden></output><i id="rvCursor"></i>
+              <input type="range" id="rvSeek" min="0" max="1" step="1" value="0" aria-label="Inspect sampled frame" />
+            </div>
+            <div class="rv-line rv-key"><span id="rvFirst">0:00.0</span><span class="rv-match">Match</span><span class="rv-below">Below limit</span><span class="rv-review">Review</span><span class="rv-missing">Gap</span><span id="rvLast"></span></div>
+            <div class="rv-line"><span id="rvPoint" aria-live="off"></span><button class="text-button" id="rvJump">Review settings ↗</button></div>
+          </section>
+          <section id="imageReview" class="image-review" aria-labelledby="imageReviewTitle" hidden></section>
+          <div class="osd" aria-label="Live readout">
+            <button class="osd-cell osd-engine" id="engineButton" type="button" aria-describedby="osdEngineHint">
+              <span class="osd-key">Engine</span>
+              <span class="osd-value" id="osdEngine">EfficientDet-Lite0</span>
+              <span class="visually-hidden" id="osdEngineHint">Change the detection engine</span>
+            </button>
+            <div class="osd-cell">
+              <span class="osd-key">Source</span>
+              <span class="osd-value" id="osdSource">None</span>
+            </div>
+            <div class="osd-cell">
+              <span class="osd-key">Rate</span>
+              <span class="osd-value num" id="osdFps">—</span>
+            </div>
+            <div class="osd-cell">
+              <span class="osd-key">Latency</span>
+              <span class="osd-value num" id="osdLatency">—</span>
+            </div>
           </div>
+          <section class="sample-library" aria-labelledby="sampleHeading">
+            <h2 id="sampleHeading">Sample scenes</h2>
+            <div class="sample-grid">
+              <button class="scene-option" type="button" data-sample="desk">
+                <img src="static/samples/desk.jpg" alt="" width="120" height="84" />
+                <span><strong>Desk</strong><small>Office objects</small></span>
+                <span class="scene-arrow" aria-hidden="true">↗</span>
+              </button>
+              <button class="scene-option" type="button" data-sample="kitchen">
+                <img src="static/samples/kitchen.jpg" alt="" width="120" height="84" />
+                <span><strong>Kitchen</strong><small>Fruit and tableware</small></span>
+                <span class="scene-arrow" aria-hidden="true">↗</span>
+              </button>
+              <button class="scene-option" type="button" data-sample="street">
+                <img src="static/samples/street.jpg" alt="" width="120" height="84" />
+                <span><strong>Street</strong><small>Cyclist and traffic</small></span>
+                <span class="scene-arrow" aria-hidden="true">↗</span>
+              </button>
+            </div>
+          </section>
+          <p class="note source-note" id="uploadDetectStatus" role="status"></p>
         </section>
 
         <aside class="inspector" id="inspector" aria-label="Controls">
+          <h2 class="inspector-heading">Inspector</h2>
           <div class="tabs" role="tablist" aria-label="Panels">
+            <button class="tab" type="button" role="tab" id="tab-review" aria-controls="panel-review" aria-selected="false" tabindex="-1">Review</button>
             <button class="tab" type="button" role="tab" id="tab-detect" aria-controls="panel-detect" aria-selected="true">Detect</button>
             <button class="tab" type="button" role="tab" id="tab-studio" aria-controls="panel-studio" aria-selected="false" tabindex="-1">Studio</button>
             <button class="tab" type="button" role="tab" id="tab-zones" aria-controls="panel-zones" aria-selected="false" tabindex="-1">Zones</button>
@@ -189,14 +219,105 @@
             <button class="tab" type="button" role="tab" id="tab-copilot" aria-controls="panel-copilot" aria-selected="false" tabindex="-1">Copilot</button>
           </div>
 
+          <section class="panel" role="tabpanel" id="panel-review" aria-labelledby="tab-review" hidden>
+            <div class="rv-block">
+              <div class="rv-line"><h2 id="rvMode">Bench review</h2><span id="rvRev"></span></div>
+              <p id="rvInfo" class="rv-copy"></p>
+              <div class="rv-row" id="rvWelcome">
+                <button class="button button-primary" id="rvDemo">Open example</button>
+                <button class="button" data-action="source.video">Try my video</button>
+                <button class="button" id="rvCamera">Run a live test</button>
+              </div>
+              <div id="rvCapture" hidden>
+                <label class="rv-check"><input type="checkbox" id="rvRing" /> Keep the last 20 live stills in memory</label>
+                <button class="button button-primary" id="rvLive">Start live review</button>
+              </div>
+              <details id="rvScanOptions" hidden>
+                <summary>Index settings</summary>
+                <label class="rv-check"><input type="checkbox" id="rvPersist" /> Save the next scan locally for 7 days</label>
+                <p class="rv-copy" id="rvEstimate"></p>
+                <div class="rv-row"><button class="button button-primary" id="rvScan">Index video</button>
+                  <button class="button" id="rvCancel" hidden>Cancel</button>
+                  <button class="text-button" id="rvFresh" hidden>New scan</button>
+                </div>
+              </details>
+              <progress id="rvProgress" hidden aria-label="Indexing progress"></progress>
+              <p class="rv-copy" id="rvMessage" role="status" aria-atomic="true"></p>
+            </div>
+            <div class="rv-block" id="rvRule">
+              <div class="rv-line"><label for="rvClass">Object</label><select id="rvClass"></select></div>
+              <div class="rv-line"><label for="rvLimit">Longer than</label><div class="rv-row">
+                <button class="rv-preset" id="rvFive">5 s</button><button class="rv-preset" id="rvEight">8 s</button>
+                <input type="number" id="rvLimit" aria-label="Longer than in seconds" value="5" min="0" max="86400" step="0.1" /> s</div></div>
+              <div class="rv-line"><label for="rvScore">Minimum score<span class="visually-hidden"> (percent)</span></label><input id="rvScore" type="range" min="5" max="100" step="5" value="35" /><output for="rvScore" id="rvPercent" aria-live="off">35%</output></div>
+              <div class="rv-line"><span id="rvZone">Full frame</span><div class="rv-row"><button class="text-button" id="rvDraw">Draw zone</button><button class="text-button" id="rvClear">Reset</button></div></div>
+              <details id="rvGeometry"><summary>Zone coordinates</summary>
+                <div class="rv-geometry">
+                  <label>Left (%) <input id="rvX" type="number" min="0" max="99.9" step="0.1" /></label>
+                  <label>Top (%) <input id="rvY" type="number" min="0" max="99.9" step="0.1" /></label>
+                  <label>Width (%) <input id="rvWidth" type="number" min="0.1" max="100" step="0.1" /></label>
+                  <label>Height (%) <input id="rvHeight" type="number" min="0.1" max="100" step="0.1" /></label>
+                </div>
+                <button class="button" id="rvApplyZone">Apply zone</button>
+              </details>
+              <p class="rv-copy" id="rvDiff" role="status"></p>
+            </div>
+            <div class="rv-block" id="rvResults" hidden>
+              <div class="rv-line"><h3>Visits</h3><span id="rvCount"></span></div>
+              <div class="rv-line" id="rvQueue"><span id="rvPending" role="status" aria-atomic="true"></span><button class="text-button" id="rvNext">Next pending →</button></div>
+              <div id="rvEvents"></div>
+              <section id="rvDetail" hidden>
+                <p id="rvReason"></p>
+                <div class="rv-row" id="rvContext"><button class="text-button" id="rvStart">First sample</button>
+                  <button class="text-button" id="rvPlay">Replay ±2 s</button><button class="text-button" id="rvEnd">Last sample</button></div>
+                <div class="rv-row"><label>Start (s) <input type="number" id="rvFrom" min="0" step="any" /></label>
+                  <label>End (s) <input type="number" id="rvTo" min="0" step="any" /></label></div>
+                <input type="text" id="rvNote" maxlength="1000" placeholder="Add a reviewer note" aria-label="Reviewer note" />
+                <div class="rv-row"><button class="button button-primary" data-verdict="Accepted">Accept</button>
+                  <button class="button" data-verdict="Rejected">Reject</button><button class="button" data-verdict="Unresolved">Unresolved</button>
+                  <button class="text-button" id="rvUndo">Undo</button></div>
+              </section>
+            </div>
+            <details class="rv-block" id="rvEvidence"><summary>Evidence &amp; handoff</summary>
+              <p class="rv-copy" id="rvHandoff"></p>
+              <div class="rv-row"><button id="rvJSON" class="button">Save JSON</button><button id="rvHTML" class="button">Save report</button><button class="text-button" id="rvStill">Preview still</button><button class="text-button" id="rvClip">Preview clip</button><button class="text-button" id="rvTicket">Save issue note</button>
+                <button class="text-button" id="rvKeep">Keep on device for 7 days</button></div>
+            </details>
+            <details class="rv-block" id="rvLibrary"><summary>Saved runs &amp; rules</summary>
+              <div class="rv-row"><button class="button" id="rvImport">Import JSON</button><button class="button" id="rvRecipe">Save rule</button>
+                <button class="text-button" id="rvRelink" hidden>Relink video</button></div>
+              <input id="rvUpload" type="file" accept=".json,application/json" hidden /><input type="file" id="rvVideo" accept="video/*" hidden />
+              <div id="rvSaved"></div>
+              <label class="rv-check"><input type="checkbox" id="rvKeepRule" /> Use this rule on the next video or camera</label>
+              <div id="rvVersions"></div>
+            </details>
+            <details class="rv-block"><summary>Run details</summary><p class="rv-copy" id="rvProfile"></p></details>
+          </section>
           <!-- Detect -->
           <section class="panel" role="tabpanel" id="panel-detect" aria-labelledby="tab-detect">
-            <fieldset class="group">
-              <legend>Engine</legend>
-              <div class="engine-list" id="engineList"></div>
-              <p class="note" id="engineNote">Frames stay in this tab.</p>
-            </fieldset>
+            <div class="group results-group">
+              <div class="group-head">
+                <h3 class="group-title">Frame results <span class="object-total num" id="osdObjects">0</span></h3>
+                <button class="text-button" type="button" data-action="frame.export" id="frameExport" disabled>Save frame JSON</button>
+              </div>
+              <div class="now-strip">
+                <div class="class-chips" id="classChips" aria-label="In frame now"></div>
+                <p class="now-empty" id="nowEmpty">Open a source to see its objects and confidence scores.</p>
+                <p class="now-diary" id="diaryLatest" hidden></p>
+              </div>
+              <ol class="detection-list" id="detectionList" aria-label="Objects ordered by confidence"></ol>
+              <span class="note" id="lastUpdated"></span>
+            </div>
 
+            <section id="offlineSettings"></section>
+            <details class="disclosure" id="engineSettings">
+              <summary>Detection engine <span class="disclosure-value" id="engineSummary">EfficientDet-Lite0</span></summary>
+              <fieldset class="group">
+                <legend class="visually-hidden">Detection engine</legend>
+                <div class="engine-list" id="engineList"></div>
+              </fieldset>
+            </details>
+            <p class="note engine-note" id="engineNote">Frames stay in this tab.</p>
             <div class="group">
               <h2 class="group-title">Sensitivity</h2>
               <div class="field">
@@ -222,62 +343,60 @@
               </div>
             </div>
 
-            <div class="group">
-              <h2 class="group-title">Classes</h2>
-              <div class="segmented compact" role="group" aria-label="Class presets">
-                <button type="button" data-preset="all">All</button>
-                <button type="button" data-preset="people">People</button>
-                <button type="button" data-preset="vehicles">Vehicles</button>
-                <button type="button" data-preset="kitchen">Kitchen</button>
+            <details class="disclosure">
+              <summary>Class filter <span class="disclosure-value" id="filterSummary">All classes</span></summary>
+              <div class="group">
+                <div class="segmented compact" role="group" aria-label="Class presets">
+                  <button type="button" data-preset="all">All</button>
+                  <button type="button" data-preset="people">People</button>
+                  <button type="button" data-preset="vehicles">Vehicles</button>
+                  <button type="button" data-preset="kitchen">Kitchen</button>
+                </div>
+                <div class="field">
+                  <label class="visually-hidden" for="classSearch">Search classes</label>
+                  <input id="classSearch" type="search" placeholder="Search 80 classes" autocomplete="off" />
+                </div>
+                <div class="class-picker" id="classChipList" role="group" aria-label="Class filter"></div>
+                <p class="note" id="classNote">No filter: every class is detected.</p>
               </div>
-              <div class="field">
-                <label class="visually-hidden" for="classSearch">Search classes</label>
-                <input id="classSearch" type="search" placeholder="Search 80 classes" autocomplete="off" />
+            </details>
+
+            <details class="disclosure">
+              <summary>Overlay</summary>
+              <div class="group">
+                <label class="switch"><input id="labelToggle" type="checkbox" checked /><span>Labels</span></label>
+                <label class="switch"><input id="cornerBoxToggle" type="checkbox" /><span>Corner brackets</span></label>
+                <label class="switch"><input id="trailToggle" type="checkbox" checked /><span>Motion trails</span></label>
+                <label class="switch"><input id="glideToggle" type="checkbox" checked /><span>Smooth box motion</span></label>
+                <label class="switch"><input id="ghostToggle" type="checkbox" /><span>Ghost of the last frame</span></label>
+                <div class="field indent">
+                  <label for="ghostOpacityRange">Ghost strength</label>
+                  <div class="range">
+                    <input id="ghostOpacityRange" type="range" min="0.08" max="0.55" step="0.01" value="0.28" />
+                    <output id="ghostOpacityValue" class="num" for="ghostOpacityRange">28%</output>
+                  </div>
+                </div>
+                <label class="switch"><input id="heatmapToggle" type="checkbox" checked /><span>Heatmap</span></label>
+                <label class="switch"><input id="privacyToggle" type="checkbox" /><span>Blur people on the monitor</span></label>
+                <div class="field indent">
+                  <label for="privacyBlurRange">Blur strength</label>
+                  <div class="range">
+                    <input id="privacyBlurRange" type="range" min="6" max="28" value="14" />
+                    <output id="privacyBlurValue" class="num" for="privacyBlurRange">14 px</output>
+                  </div>
+                </div>
+                <p class="note" id="privacyNote">On-device: frames stay in this tab.</p>
               </div>
-              <div class="class-picker" id="classChipList" role="group" aria-label="Class filter"></div>
-              <p class="note" id="classNote">No filter: every class is detected.</p>
-            </div>
+            </details>
 
             <div class="group">
-              <h2 class="group-title">Overlay</h2>
-              <label class="switch"><input id="labelToggle" type="checkbox" checked /><span>Labels</span></label>
-              <label class="switch"><input id="cornerBoxToggle" type="checkbox" /><span>Corner brackets</span></label>
-              <label class="switch"><input id="trailToggle" type="checkbox" checked /><span>Motion trails</span></label>
-              <label class="switch"><input id="glideToggle" type="checkbox" checked /><span>Smooth box motion</span></label>
-              <label class="switch"><input id="ghostToggle" type="checkbox" /><span>Ghost of the last frame</span></label>
-              <div class="field indent">
-                <label for="ghostOpacityRange">Ghost strength</label>
-                <div class="range">
-                  <input id="ghostOpacityRange" type="range" min="0.08" max="0.55" step="0.01" value="0.28" />
-                  <output id="ghostOpacityValue" class="num" for="ghostOpacityRange">28%</output>
-                </div>
-              </div>
-              <label class="switch"><input id="heatmapToggle" type="checkbox" checked /><span>Heatmap</span></label>
-              <label class="switch"><input id="privacyToggle" type="checkbox" /><span>Blur people on the monitor</span></label>
-              <div class="field indent">
-                <label for="privacyBlurRange">Blur strength</label>
-                <div class="range">
-                  <input id="privacyBlurRange" type="range" min="6" max="28" value="14" />
-                  <output id="privacyBlurValue" class="num" for="privacyBlurRange">14 px</output>
-                </div>
-              </div>
-              <p class="note" id="privacyNote">On-device: frames stay in this tab.</p>
-            </div>
-
-            <div class="group">
-              <h2 class="group-title">Sources</h2>
-              <div class="segmented compact" role="group" aria-label="Sample scenes">
-                <button type="button" data-sample="desk">Desk</button>
-                <button type="button" data-sample="kitchen">Kitchen</button>
-                <button type="button" data-sample="street">Street</button>
-              </div>
-              <button class="button button-quiet" type="button" data-action="source.synthetic">Synthetic test feed</button>
-              <p class="note" id="uploadDetectStatus">Open image runs the active engine on stills. Several at once work too.</p>
+              <button class="button button-quiet" type="button" data-action="source.synthetic">Open synthetic test feed</button>
             </div>
           </section>
 
           <!-- Studio -->
           <section class="panel" role="tabpanel" id="panel-studio" aria-labelledby="tab-studio" hidden>
+            <div class="group"><button class="button" type="button" data-action="studio.goInvisible">Go invisible</button></div>
             <p class="lede" id="studioNote">The studio changes the outgoing picture: the clean feed, recordings, and the virtual camera.</p>
 
             <div class="group">
@@ -434,14 +553,6 @@
 
             <div class="group">
               <div class="group-head">
-                <h2 class="group-title">In this frame</h2>
-                <span class="count num" id="lastUpdated">Idle</span>
-              </div>
-              <ol class="detection-list" id="detectionList"></ol>
-            </div>
-
-            <div class="group">
-              <div class="group-head">
                 <h2 class="group-title">History</h2>
                 <span class="count num" id="historyCount">0</span>
               </div>
@@ -469,7 +580,7 @@
               <div class="field">
                 <label for="copilotKey">API key</label>
                 <div class="input-row">
-                  <input id="copilotKey" type="password" autocomplete="off" spellcheck="false" placeholder="Kept in this browser only" />
+                  <input id="copilotKey" type="password" autocomplete="off" spellcheck="false" placeholder="Held in this tab until reload" />
                   <button class="button button-quiet" id="copilotForget" type="button" data-action="copilot.forgetKey">Forget</button>
                 </div>
               </div>
@@ -491,9 +602,24 @@
             </div>
           </section>
         </aside>
+      </div>
       </main>
     </div>
 
+    <dialog class="sheet" id="rvClipPreview" aria-labelledby="rvClipTitle">
+      <h2 id="rvClipTitle">Selected visit</h2>
+      <p role="status"></p>
+      <progress max="1" aria-label="Preparing video"></progress>
+      <video controls muted playsinline hidden aria-label="Video copy to save"></video>
+      <form method="dialog" class="rv-row">
+        <button class="button" value="cancel">Cancel</button>
+        <button class="button button-primary" value="save" disabled>Save this clip</button>
+      </form>
+    </dialog>
+    <dialog class="sheet" id="rvPreview" aria-label="Review media before saving">
+      <h2>Original frame</h2><p id="rvCaption"></p><img alt="Exact still to download" />
+      <form method="dialog" class="rv-row"><button class="button" value="cancel">Cancel</button><button class="button button-primary" id="rvSaveStill" value="save">Save this still</button></form>
+    </dialog>
     <dialog class="sheet palette" id="paletteDialog" aria-label="Commands">
       <form method="dialog" class="palette-form">
         <label class="visually-hidden" for="paletteInput">Search commands</label>

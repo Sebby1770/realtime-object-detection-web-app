@@ -1,10 +1,10 @@
-# Architecture (v3.0)
+# Architecture (v4.0)
 
 Realtime Detection is one page that runs in two places. GitHub Pages serves it as static files and detection runs in the tab. The local FastAPI server serves the same `index.html` and adds YOLOv8, the virtual camera bridge, and the copilot. There is no build step: the browser loads ES modules from `static/` directly.
 
 ```
                  ┌──────────────── browser tab ────────────────┐
- camera / still ─┤ capture canvas ─┬─► browser engine ──────────┤─► detection JSON ─► monitor, zones, session, diary
+ camera / file  ─┤ capture canvas ─┬─► browser engine ──────────┤─► detection JSON ─► monitor, zones, session, diary
  synthetic feed  │                 │   (MediaPipe / TF.js)      │
                  │                 └─► WebSocket ───────────────┼──► FastAPI /ws/detect ─► YOLOv8 + tracker
                  │ studio canvas ◄── person mask / box mask     │
@@ -52,9 +52,17 @@ Every engine produces the same payload, so nothing downstream knows or cares whi
 | Module | Job |
 |---|---|
 | `app.js` | Orchestrator: sources, the detection loop, the render loop, zones, studio wiring, session views, commands and shortcuts |
+| `review/workspace.js` | Recording review, live events, decisions and evidence previews |
+| `review/indexer.js`, `review/inference-worker.js` | Source fingerprint, sample timing, bounded worker inference, cancellation and profiling |
+| `review/rules.js`, `review/evidence.js` | Derive visits and gaps from observations, compare revisions and validate evidence |
+| `review/clip.js` | Silent, bounded media excerpts with preview, explicit save and resource cleanup |
+| `review/storage.js` | Optional local IndexedDB checkpoints, expiry, deletion and resume |
+| `offline.js`, `offline-assets.js`, `../sw.js` | Verified, opt-in offline package, update and removal |
+| `local-video.js` | Loads a playable local clip and releases its object URL when the source closes |
+| `image-review.js`, `ui/image-review.js` | Serial image queue, cancellation, per-file results, thumbnail selection and JSON export |
 | `core/dom.js` | `h()` element builder (text nodes only, never `innerHTML`), downloads, time stamps |
 | `core/settings.js` | Validated, versioned settings store. Migrates 2.x settings. Pure, with injected storage |
-| `engines/registry.js` | The engine list, the default (EfficientDet-Lite0 without a server), and the fallback (COCO-SSD Lite) |
+| `engines/registry.js` | The engine list, browser default (EfficientDet-Lite0), and fallback (COCO-SSD Lite) |
 | `engines/mediapipe.js` | MediaPipe Tasks Vision: EfficientDet detectors and the selfie segmenter. GPU, then CPU. Band coverage for mask trust |
 | `engines/cocossd.js` | TensorFlow.js COCO-SSD Lite |
 | `runtime-browser.js` | Runs a browser engine and returns detection JSON, with the JS tracker and session numbers |
@@ -69,10 +77,22 @@ Every engine produces the same payload, so nothing downstream knows or cares whi
 | `scene-diary.js`, `audio.js` | Arrival and departure lines; one shared AudioContext for chimes, panning, and notes |
 | `studio.html`, `clean-feed.js`, `clean-feed.css` | The clean-feed window |
 
-### Two loops
+### Recording review
 
-- **Detection loop** (`tick`): runs at the chosen detections per second. It draws the source into the capture canvas at the processing width, then either runs the browser engine or sends a JPEG over the WebSocket (one frame in flight at a time). Stills run once per change instead.
-- **Render loop** (`renderFrame`): runs on `requestAnimationFrame`. It composites the studio picture, steps the glide, draws the overlay and heatmap, and updates the tally. While an output (clean feed, recording, or virtual camera) is running, a 40 ms timer takes over if animation frames stop, which browsers do for covered windows.
+The indexer reads a local recording through a temporary object URL. Each slot stores a requested time, a presentation timestamp when available, a status and any detections. Only one inference request is active at a time. MediaPipe runs in a worker where supported, with a main-thread fallback. Server analysis uses the explicitly selected relay. A failed local detector never initiates a server upload.
+
+The rule evaluator consumes stored observations. Changing the rule reuses the existing index. Gaps, failed samples and occlusion are explicit so a reviewer can distinguish them from a covered sample with no matching objects. Evidence can be checked against a relinked source fingerprint. Opt-in checkpoints store the index in IndexedDB for seven days by default. See the [benchmark](BENCHMARK.md) for the fixture, scoring method and limitations.
+
+Each observation is associated with a source generation and run. The indexed overlay reads one slot at a time and snaps to its recorded boxes. It clears accumulated heat when seeking in the index. The person-mask input is taken before the display filter. Filtered labels and detection JSON describe only the selected objects. An unsupported canvas blur uses an opaque fill. Neither option can cover a person the detector missed.
+
+For a file of at most 8 MiB the source fingerprint is a plain SHA-256 digest. For larger files the `sha256-tree-8m:` digest covers the UTF-8 header `sha256-tree-8m:<byte length>:` followed by the raw SHA-256 digest of each consecutive 8 MiB chunk. This bounds memory usage and ties checkpoints to the whole file. The fingerprint is a content check, without an author signature.
+
+A transaction writes the run manifest and new IndexedDB chunks together. Checkpoints are spaced 25 observations apart. The report schema `realtime-detection/review@1` stores observations, rules and reviewer changes separately. A portable rule uses `realtime-detection/rule@1`. Imports discard supplied derived events and rebuild the result. Decisions must match the visit and rule revision to apply. [Review guide](REVIEW.md) explains export limits and retention.
+
+### Live loops
+
+- **Detection loop** (`tick`): runs at the chosen detections per second. It draws the source into the capture canvas at the processing width, then either runs the browser engine or sends a JPEG over the WebSocket (one frame in flight at a time). Stills run once per change. A paused video runs once after a seek or an inference setting change. Reading independent photos leaves live tracks and session counters intact.
+- **Render loop** (`renderFrame`): runs on `requestAnimationFrame` while a source is attached. It composites the studio picture, steps the glide, draws the overlay and heatmap, and updates the tally. While an output (clean feed, recording, or virtual camera) is running, a 40 ms timer takes over if animation frames stop, which browsers do for covered windows.
 
 ### Studio masks
 
@@ -94,11 +114,19 @@ Both go through the same compositor. Invisible fills the person region from the 
 | `virtualcam.py` | Latest-frame bridge for pyvirtualcam and the MJPEG feed |
 | `__main__.py` | `python -m app [--host] [--port] [--reload] [--mock]` |
 
+### Model readiness
+
+`GET /health` reports service availability independently from `model.ready`. A metadata lookup can establish `loaded`. Startup decodes the bundled desk photograph and runs YOLO at the configured input size. Only a successful timed prediction qualifies a real model. The simulated detector reports `mock: true` and `ready: false`. With `YOLO_WARMUP=0`, the first detection can qualify the model.
+
+`model.state` distinguishes `idle`, `loading`, `loaded`, `warming`, `ready`, `mock`, `failed`, and `timeout`. `prediction_ms` measures the prediction call. `warmup_ms` includes startup decoding and loading. The default job deadline is 30 seconds, adjustable with `YOLO_TIMEOUT_SECONDS`. A timed-out native call keeps its single execution slot until it exits. Its late result cannot qualify YOLO or mutate the tracker. Restart the process if the native call never returns.
+
+The [qualification run](yolo-qualification.json) records one real CPU startup on an Apple M4 Pro with local YOLOv8n weights and one subsequent prediction per bundled photograph. Reproduce it with `python scripts/qualify_yolo.py` after installing the server dependencies. Ultralytics may download its default weights on first use. To use local weights, set `YOLO_MODEL` to the checkpoint path. Each detection response reports the runtime version, delegate and checkpoint SHA-256 when the weights are readable. Mock results identify themselves in both the version and delegate fields. These timings describe a single run and do not estimate steady-state throughput.
+
 ### WebSocket protocol
 
-Client to server: binary JPEG frames; `{"type": "config", "confidence", "classes"}`; `{"type": "roi_alert"}`.
+An optional `{"type":"frame_meta","id":42}` immediately preceding a binary JPEG assigns its reply a client-selected `frame_id`. IDs are nonnegative safe integers. A rejection also consumes the ID. Other clients continue to receive server sequence numbers. The client also sends configuration messages, zone alerts and `{"type":"reset_tracks"}`. Resetting the tracker after a seek preserves the open connection’s filters and session totals.
 
-Server to client: `detections` (above), `config_ack`, `roi_alert_ack`, `throttled` (the client ignores it), `dropped`, and `error` (with `code: "model_unavailable"` when YOLO cannot load; the page switches to a browser engine).
+Server replies include `detections`, `config_ack`, `roi_alert_ack`, `throttled`, `dropped`, and `error`. A failed model reports `code: "model_unavailable"`.
 
 ### Copilot stream
 
@@ -114,15 +142,29 @@ data: {"provider": "anthropic", "model": "claude-opus-5-5", "label": "Claude", "
 
 A stream always ends with exactly one `done` or one `error` (`{"status", "message"}`). Provider HTTP errors arrive as `error` events with the mapped status.
 
+## Offline installation
+
+Run `node scripts/offline-manifest.mjs` after changing the shell and commit the updated manifest. Pages runs the same command with `--check` before publishing. The manifest lists the size and SHA-256 of each local asset. Its revision also includes the service worker. `static/offline-assets.js` pins the Lite0 model and MediaPipe runtime, including SIMD, non-SIMD and module builds. Update the version and all corresponding hashes together when upgrading the runtime.
+
+**Install offline** downloads the shell and runtime into a new cache under the deployment scope. A Web Lock serializes updates across tabs. The installer checks each file before storing it, then swaps one active-cache pointer. Cancelling or failing verification preserves the last complete generation. The next install removes any abandoned staging caches. **Remove** unregisters the worker and deletes the deployment’s caches. Browser storage eviction or manually clearing site data can remove offline access.
+
+The service worker serves the pinned runtime from the installed cache. Online navigation loads current site files so the user can see available updates. Disconnected navigation restores the installed shell. The worker never caches recordings, API responses or copilot payloads. Other detectors and the studio segmenter need separate downloads.
+
 ## Security model
 
 - **Content-Security-Policy** in `index.html` and `studio.html`. Scripts load from `'self'` and jsDelivr. `'unsafe-eval'` is there for TensorFlow.js, which builds functions from strings, and `'wasm-unsafe-eval'` for MediaPipe. Connections go to `'self'`, jsDelivr, and `storage.googleapis.com`, which carries the model files; that also blocks MediaPipe's usage logging. No inline scripts, `object-src 'none'`, and `form-action 'none'`.
 - **Local server**: a `Host` allowlist (DNS rebinding), the origin allowlist on the WebSocket, `nosniff`, `no-referrer`, `X-Frame-Options: DENY`, a Permissions-Policy, and COOP. JSON-only copilot endpoints (415) with a body cap (413) and two calls in flight (429).
-- **Keys** stay in the browser's storage and travel only to the local server with each question. They are redacted from every provider error and never logged.
+- **Copilot** removes old saved keys and standing attachment consent on startup. Keys and new messages remain in tab memory until reload. Previously saved text can be removed with Clear. The preview shows the relay host, provider, model, system instructions, current question and selected labels. Optional history starts unchecked for every send. A single captured JPEG is used for both preview and transport. Cancelling also consumes the still selection. The workspace blocks still attachments while privacy mode is enabled. The relay uses the key to authenticate to the selected provider and redacts it from provider errors.
 - Model output is rendered with text nodes only. Links must be `http(s)` and open with `noopener noreferrer`.
 
 ## Verification
 
+The [disconnected request trace](offline-requests.json) records three covered samples on the GPU worker. Its four external asset URLs were satisfied by the installed runtime while the browser context was offline. There were no upload or API requests. The opt-in command below requires Chrome, FFmpeg, Python Playwright, pytest and network access for the initial pinned assets. It runs against a temporary Pages subdirectory. It cancels a download, installs the package, upgrades an outdated revision, rejects an altered update, disconnects, reloads, analyzes a freshly encoded file and removes the package. The trace records browser request events including cached URL lookups. Copilot tests intercept every send with a synthetic relay.
+
+```sh
+TEST_OFFLINE=1 OFFLINE_TRACE=/tmp/offline-requests.json python -m pytest -q tests/test_privacy_browser.py
+```
+
 - `pytest`: API, WebSocket, detector, mock model, tracker fixtures, security headers, and copilot request shapes and SSE parsing. No network, no weights.
 - `npm run test:js`: syntax-checks every module, then Node tests for the tracker (sharing the Python fixture), glide, colours and contrast, settings migration, Markdown safety, the SSE parser, palette scoring, label placement, and studio mask logic.
-- Manual: Pages mode, server mode with `--mock`, and the copilot stream against a scripted provider. Light, dark, and a 375 px phone.
+- `npm run test:e2e` runs browser and simulated server projects. The [extended checks](REVIEW.md#reproduce-the-checks) cover the staged release, real inference, offline recovery and resource cleanup. The phone-sized tests use emulation.

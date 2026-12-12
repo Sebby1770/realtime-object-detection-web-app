@@ -4,13 +4,14 @@
  * shared by every task. GPU first, CPU if the GPU delegate will not start.
  */
 
-export const TASKS_VERSION = "1.1.1";
-const BUNDLE_URL = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${TASKS_VERSION}/vision_bundle.mjs`;
-const WASM_URL = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${TASKS_VERSION}/wasm`;
+import { TASKS_ROOT, LITE0_URL } from "../offline-assets.js";
+export { TASKS_VERSION } from "../offline-assets.js";
+const BUNDLE_URL = `${TASKS_ROOT}/vision_bundle.mjs`;
+const WASM_URL = `${TASKS_ROOT}/wasm`;
 const MODEL_ROOT = "https://storage.googleapis.com/mediapipe-models";
 
 export const DETECTOR_MODELS = {
-  "efficientdet-lite0": `${MODEL_ROOT}/object_detector/efficientdet_lite0/float16/1/efficientdet_lite0.tflite`,
+  "efficientdet-lite0": LITE0_URL,
   "efficientdet-lite2": `${MODEL_ROOT}/object_detector/efficientdet_lite2/float16/1/efficientdet_lite2.tflite`,
 };
 export const SEGMENTER_MODEL = `${MODEL_ROOT}/image_segmenter/selfie_segmenter_landscape/float16/1/selfie_segmenter_landscape.tflite`;
@@ -81,7 +82,8 @@ export function createMediaPipeDetector({ id, label, short, description, tags })
             module.ObjectDetector.createFromOptions(fileset, {
               baseOptions: { modelAssetPath: DETECTOR_MODELS[id], delegate: device },
               runningMode: "VIDEO",
-              scoreThreshold: 0.1,
+              // Keep candidates down to the lowest confidence offered by the slider.
+              scoreThreshold: 0.05,
               maxResults: 40,
             }),
           );
@@ -191,8 +193,10 @@ export function createPersonSegmenter() {
       maskCanvas.width = width;
       maskCanvas.height = height;
       imageData = new ImageData(width, height);
-      previous = new Float32Array(width * height);
+      previous = null;
     }
+    // The first mask after a source change has no earlier frame to blend with.
+    if (!previous) previous = new Float32Array(values);
     const pixels = imageData.data;
     for (let index = 0; index < values.length; index += 1) {
       // Temporal smoothing keeps hair and shoulders from shimmering.
@@ -253,6 +257,9 @@ export function createPersonSegmenter() {
   return {
     load,
     segment,
+    resetMask() {
+      previous = null;
+    },
     coverage,
     coverageBands,
     get ready() {

@@ -1,0 +1,297 @@
+{
+  "chrome": "158.0.8127.108",
+  "result": {
+    "profile": {
+      "version": "1.1.1",
+      "modelHash": "4b59100025bea1235a84c1038879a6cccc9f6c49f5e41144e91e74d99e780993",
+      "path": "worker",
+      "delegate": "GPU",
+      "detectorCalls": 3,
+      "decodeMs": 58.799999952316284,
+      "transferMs": 0.3999999761581421,
+      "inferenceMs": 1642.0000000596046,
+      "storageMs": 0,
+      "covered": 3,
+      "estimated": 0,
+      "candidates": 54,
+      "queueDepth": 1,
+      "wallMs": 1822.199999988079,
+      "scanMs": 1700.9000000357628,
+      "fingerprintMs": 1.0999999642372131,
+      "coverage": 1,
+      "throughput": 0.5879240402016428,
+      "p50Ms": 26.69999998807907,
+      "p95Ms": 1589.4000000357628
+    },
+    "fingerprint": "c25b87b550581ecd92d86d247e64aaf40ed222f1bd1f3deced7882a0e39b5588",
+    "status": "complete",
+    "error": null
+  },
+  "disconnectedRequests": [
+    {
+      "method": "GET",
+      "url": "./",
+      "initiator": "client"
+    },
+    {
+      "method": "GET",
+      "url": "./static/fonts/saira-latin.woff2",
+      "initiator": "client"
+    },
+    {
+      "method": "GET",
+      "url": "./static/styles.css?v=4.0.0",
+      "initiator": "client"
+    },
+    {
+      "method": "GET",
+      "url": "./static/image-review.css?v=4.0.0",
+      "initiator": "client"
+    },
+    {
+      "method": "GET",
+      "url": "./static/review/workspace.css?v=4.0.0",
+      "initiator": "client"
+    },
+    {
+      "method": "GET",
+      "url": "./static/privacy.css?v=4.0.0",
+      "initiator": "client"
+    },
+    {
+      "method": "GET",
+      "url": "./static/app.js?v=4.0.0",
+      "initiator": "client"
+    },
+    {
+      "method": "GET",
+      "url": "./static/samples/desk.jpg",
+      "initiator": "client"
+    },
+    {
+      "method": "GET",
+      "url": "./static/samples/kitchen.jpg",
+      "initiator": "client"
+    },
+    {
+      "method": "GET",
+      "url": "./static/samples/street.jpg",
+      "initiator": "client"
+    },
+    {
+      "method": "GET",
+      "url": "./static/audio.js",
+      "initiator": "client"
+    },
+    {
+      "method": "GET",
+      "url": "./static/colors.js",
+      "initiator": "client"
+    },
+    {
+      "method": "GET",
+      "url": "./static/review/workspace.js",
+      "initiator": "client"
+    },
+    {
+      "method": "GET",
+      "url": "./static/offline.js",
+      "initiator": "client"
+    },
+    {
+      "method": "GET",
+      "url": "./static/copilot.js",
+      "initiator": "client"
+    },
+    {
+      "method": "GET",
+      "url": "./static/core/dom.js",
+      "initiator": "client"
+    },
+    {
+      "method": "GET",
+      "url": "./static/core/settings.js",
+      "initiator": "client"
+    },
+    {
+      "method": "GET",
+      "url": "./static/engines/mediapipe.js",
+      "initiator": "client"
+    },
+    {
+      "method": "GET",
+      "url": "./static/engines/registry.js",
+      "initiator": "client"
+    },
+    {
+      "method": "GET",
+      "url": "./static/glide.js",
+      "initiator": "client"
+    },
+    {
+      "method": "GET",
+      "url": "./static/image-review.js",
+      "initiator": "client"
+    },
+    {
+      "method": "GET",
+      "url": "./static/ui/image-review.js",
+      "initiator": "client"
+    },
+    {
+      "method": "GET",
+      "url": "./static/local-video.js",
+      "initiator": "client"
+    },
+    {
+      "method": "GET",
+      "url": "./static/overlay.js",
+      "initiator": "client"
+    },
+    {
+      "method": "GET",
+      "url": "./static/runtime-browser.js",
+      "initiator": "client"
+    },
+    {
+      "method": "GET",
+      "url": "./static/runtime-server.js",
+      "initiator": "client"
+    },
+    {
+      "method": "GET",
+      "url": "./static/scene-diary.js",
+      "initiator": "client"
+    },
+    {
+      "method": "GET",
+      "url": "./static/studio.js",
+      "initiator": "client"
+    },
+    {
+      "method": "GET",
+      "url": "./static/ui/palette.js",
+      "initiator": "client"
+    },
+    {
+      "method": "GET",
+      "url": "./static/ui/tabs.js",
+      "initiator": "client"
+    },
+    {
+      "method": "GET",
+      "url": "./static/ui/toast.js",
+      "initiator": "client"
+    },
+    {
+      "method": "GET",
+      "url": "./static/review/rules.js",
+      "initiator": "client"
+    },
+    {
+      "method": "GET",
+      "url": "./static/review/indexer.js",
+      "initiator": "client"
+    },
+    {
+      "method": "GET",
+      "url": "./static/review/storage.js",
+      "initiator": "client"
+    },
+    {
+      "method": "GET",
+      "url": "./static/review/evidence.js",
+      "initiator": "client"
+    },
+    {
+      "method": "GET",
+      "url": "./static/markdown.js",
+      "initiator": "client"
+    },
+    {
+      "method": "GET",
+      "url": "./static/sse.js",
+      "initiator": "client"
+    },
+    {
+      "method": "GET",
+      "url": "./static/offline-assets.js",
+      "initiator": "client"
+    },
+    {
+      "method": "GET",
+      "url": "./static/engines/cocossd.js",
+      "initiator": "client"
+    },
+    {
+      "method": "GET",
+      "url": "./static/tracker.js",
+      "initiator": "client"
+    },
+    {
+      "method": "GET",
+      "url": "./health",
+      "initiator": "client"
+    },
+    {
+      "method": "GET",
+      "url": "./favicon.svg",
+      "initiator": "client"
+    },
+    {
+      "method": "GET",
+      "url": "./static/offline-manifest.json",
+      "initiator": "client"
+    },
+    {
+      "method": "GET",
+      "url": "blob:http://127.0.0.1:55928/3d9147e6-aa26-4630-9f84-1ae5fd1f662e",
+      "initiator": "client"
+    },
+    {
+      "method": "GET",
+      "url": "./static/review/inference-worker.js",
+      "initiator": "client"
+    },
+    {
+      "method": "GET",
+      "url": "./static/engines/registry.js",
+      "initiator": "client"
+    },
+    {
+      "method": "GET",
+      "url": "./static/engines/cocossd.js",
+      "initiator": "client"
+    },
+    {
+      "method": "GET",
+      "url": "./static/engines/mediapipe.js",
+      "initiator": "client"
+    },
+    {
+      "method": "GET",
+      "url": "./static/offline-assets.js",
+      "initiator": "client"
+    },
+    {
+      "method": "GET",
+      "url": "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.1.1/vision_bundle.mjs",
+      "initiator": "client"
+    },
+    {
+      "method": "GET",
+      "url": "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.1.1/wasm/vision_wasm_internal.js",
+      "initiator": "client"
+    },
+    {
+      "method": "GET",
+      "url": "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.1.1/wasm/vision_wasm_internal.wasm",
+      "initiator": "client"
+    },
+    {
+      "method": "GET",
+      "url": "https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/float16/1/efficientdet_lite0.tflite",
+      "initiator": "client"
+    }
+  ]
+}
