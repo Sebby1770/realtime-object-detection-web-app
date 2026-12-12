@@ -40,6 +40,10 @@ test("reports replay independently of storage, ignore supplied results and escap
   assert.equal(data.run.expiresAt, undefined);
   const html = renderReport(data);
   assert.ok(html.includes("&lt;script&gt;unsafe"));
+  assert.ok(html.includes("0:19.4 – 0:24.6 · occluded"));
+  assert.ok(html.includes("184 / 210"));
+  assert.ok(html.includes("1 / 4"));
+  assert.ok(html.includes("default-src 'none'"));
   assert.ok(!html.includes("<script>"));
   const imported = readPack({...data,events:[]});
   assert.deepEqual(imported.history, history);

@@ -35,6 +35,7 @@ import {
   drawBars,
   drawHeatmap,
   drawOverlay,
+  redactPeople,
   drawRadar,
   drawSparkline,
   letterbox,
@@ -150,6 +151,7 @@ const state = {
   inFlight: false,
   frameReport: null,
   detections: [],
+  privacyDetections: [],
   ghosts: [],
   frameSize: { width: 640, height: 360 },
   classCounts: {},
@@ -300,8 +302,8 @@ function updateEngineUi() {
     ? `Frames go to ${location.origin} · ${state.yoloStatus}.`
     : "This engine processes images and video in your browser.";
   els.privacyNote.textContent = server
-    ? "For video and camera feeds, the last known person boxes are blurred before each frame is sent. Still images are sent to the server for detection."
-    : "On-device: frames stay in this tab.";
+    ? "Blur uses previous detections and can miss people. Still images go to the server unblurred. Server indexing requires blur to be off."
+    : "Frames stay in this tab. Blur covers detected people only and can miss people between samples.";
   els.runtimeLocation.textContent = server
     ? (state.yoloStatus === "mock" ? "Simulated server" : "Server engine")
     : state.engineId === "fake" ? "Simulated browser" : "Browser engine";
@@ -538,6 +540,7 @@ function resetSourceState() {
   state.frameReport = null;
   els.frameExport.disabled = true;
   state.detections = [];
+  state.privacyDetections = [];
   state.ghosts = [];
   state.classCounts = {};
   state.roiOccupied = state.rois.map(() => false);
@@ -1021,31 +1024,19 @@ function grabFrame() {
   try { context.drawImage(frame || source, 0, 0, width, height); }
   finally { frame?.close(); }
   if (settings.privacyMode && state.engineId === "server") {
-    cloakPeople(canvas, state.detections, state.frameSize);
+    cloakPeople(canvas);
   }
   return {canvas, timeUs, timing:frame ? "presentation" : "playhead"};
 }
 
-function cloakPeople(canvas, detections, frameSize) {
-  const context = canvas.getContext("2d");
-  const sx = canvas.width / Math.max(1, frameSize.width);
-  const sy = canvas.height / Math.max(1, frameSize.height);
-  for (const detection of detections) {
-    if (detection.label !== "person") {
-      continue;
-    }
-    const x = Math.max(0, detection.box.x * sx);
-    const y = Math.max(0, detection.box.y * sy);
-    const w = Math.max(1, detection.box.width * sx);
-    const hgt = Math.max(1, detection.box.height * sy);
-    context.save();
-    context.beginPath();
-    context.rect(x, y, w, hgt);
-    context.clip();
-    context.filter = `blur(${settings.privacyBlur}px)`;
-    context.drawImage(canvas, 0, 0);
-    context.restore();
-  }
+function cloakPeople(canvas) {
+  const sx = canvas.width / Math.max(1, state.frameSize.width);
+  const sy = canvas.height / Math.max(1, state.frameSize.height);
+  const items = state.privacyDetections.map(({ label, box }) => ({
+    label, box: { x: box.x * sx, y: box.y * sy, width: box.width * sx, height: box.height * sy },
+  }));
+  redactPeople(canvas.getContext("2d"), canvas, items,
+    { x: 0, y: 0, scale: 1, width: canvas.width, height: canvas.height }, settings.privacyBlur);
 }
 
 async function startDetection() {
@@ -1083,14 +1074,23 @@ async function tick() {
 }
 
 let frameNumber = 0;
+// Extra boxes never enter the filtered frame or batch export.
+const privacyBoxes = new WeakMap();
+function withPeople(classes) {
+  return classes.length && !classes.includes("person") ? [...classes, "person"] : classes;
+}
+
 function detectionOptions() {
-  return review.active ? { confidence: 0.05, classes: [] } : { confidence: settings.confidence, classes: settings.selectedClasses };
+  if (review.active) return { confidence: 0.05, classes: [] };
+  const { confidence, selectedClasses } = settings;
+  return { confidence, classes: withPeople(selectedClasses) };
 }
 
 function acceptFrame(frame, payload) {
   if (!payload || frame.generation !== state.sourceGen || frame.engine !== state.engineId || review.indexed) return;
-  if (review.active) {
-    review.observe(frame, payload);
+  const privacyItems = payload.detections;
+  if (review.active) review.observe(frame, payload);
+  if (review.active || settings.selectedClasses.length) {
     const detections = payload.detections.filter(d => d.confidence >= settings.confidence &&
       (!settings.selectedClasses.length || settings.selectedClasses.includes(d.label)));
     payload = { ...payload, detections, class_counts: countLabels(detections), confidence_threshold: settings.confidence };
@@ -1098,7 +1098,7 @@ function acceptFrame(frame, payload) {
   const {pixels, ...sampled} = frame;
   sampled.engine = engineName(frame.engine);
   state.evidencePixels = pixels;
-  applyDetections({ ...payload, sampled });
+  applyDetections({ ...payload, sampled }, { privacyItems });
   state.evidencePixels = null;
 }
 
@@ -1147,6 +1147,18 @@ async function detectOnce() {
 }
 
 async function analyzeStill(still, options, signal) {
+  const result = await inferStill(still, options, signal);
+  if (options.classes.length) {
+    const { payload } = result;
+    const wanted = new Set(options.classes);
+    privacyBoxes.set(payload, payload.detections);
+    payload.detections = payload.detections.filter(item => wanted.has(item.label));
+    payload.class_counts = countLabels(payload.detections);
+  }
+  return result;
+}
+
+async function inferStill(still, options, signal) {
   if (options.engineId !== "server") {
     // A review shares one engine load. A failed model download retries only on a new check.
     options.engineLoad ??= ensureEngine();
@@ -1155,7 +1167,7 @@ async function analyzeStill(still, options, signal) {
     if (!engine || engine.kind === "server" || engine.id !== state.engineId) {
       throw new Error("The detection engine changed.");
     }
-    const payload = await browserSession.detect(engine, still, { ...options, track: false });
+    const payload = await browserSession.detect(engine, still, { ...options, classes: withPeople(options.classes), track: false });
     return { engine: engine.id, payload };
   }
 
@@ -1169,11 +1181,6 @@ async function analyzeStill(still, options, signal) {
   const payload = await response.json();
   if (!response.ok) throw new Error(payload.detail || "The server could not check that image.");
   payload.rtt_ms = Math.round((performance.now() - started) * 10) / 10;
-  if (options.classes.length) {
-    const wanted = new Set(options.classes);
-    payload.detections = payload.detections.filter((item) => wanted.has(item.label));
-    payload.class_counts = countLabels(payload.detections);
-  }
   return { engine: engineName("server"), payload };
 }
 
@@ -1213,7 +1220,7 @@ function engineName(id) {
   return id === "server" && state.yoloStatus === "mock" ? "server-mock" : id;
 }
 
-function applyDetections(payload, { replay = false } = {}) {
+function applyDetections(payload, { replay = false, privacyItems } = {}) {
   if (!payload || payload.type !== "detections" || !state.source) {
     return;
   }
@@ -1221,6 +1228,7 @@ function applyDetections(payload, { replay = false } = {}) {
   if (state.source.kind === "video") state.source.needsFrame = false;
   state.ghosts = settings.ghostMode ? state.detections.map((item) => ({ ...item, box: { ...item.box } })) : [];
   state.detections = payload.detections || [];
+  state.privacyDetections = privacyItems ?? privacyBoxes.get(payload) ?? state.detections;
   state.detectionsReady = true;
   state.frameReport = {
     schema_version: 1,
@@ -1238,6 +1246,7 @@ function applyDetections(payload, { replay = false } = {}) {
   state.frameSize = { width: payload.frame_width || 1, height: payload.frame_height || 1 };
   glide.update(state.detections, state.frameSize, now);
   const latency = typeof payload.rtt_ms === "number" ? payload.rtt_ms : payload.latency_ms;
+  if (replay && payload.sampled?.runId) state.heat.fill(0);
   updateHeatmap(state.heat, state.detections, state.frameSize);
   if (!replay) {
     noteSceneDiary(state.detections);
@@ -1525,7 +1534,7 @@ function captureFilmstrip(label) {
     return;
   }
   const canvas = cloneFrame(source);
-  if (settings.privacyMode) cloakPeople(canvas, state.detections, state.frameSize);
+  if (settings.privacyMode) cloakPeople(canvas);
   state.filmstrip = [{ label, at: clockTime(), url: canvas.toDataURL("image/jpeg", 0.7) }, ...state.filmstrip].slice(0, 8);
   els.filmstripCount.textContent = String(state.filmstrip.length);
   els.exportFilmstrip.disabled = false;
@@ -2102,6 +2111,7 @@ function renderFrame(now) {
     overlay: els.overlay,
     stage: els.stage,
     items,
+    privacyItems: state.privacyDetections,
     ghosts: state.ghosts,
     rois: tabs.current === "review" && review.zone ? [review.zone] : state.rois,
     roiPreview: state.roiPreview,

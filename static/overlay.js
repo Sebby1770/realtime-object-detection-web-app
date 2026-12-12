@@ -207,7 +207,35 @@ function drawTag(context, text, x, y, color, bounds, placed) {
   }
 }
 
-function drawDetection(context, detection, fitted, options, alpha, source, labelled) {
+// Keep redaction independent of class filters, fading and motion smoothing.
+export function redactPeople(context, source, items, fitted, blur) {
+  if (!source) return;
+  for (const item of items) {
+    if (!PRIVACY_LABELS.has(item.label)) continue;
+    const { x, y, width, height } = mapBox(item.box, fitted);
+    context.save();
+    context.beginPath();
+    context.rect(x, y, width, height);
+    context.clip();
+    let blurred = false;
+    if ("filter" in context) {
+      try {
+        context.filter = `blur(${blur}px)`;
+        context.drawImage(source, fitted.x, fitted.y, fitted.width, fitted.height);
+        blurred = true;
+      } catch {
+        context.filter = "none";
+      }
+    }
+    if (!blurred) {
+      context.fillStyle = "#0d0f12";
+      context.fillRect(x, y, width, height);
+    }
+    context.restore();
+  }
+}
+
+function drawDetection(context, detection, fitted, options, alpha, labelled) {
   const mapped = mapBox(detection.box, fitted);
   if (mapped.width < 1 || mapped.height < 1) {
     return;
@@ -215,21 +243,6 @@ function drawDetection(context, detection, fitted, options, alpha, source, label
   const color = colorForLabel(detection.label);
   context.save();
   context.globalAlpha = Math.max(0, Math.min(1, alpha));
-
-  if (options.privacyMode && PRIVACY_LABELS.has(detection.label) && source) {
-    context.save();
-    context.beginPath();
-    context.rect(mapped.x, mapped.y, mapped.width, mapped.height);
-    context.clip();
-    context.filter = `blur(${options.privacyBlur}px)`;
-    try {
-      context.drawImage(source, fitted.x, fitted.y, fitted.width, fitted.height);
-    } catch {
-      context.fillStyle = "rgba(13, 15, 18, 0.8)";
-      context.fillRect(mapped.x, mapped.y, mapped.width, mapped.height);
-    }
-    context.restore();
-  }
 
   if (options.showTrails && labelled) {
     drawTrail(context, detection, fitted, color, alpha);
@@ -296,6 +309,7 @@ export function drawOverlay({
   overlay,
   stage,
   items = [],
+  privacyItems = items,
   ghosts = [],
   rois = [],
   roiPreview = null,
@@ -309,6 +323,7 @@ export function drawOverlay({
   context.clearRect(0, 0, width, height);
   const fitted = letterbox(width, height, frameSize.width || 1, frameSize.height || 1);
 
+  if (options.privacyMode) redactPeople(context, source, privacyItems, fitted, options.privacyBlur);
   if (live && options.frameLines !== false) {
     drawFrameLines(context, fitted);
   }
@@ -318,11 +333,11 @@ export function drawOverlay({
 
   if (options.ghostMode) {
     for (const ghost of ghosts) {
-      drawDetection(context, ghost, fitted, { ...options, privacyMode: false }, options.ghostOpacity ?? 0.28, null, false);
+      drawDetection(context, ghost, fitted, { ...options, privacyMode: false }, options.ghostOpacity ?? 0.28, false);
     }
   }
   for (const item of items) {
-    drawDetection(context, item, fitted, options, item.alpha ?? 1, source, !item.leaving);
+    drawDetection(context, item, fitted, options, item.alpha ?? 1, !item.leaving);
   }
   if (options.showLabels) {
     // Most confident first, so the strongest labels win the clearest spots.

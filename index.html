@@ -118,7 +118,7 @@
             <div class="video-transport" id="videoTransport" role="group" aria-label="Video playback" hidden>
               <label for="videoSeek">Playhead</label>
               <input type="range" id="videoSeek" min="0" max="0" step="0.1" value="0" aria-label="Seek video" />
-              <output id="videoTime" for="videoSeek">0:00 / 0:00</output>
+              <output id="videoTime" for="videoSeek" aria-live="off">0:00 / 0:00</output>
             </div>
 
             <div class="monitor-foot">
@@ -163,7 +163,7 @@
               <input type="range" id="rvSeek" min="0" max="1" step="1" value="0" aria-label="Inspect sampled frame" />
             </div>
             <div class="rv-line rv-key"><span id="rvFirst">0:00.0</span><span class="rv-match">Match</span><span class="rv-below">Below limit</span><span class="rv-review">Review</span><span class="rv-missing">Gap</span><span id="rvLast"></span></div>
-            <div class="rv-line"><span id="rvPoint" role="status"></span><button class="text-button" id="rvJump">Review settings ↗</button></div>
+            <div class="rv-line"><span id="rvPoint" aria-live="off"></span><button class="text-button" id="rvJump">Review settings ↗</button></div>
           </section>
           <section id="imageReview" class="image-review" aria-labelledby="imageReviewTitle" hidden></section>
           <div class="osd" aria-label="Live readout">
@@ -249,7 +249,7 @@
               <div class="rv-line"><label for="rvLimit">Longer than</label><div class="rv-row">
                 <button class="rv-preset" id="rvFive">5 s</button><button class="rv-preset" id="rvEight">8 s</button>
                 <input type="number" id="rvLimit" aria-label="Longer than in seconds" value="5" min="0" max="86400" step="0.1" /> s</div></div>
-              <div class="rv-line"><label for="rvScore">Minimum score</label><input id="rvScore" type="range" min="0.05" max="1" step="0.05" value="0.35" /><output for="rvScore" id="rvPercent">35%</output></div>
+              <div class="rv-line"><label for="rvScore">Minimum score<span class="visually-hidden"> (percent)</span></label><input id="rvScore" type="range" min="5" max="100" step="5" value="35" /><output for="rvScore" id="rvPercent" aria-live="off">35%</output></div>
               <div class="rv-line"><span id="rvZone">Full frame</span><div class="rv-row"><button class="text-button" id="rvDraw">Draw zone</button><button class="text-button" id="rvClear">Reset</button></div></div>
               <details id="rvGeometry"><summary>Zone coordinates</summary>
                 <div class="rv-geometry">
@@ -264,7 +264,7 @@
             </div>
             <div class="rv-block" id="rvResults" hidden>
               <div class="rv-line"><h3>Visits</h3><span id="rvCount"></span></div>
-              <div class="rv-line" id="rvQueue"><span id="rvPending"></span><button class="text-button" id="rvNext">Next pending →</button></div>
+              <div class="rv-line" id="rvQueue"><span id="rvPending" role="status" aria-atomic="true"></span><button class="text-button" id="rvNext">Next pending →</button></div>
               <div id="rvEvents"></div>
               <section id="rvDetail" hidden>
                 <p id="rvReason"></p>

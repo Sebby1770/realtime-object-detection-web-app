@@ -52,6 +52,28 @@ test("threshold, first and last evidence, gap, keyboard and reviewed queue", asy
   expect(outbound).toEqual([]);
 });
 
+test("review controls expose percentages and keep keyboard focus after undo", async ({page}) => {
+  await openBench(page);
+  const score = page.getByRole("slider", {name:"Minimum score (percent)"});
+  await expect(score).toHaveValue("35");
+  await expect(score).toHaveAttribute("aria-valuetext", "35%");
+  await score.press("ArrowRight");
+  await expect(score).toHaveAttribute("aria-valuetext", "40%");
+  await expect(page.locator("#rvPercent")).toHaveText("40%");
+  await page.locator("#rvEvents .rv-event").first().press("Enter");
+  const accept = page.locator("[data-verdict=Accepted]");
+  const pending = page.locator("#rvPending");
+  await accept.press("Enter");
+  await expect(pending).toHaveAttribute("role", "status");
+  await expect(pending).toHaveText("1 / 4 reviewed");
+  await page.locator("#rvUndo").press("Enter");
+  await expect(page.locator("#rvUndo")).toBeDisabled();
+  await expect(accept).toBeFocused();
+  await expect(pending).toHaveText("0 / 4 reviewed");
+  await page.locator("#rvLibrary summary").click();
+  expect(JSON.parse(await download(page, "#rvRecipe")).rule.confidence).toBe(0.4);
+});
+
 test("manual geometry rejects invalid bounds and replay restores the recipe", async ({page}) => {
   await openBench(page);
   await page.locator("#rvGeometry summary").click();
@@ -79,6 +101,20 @@ test("small screens and dark mode retain readable review controls", async ({page
   await page.locator("#rvJump").click();
   await expect(page.locator("#tab-review")).toBeFocused();
   await expect(page.locator("#rvDetail")).toBeVisible();
+  const actions = [["rvEnd", "rvSeek"], ["rvStart", "rvSeek"], ["rvPlay", "pauseButton"], ["rvDraw", "zoneButton"]];
+  for (const [action, target] of actions) {
+    await page.locator("#" + action).click();
+    await expect(page.locator("#monitor")).toBeInViewport({ratio:0.95});
+    await expect(page.locator("#" + target)).toBeFocused();
+    if (action === "rvPlay") {
+      await expect(page.locator("#pauseLabel")).toHaveText("Pause");
+      await expect(page.locator("#rvPoint")).toHaveAttribute("aria-live", "off");
+      await expect(page.locator("#videoTime")).toHaveAttribute("aria-live", "off");
+      await page.locator("#pauseButton").click();
+    }
+  }
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#zoneButton")).toHaveAttribute("aria-pressed", "false");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
   await page.locator("#cameraToggle").click();
   await expect(page.locator("#reviewTimeline")).toBeHidden();
@@ -93,6 +129,7 @@ test("synthetic live review retains no pixels in the report and accounts for a p
   await page.locator("#rvRing").check();
   await page.locator("#rvLive").click();
   await expect(page.locator("#rvEvents .rv-event")).toHaveCount(1);
+  await expect(page.locator("#rvPoint")).toHaveAttribute("aria-live", "off");
   await page.locator("#pauseButton").click();
   await page.waitForTimeout(750);
   await page.locator("#rvLive").click();

@@ -8,8 +8,8 @@
 //     project (tests/e2e/server.spec.js).
 import { defineConfig, devices } from "@playwright/test";
 
-const STATIC_PORT = 18765;
-const SERVER_PORT = 18766;
+const STATIC_PORT = Number(process.env.PW_STATIC_PORT || 18765);
+const SERVER_PORT = Number(process.env.PW_SERVER_PORT || 18766);
 const isCI = Boolean(process.env.CI);
 const python = process.env.PYTHON || "python3";
 
@@ -29,7 +29,7 @@ export default defineConfig({
   timeout: 45_000,
   expect: { timeout: 10_000 },
   reporter: isCI ? [["list"], ["html", { open: "never" }]] : [["list"]],
-  outputDir: "test-results/e2e",
+  outputDir: `test-results/e2e-${STATIC_PORT}`,
   use: {
     actionTimeout: 10_000,
     navigationTimeout: 20_000,
@@ -52,7 +52,7 @@ export default defineConfig({
     {
       command: `${python} -S -m app --browser --port ${STATIC_PORT}`,
       url: `http://127.0.0.1:${STATIC_PORT}/index.html`,
-      reuseExistingServer: !isCI,
+      reuseExistingServer: false,
       timeout: 30_000,
       stdout: "ignore",
       stderr: "ignore",
@@ -60,7 +60,7 @@ export default defineConfig({
     {
       command: `${python} -m app --mock --port ${SERVER_PORT}`,
       url: `http://127.0.0.1:${SERVER_PORT}/health`,
-      reuseExistingServer: !isCI,
+      reuseExistingServer: false,
       timeout: 60_000,
       env: {
         YOLO_WARMUP: "0",

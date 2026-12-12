@@ -44,6 +44,12 @@ export function createReview({ openVideo, detect, show, version, engine, mock, p
       ...gaps.slice(0, 20).map(g => timestamp(g.startUs) + " – " + timestamp(g.endUs) + " · " + g.kind)].join("\n");
   };
 
+  function showScore(confidence) {
+    const value = percent(confidence);
+    write("Percent", value);
+    el("Score").setAttribute("aria-valuetext", value);
+  }
+
   function controls() {
     const current = rule();
     document.getElementById("workspaceTitle").textContent = run ? "Bench review" : "Detection workspace";
@@ -77,8 +83,8 @@ export function createReview({ openVideo, detect, show, version, engine, mock, p
     el("Limit").value = current.thresholdSec;
     el("Five").setAttribute("aria-pressed", current.thresholdSec === 5);
     el("Eight").setAttribute("aria-pressed", current.thresholdSec === 8);
-    el("Score").value = current.confidence;
-    write("Percent", percent(current.confidence));
+    el("Score").value = current.confidence * 100;
+    showScore(current.confidence);
     write("Zone", current.zone.width === 1 && current.zone.height === 1 ? "Full frame" : "Zone 1");
     write("Live", live ? "Finish review" : "Start live review");
     write("Info", run ? (run.simulated ? "Simulated · " : "") + run.engineId + " · " + run.fps +
@@ -211,7 +217,8 @@ export function createReview({ openVideo, detect, show, version, engine, mock, p
     const remaining = events.filter(event => !decisionFor(history, event)).length;
     el("Queue").hidden = !events.length || Boolean(live || scan);
     el("Next").disabled = !remaining;
-    write("Pending", (events.length - remaining) + " / " + events.length + " reviewed");
+    const count = (events.length - remaining) + " / " + events.length + " reviewed";
+    if (el("Pending").textContent !== count) write("Pending", count);
     const list = el("Events");
     const active = document.activeElement?.dataset?.visit;
     list.replaceChildren(...events.map(event => {
@@ -241,7 +248,13 @@ export function createReview({ openVideo, detect, show, version, engine, mock, p
     el("From").value = (d || selected).startUs / 1e6;
     el("To").value = (d || selected).endUs / 1e6;
     el("Note").value = d?.note || "";
+    if (!d && document.activeElement === el("Undo")) el("Detail").querySelector("[data-verdict=Accepted]").focus();
     el("Undo").disabled = !d;
+  }
+  function revealMonitor(control) {
+    if (!matchMedia("(max-width: 800px)").matches) return;
+    control.focus({preventScroll:true});
+    document.getElementById("monitor").scrollIntoView({block:"start"});
   }
   function seek(seq) {
     if (!file() || !run) return;
@@ -267,10 +280,12 @@ export function createReview({ openVideo, detect, show, version, engine, mock, p
     const text = timestamp(row?.timeUs ?? seq * 1e6 / run.fps) + " · sample " + (seq + 1) + " · " + label;
     el("Seek").value = seq;
     el("Seek").setAttribute("aria-valuetext", text);
+    // The focused slider already announces seeks. Keep continuous playback quiet.
+    el("Point").setAttribute("aria-live", video.paused && document.activeElement !== el("Seek") ? "polite" : "off");
     write("Point", text);
     apply({ type:"detections", detections, frame_width:run.width, frame_height:run.height, confidence_threshold:rule().confidence,
       sampled:{runId:run.id, seq, timeUs:row?.timeUs, requestedUs:row?.requestedUs, status:row?.status || "unprocessed",
-        fingerprint: run.source.fingerprint, engine:run.simulated && run.engineId === "server" ? "server-mock" : run.engineId, revision:rule().revision} }, { replay:true });
+        fingerprint: run.source.fingerprint, engine:run.simulated && run.engineId === "server" ? "server-mock" : run.engineId, revision:rule().revision} }, { replay:true, privacyItems:row?.detections || [] });
   }
 
   async function index(fresh = false) {
@@ -332,6 +347,7 @@ export function createReview({ openVideo, detect, show, version, engine, mock, p
     } finally {
       if (job === scan) {
         scan = lastFrame = null;
+        if (!run) invalidate();
         controls();
         if (run) {
           refresh();
@@ -431,6 +447,7 @@ export function createReview({ openVideo, detect, show, version, engine, mock, p
     selected = null;
     events = gaps = [];
     write("Diff", "");
+    el("Point").setAttribute("aria-live", "off");
     write("Point", "");
     invalidate();
     controls();
@@ -585,7 +602,11 @@ export function createReview({ openVideo, detect, show, version, engine, mock, p
     el("Hover").style.left = Math.min(bounds.width - 96, Math.max(96, fraction * bounds.width)) + "px";
   }, "pointermove");
   on("Track", () => { el("Hover").hidden = true; }, "pointerleave");
-  on("Draw", () => { drawing = true; draw(); });
+  on("Draw", () => {
+    drawing = true;
+    draw();
+    revealMonitor(document.getElementById("zoneButton"));
+  });
   on("Clear", () => updateRule({zone:initialRule.zone}));
   on("Five", () => updateRule({thresholdSec:5}));
   on("Eight", () => updateRule({thresholdSec:8}));
@@ -598,17 +619,18 @@ export function createReview({ openVideo, detect, show, version, engine, mock, p
   }), "change");
   for (const label of [...COCO_CLASSES].sort()) el("Class").add(new Option(label, label));
   on("Class", () => updateRule({label:el("Class").value}), "change");
-  on("Score", () => write("Percent", percent(el("Score").valueAsNumber)), "input");
+  on("Score", () => showScore(el("Score").valueAsNumber / 100), "input");
   on("Score", guarded(() => {
-    try { updateRule({confidence:el("Score").valueAsNumber}); }
+    try { updateRule({confidence:el("Score").valueAsNumber / 100}); }
     finally { controls(); }
   }), "change");
-  on("Start", () => seek(selected.firstSeq));
-  on("End", () => seek(selected.lastSeq));
+  on("Start", () => { seek(selected.firstSeq); revealMonitor(el("Seek")); });
+  on("End", () => { seek(selected.lastSeq); revealMonitor(el("Seek")); });
   on("Play", guarded(async () => {
     const video = source.element;
     video.currentTime = Math.max(0, selected.startUs / 1e6 - 2);
     contextEnd = selected.endUs / 1e6 + 2;
+    revealMonitor(document.getElementById("pauseButton"));
     await video.play();
   }));
   on("Undo", () => { history = undo(history, selected); save(); drawList(); detail(); });

@@ -1,10 +1,10 @@
 {
-  "version": "c4bc97f644b5ce91",
+  "version": "64b07de0d2eb2f39",
   "assets": [
     {
       "url": "./",
-      "bytes": 41383,
-      "sha256": "4e9ebeeb86f1e0df3431a4079cc8da97535f006fc3a029d639a046d4a0c6744e"
+      "bytes": 41491,
+      "sha256": "ecf02bd535a11c06a4f39f75765a97abd5b5f444eee2fa0bb7b7f3f4a952cc08"
     },
     {
       "url": "favicon.svg",
@@ -18,8 +18,8 @@
     },
     {
       "url": "static/app.js",
-      "bytes": 101213,
-      "sha256": "b7688bdef0cc4f7a93f099d51523d4f339c3e59b2d83fc9af5726fec651e95e3"
+      "bytes": 101846,
+      "sha256": "8785b12e839ebed7059a9f22fbcfdd6a9bf569b0a048c36f09661d3f0d0f184b"
     },
     {
       "url": "static/audio.js",
@@ -118,8 +118,8 @@
     },
     {
       "url": "static/overlay.js",
-      "bytes": 18108,
-      "sha256": "781cb8a6113f81fa72e678793b7504b31d315d4117f3fb89fe9ecbccb47ee3f4"
+      "bytes": 18519,
+      "sha256": "6ca28f318f1b921e3ee213048402708cf02956c75bf753a067da09ad02ff48c9"
     },
     {
       "url": "static/privacy.css",
@@ -133,8 +133,8 @@
     },
     {
       "url": "static/review/evidence.js",
-      "bytes": 12454,
-      "sha256": "e663a52d1affe4f95259f7d99d381d03484bc4781f23e5048b950e1ea3e18f62"
+      "bytes": 15458,
+      "sha256": "f5f7461a40b4fa1137de32017cc618dca5363e6c4ce2669f49ff5a014f3c0fa0"
     },
     {
       "url": "static/review/indexer.js",
@@ -163,8 +163,8 @@
     },
     {
       "url": "static/review/workspace.js",
-      "bytes": 32151,
-      "sha256": "7bfc343c8427be2abf4f6424f663dfeaea0d7c414e6f36ea4232e694ab1d0219"
+      "bytes": 33203,
+      "sha256": "8e63da5629bb1cdd1f8ba28f944a317e698dac2afbf538fee190c5ab0d5068aa"
     },
     {
       "url": "static/runtime-browser.js",

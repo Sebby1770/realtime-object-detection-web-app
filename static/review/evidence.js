@@ -1,3 +1,5 @@
+import { coverageRanges } from "./rules.js";
+
 /** Review state is separate from observations. Replaying edits never mutates the detector log. */
 export const FORMAT = "realtime-detection/review@1";
 export const RECIPE = "realtime-detection/rule@1";
@@ -203,26 +205,61 @@ function escape(value) {
 export function renderReport(data) {
   const { run, events, rules, created, version } = data;
   const rule = rules.at(-1);
+  const gaps = coverageRanges(run.observations, {
+    sampleHz:run.fps, total:run.total, durationUs:run.durationUs, live:run.live, finalized:run.status === "complete",
+  });
+  const usable = run.observations.filter(s => s.status === "ok" && !s.occluded).length;
+  const count = status => events.filter(e => e.status === status).length;
+  const summary = [
+    ["Automatic matches", count("match")], ["Needs review", count("review")],
+    ["Decisions recorded", events.filter(e => e.decision).length + " / " + events.length],
+    ["Usable samples", usable + " / " + run.total],
+  ].map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join("");
+  const position = us => Math.min(100, Math.max(0, us / run.durationUs * 100)).toFixed(4);
+  const bar = ({startUs, endUs}, kind) =>
+    `<i class="${kind}" style="left:${position(startUs)}%;width:${position(endUs - startUs)}%"></i>`;
+  // Don't inflate a large report with thousands of subpixel markers.
+  const timeline = events.length + gaps.length > 2000 ? "" :
+    `<div class="track" aria-hidden="true">${events.map(e => bar(e, e.status)).join("")}${gaps.map(g => bar(g, "gap")).join("")}</div>
+     <div class="axis"><span>0:00.0</span><span>Match · Below limit · Needs review · Striped gap</span><span>${timestamp(run.durationUs)}</span></div>`;
   const rows = events.map(event => {
     const d = event.decision;
-    return "<tr>" + [timestamp(event.startUs) + " – " + timestamp(event.endUs), verdicts[event.status],
-      event.reason, d?.status || "Pending", d ? timestamp(d.startUs) + " – " + timestamp(d.endUs) : "—",
-      d?.note || ""].map(cell => "<td>" + escape(cell) + "</td>").join("") + "</tr>";
+    return `<tr><td>${timestamp(event.startUs)} – ${timestamp(event.endUs)}<br><strong>${(event.durationUs / 1e6).toFixed(1)} s</strong></td>
+      <td><span class="tag ${event.status}">${verdicts[event.status]}</span></td>` +
+      [event.reason, d?.status || "Pending", d ? timestamp(d.startUs) + " – " + timestamp(d.endUs) : "—",
+        d?.note || ""].map(cell => "<td>" + escape(cell) + "</td>").join("") + "</tr>";
   }).join("");
-  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline'"><title>Bench review</title>
-<style>body{font:16px/1.55 system-ui;color:#19382b;margin:5vw auto;padding:0 4vw;max-width:1050px;overflow-wrap:anywhere}
-h1{font-size:38px;line-height:1.1}table{width:100%;border-collapse:collapse}td,th{padding:12px 8px;border-bottom:1px solid #bbd0c3;text-align:left;vertical-align:top}
-th{background:#def5dd}small{color:#486454}pre{white-space:pre-wrap;overflow-wrap:anywhere}div{overflow:auto}</style>
-<small>REALTIME DETECTION / ${escape(version)} · ${escape(created)}</small><h1>${escape(run.source.name)}</h1>
-<h2>${escape(rule.label)} · longer than ${rule.thresholdSec} s · revision ${rule.revision}</h2>
-<p>${run.simulated ? "<strong>SIMULATED · </strong>" : ""}${run.live ? "Live review · " : ""}${escape(run.engineId)} · ${run.fps} samples/s · minimum score ${Math.round(rule.confidence * 100)}% ·
-${run.observations.filter(s => s.status === "ok" && !s.occluded).length} / ${run.total} valid samples · ${escape(run.status)}</p>
-<p>Gaps and pending decisions require inspection. Occupancy measures a class, not an individual object.</p>
-<div><table><thead><tr><th>Source time</th><th>Result</th><th>Reason</th><th>Decision</th><th>Reviewed time</th><th>Note</th></tr></thead>
-<tbody>${rows}</tbody></table></div><h2>Reproduce this review</h2>
+  const gapList = gaps.map(g => `<li>${timestamp(g.startUs)} – ${timestamp(g.endUs)} · ${escape(g.kind)}</li>`).join("");
+  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline'"><title>Bench review · ${escape(run.source.name)}</title>
+<style>
+body{font:15px/1.5 system-ui;color:#142d25;margin:3rem auto;padding:0 4vw;max-width:1100px;overflow-wrap:anywhere}
+header,.axis,dl{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{border-top:5px solid #146248;padding-top:14px;letter-spacing:.07em}
+header,.axis,dt,small{color:#435d54;font-size:13px}
+h1{font-size:36px;line-height:1.1;margin-bottom:8px}h2{font-size:19px;margin:24px 0 6px}p{margin:6px 0}
+dl{padding:16px 0;border-block:1px solid #ccd8d2}dd{margin:0;font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+.track{position:relative;height:22px;border-radius:5px;background:#edf1ed;overflow:hidden}.axis{margin:5px 0 18px}
+i{position:absolute;top:0;bottom:0;min-width:1px}.match{background:#b6edce}.below{background:#d4e2f7}.review{background:#ffe1a3}
+.gap{background:repeating-linear-gradient(-45deg,#722f4355 0 3px,#722f43 3px 5px)}.tag{display:inline-block;border-radius:4px;padding:3px 7px;font-weight:600}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;font-size:14px;min-width:690px}
+td,th{padding:12px 8px;border-bottom:1px solid #d3ded7;text-align:left;vertical-align:top}
+td:first-child,td:nth-child(5){white-space:nowrap;font-variant-numeric:tabular-nums}th{background:#f0f4f0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer;margin-top:12px}code{font-size:.92em}
+@media print{body{margin:0;padding:0;font-size:10pt;print-color-adjust:exact}h1{font-size:24pt}table{min-width:0;font-size:9pt}tr,dl{break-inside:avoid}.scroll{overflow:visible}summary{display:none}}
+</style>
+<header><strong>REALTIME DETECTION / ${escape(version)}</strong><time>${escape(created)}</time></header>
+<main><h1>${escape(run.source.name)}</h1>
+<p>${run.simulated ? "<strong>SIMULATED · </strong>" : ""}${run.live ? "Live review · " : ""}${escape(run.engineId)} · ${run.fps} samples/s · ${escape(run.status)}</p>
+<h2>${escape(rule.label)} · longer than ${rule.thresholdSec} s · minimum score ${Math.round(rule.confidence * 100)}% · revision ${rule.revision}</h2>
+<dl>${summary}</dl>${timeline}
+<div class="scroll"><table><thead><tr><th>Source time</th><th>Result</th><th>Reason</th><th>Decision</th><th>Reviewed time</th><th>Note</th></tr></thead>
+<tbody>${rows || '<tr><td colspan="6">No visits found in the available samples.</td></tr>'}</tbody></table></div>
+<h2>Coverage</h2><p>Occupancy measures the presence of a class. Individual identity and continuity across gaps are unverified.</p>
+${gapList ? "<ul>" + gapList + "</ul>" : "<p>No sampling gaps were flagged.</p>"}
+<h2>Reproduce this review</h2>
 <p>${run.live ? "This live review has no recording to relink. Session" :
     "In Review, open the matching JSON report and relink the original file. Fingerprint"} <code>${escape(run.source.fingerprint)}</code>.</p>
 <p>Run ${escape(run.id)} · ${run.width} × ${run.height} · zone coordinates are fractions of the source.</p>
-<details><summary>Rule history and reviewer changes</summary><pre>${escape(JSON.stringify({rules, history:data.history}, null, 2))}</pre></details></html>`;
+<details><summary>Rule history and reviewer changes</summary><pre>${escape(JSON.stringify({rules, history:data.history}, null, 2))}</pre></details></main></html>`;
 }
