@@ -193,3 +193,39 @@ test("deliberately saving an in-memory run retains notes and permits deletion", 
   await expect(page.locator("#rvSaved")).toContainText("No reviews saved");
   await expect(page.locator("#rvEvents")).toContainText("Saved by reviewer");
 });
+
+test("denied camera access and corrupt media leave a prepared review intact", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "mediaDevices", {
+      value: { getUserMedia: () => Promise.reject(new DOMException("Permission denied", "NotAllowedError")) },
+    });
+  });
+  await openBench(page);
+  await page.locator("#rvNote").fill("Keep this finding");
+  await page.locator("[data-verdict=Accepted]").click();
+  const id = await page.evaluate(() => window.__rtd.state.frameReport.sampled.runId);
+  await page.locator("#rvCamera").click();
+  await expect(page.locator("#toasts")).toContainText("Camera access is blocked");
+  await page.locator("#videoFile").setInputFiles({
+    name: "truncated.mp4", mimeType: "video/mp4", buffer: Buffer.from("bad container"),
+  });
+  await expect(page.locator("#toasts")).toContainText("could not be decoded");
+  await expect(page.locator("#rvEvents")).toContainText("Keep this finding");
+  await page.locator("#rvEnd").click();
+  await expect(page.locator("#rvPoint")).toContainText("0:14.4");
+  expect(await page.evaluate(() => window.__rtd.state.frameReport.sampled.runId)).toBe(id);
+});
+
+test("a mismatched prepared clip fails closed and can be retried", async ({ page }) => {
+  await page.goto("/?debug");
+  await page.route("**/static/samples/bench.mp4", route =>
+    route.fulfill({status:200, contentType:"video/mp4", body:"wrong file"}), {times:1});
+  await page.locator("#openBench").click();
+  await expect(page.locator("#toasts")).toContainText("Example video and index do not match");
+  await expect(page.locator("#rvEvents .rv-event")).toHaveCount(0);
+  await expect(page.locator("#openBench")).toBeEnabled();
+  if (await page.evaluate(() => document.createElement("video").canPlayType('video/mp4; codecs="avc1.64001f"'))) {
+    await page.locator("#openBench").click();
+    await expect(page.locator("#rvCount")).toContainText("2 matched");
+  }
+});

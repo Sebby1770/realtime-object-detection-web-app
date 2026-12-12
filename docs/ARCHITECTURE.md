@@ -55,6 +55,7 @@ Every engine produces the same payload, so nothing downstream knows or cares whi
 | `review/workspace.js` | Recording review, live events, decisions and evidence previews |
 | `review/indexer.js`, `review/inference-worker.js` | Source fingerprint, sample timing, bounded worker inference, cancellation and profiling |
 | `review/rules.js`, `review/evidence.js` | Derive visits and gaps from observations, compare revisions and validate evidence |
+| `review/clip.js` | Silent, bounded media excerpts with preview, explicit save and resource cleanup |
 | `review/storage.js` | Optional local IndexedDB checkpoints, expiry, deletion and resume |
 | `offline.js`, `offline-assets.js`, `../sw.js` | Verified, opt-in offline package, update and removal |
 | `local-video.js` | Loads a playable local clip and releases its object URL when the source closes |
@@ -81,6 +82,12 @@ Every engine produces the same payload, so nothing downstream knows or cares whi
 The indexer reads a local recording through a temporary object URL. Each slot stores a requested time, a presentation timestamp when available, a status and any detections. Only one inference request is active at a time. MediaPipe runs in a worker where supported, with a main-thread fallback. Server analysis uses the explicitly selected relay. A failed local detector never initiates a server upload.
 
 The rule evaluator consumes stored observations. Changing the rule reuses the existing index. Gaps, failed samples and occlusion are explicit so a reviewer can distinguish them from a covered sample with no matching objects. Evidence can be checked against a relinked source fingerprint. Opt-in checkpoints store the index in IndexedDB for seven days by default. See the [benchmark](BENCHMARK.md) for the fixture, scoring method and limitations.
+
+Each observation is associated with a source generation and run. The indexed overlay reads one slot at a time and snaps to its recorded boxes. It clears accumulated heat when seeking in the index. The person-mask input is taken before the display filter. Filtered labels and detection JSON describe only the selected objects. An unsupported canvas blur uses an opaque fill. Neither option can cover a person the detector missed.
+
+For a file of at most 8 MiB the source fingerprint is a plain SHA-256 digest. For larger files the `sha256-tree-8m:` digest covers the UTF-8 header `sha256-tree-8m:<byte length>:` followed by the raw SHA-256 digest of each consecutive 8 MiB chunk. This bounds memory usage and ties checkpoints to the whole file. The fingerprint is a content check, without an author signature.
+
+A transaction writes the run manifest and new IndexedDB chunks together. Checkpoints are spaced 25 observations apart. The report schema `realtime-detection/review@1` stores observations, rules and reviewer changes separately. A portable rule uses `realtime-detection/rule@1`. Imports discard supplied derived events and rebuild the result. Decisions must match the visit and rule revision to apply. [Review guide](REVIEW.md) explains export limits and retention.
 
 ### Live loops
 
@@ -160,4 +167,4 @@ TEST_OFFLINE=1 OFFLINE_TRACE=/tmp/offline-requests.json python -m pytest -q test
 
 - `pytest`: API, WebSocket, detector, mock model, tracker fixtures, security headers, and copilot request shapes and SSE parsing. No network, no weights.
 - `npm run test:js`: syntax-checks every module, then Node tests for the tracker (sharing the Python fixture), glide, colours and contrast, settings migration, Markdown safety, the SSE parser, palette scoring, label placement, and studio mask logic.
-- Manual: Pages mode, server mode with `--mock`, and the copilot stream against a scripted provider. Light, dark, and a 375 px phone.
+- `npm run test:e2e` runs browser and simulated server projects. The [extended checks](REVIEW.md#reproduce-the-checks) cover the staged release, real inference, offline recovery and resource cleanup. The phone-sized tests use emulation.

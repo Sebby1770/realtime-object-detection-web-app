@@ -1,25 +1,56 @@
 # Realtime Detection
 
-Detect objects from a live camera, a recorded video or a folder’s worth of photos. Review each detection in the monitor and export boxes, labels and confidence scores. Run inference in the browser with EfficientDet or COCO-SSD, or use YOLOv8 with the local server.
+**Which visits lasted longer than five seconds? What changes if the limit is eight?** Scan a recording once, test a different rule and show the exact frames that support each result. A reviewer can flag a blocked view, correct a timestamp and hand the evidence to another engineer.
 
-**Try it:** [sebby1770.github.io/realtime-object-detection-web-app](https://sebby1770.github.io/realtime-object-detection-web-app/). Open a sample scene if you would rather not use your camera: [desk](https://sebby1770.github.io/realtime-object-detection-web-app/?sample=desk), [kitchen](https://sebby1770.github.io/realtime-object-detection-web-app/?sample=kitchen), [street](https://sebby1770.github.io/realtime-object-detection-web-app/?sample=street).
+[Watch the 28-second walkthrough](docs/bench-review.mp4) · [View the report](docs/screenshots/report.jpg) · [Download the review JSON](docs/example-review.json) · [Read the benchmark](docs/BENCHMARK.md)
 
-![Desk and kitchen images in the review queue, with detected objects and confidence scores for the desk](docs/screenshots/desktop.jpg)
+[![Prepared bottle review with a marked zone, four visits and a striped gap in the timeline](docs/screenshots/review.jpg)](docs/bench-review.mp4)
 
-| Invisible, with a person mask | On a phone |
+## Run the prepared example
+
+Use Python 3.11 or later. This launcher uses the standard library and opens a browser tab. The example plays from the checkout without a camera, model download or API key.
+
+```bash
+git clone --branch codex/detection-workspace https://github.com/Sebby1770/realtime-object-detection-web-app.git
+cd realtime-object-detection-web-app
+python3 -m app --demo
+```
+
+Already running the app? [Open the prepared review](http://127.0.0.1:8000/?demo=bench). If port 8000 is busy, run `python3 -m app --demo --port 0` for an available port. The [public Pages site](https://sebby1770.github.io/realtime-object-detection-web-app/) follows `main`. This v4 build is on [the review branch](https://github.com/Sebby1770/realtime-object-detection-web-app/pull/4).
+
+1. Select **First sample** and **Last sample** for the 6.4-second visit. The first supported frame is at 8.0 s and the last at 14.4 s.
+2. Choose **8 s**. The 6.4-second visit drops below the limit, the 9.6-second visit still matches, and the app shows the change and scan count.
+3. Inspect the striped gap at 22 s. The view is blocked for 5.2 s. Add a note, mark **Unresolved** and save the [HTML report](docs/example-review.html) or JSON in **Evidence & handoff**.
+4. Choose **Try my video** to index your own file, or **Run a live test** to try a camera. Use **Saved runs & rules** to carry the rule across sources.
+
+The 42-second example is a scripted pan over a kitchen photograph with real EfficientDet Lite0 predictions. It has **two automatic matches, one below-limit visit and one uncertain visit** at five seconds. The scorecard counts the obscured positive as a miss. [See the failure case and limitations](docs/REVIEW.md#where-it-can-be-wrong).
+
+## What the measurements show
+
+| Question | Observed result on an Apple M4 Pro in Chrome | Evidence |
+|---|---|---|
+| How long until a new browser sees a detection? | 1.77 s in one fresh-profile test on the kitchen still, including network requests | [Cold trace](docs/cold-start.json) |
+| How long does a ten-minute file take? | 100.7–117.6 s of scanning across three 720p fixture runs at five samples/s | [Method and raw timings](docs/BENCHMARK.md#ten-minute-performance-run) |
+| What does a rule edit cost? | 34.2 ms p95 over 100 rendered edits in the validation run, zero extra detector calls | [UI timings](docs/benchmark-ui-validation.json) |
+| What did the detector miss? | 2/3 positive visits found, 2/2 predictions correct, 184/210 samples usable on the short example | [Scorecard](docs/bench-scorecard.json) |
+
+The long input holds the final scene after the scripted action. These measurements describe one synthetic workload and one machine. The [review guide](docs/REVIEW.md) covers device testing, privacy, failure handling and recovery. The [pilot protocol](docs/STUDY.md) defines how to measure time to a correct handoff on independent footage.
+
+### Prepare a meeting kit
+
+Run `python3 scripts/package_demo.py demo.zip` to bundle the browser-only example, walkthrough, video, report and review JSON. Extract the folder, then run `python3 "Open demo.py"` inside it. The prepared review works without the network. Use the normal launcher on a stable port for saved runs, and install the offline model before scanning new media without a connection.
+
+## More ways to use it
+
+- **Detect and track** objects from 80 COCO classes on a camera, local video, photos or the built-in desk, kitchen and street scenes. Choose a [browser or server engine](#engines).
+- **Watch zones** with optional audio cues and entry stills. Inspect latency, density, the heatmap, the scene diary and session history.
+- **Prepare a video call** in Studio with person masks, background replacement, blur, lighting effects, auto-framing, a name plate and a photo booth. Share a clean-feed window, record WebM or connect to OBS with the local server.
+- **Ask a copilot** about the scene through the optional local relay. Review each request before sending. Replies stay in the panel.
+
+| Image review | Studio |
 |---|---|
-| ![The street sample with the cyclist taken out of the picture](docs/screenshots/studio.jpg) | ![The kitchen sample on a phone-sized screen](docs/screenshots/mobile.jpg) |
+| ![Desk and kitchen photos with bounding boxes and the review queue](docs/screenshots/desktop.jpg) | ![The street scene with the person masked in Studio](docs/screenshots/studio.jpg) |
 
-## What it does
-
-- **Detect** objects from the 80 COCO classes, from a camera, a local video, photos or the three built-in sample scenes. Boxes glide between detections, tracks keep their numbers, and each class keeps the same colour from the ColorChecker chart.
-- **Choose an engine.** Three run in the browser; YOLOv8 runs on the local server. See [Engines](#engines).
-- **Shape the outgoing picture** in the Studio: Invisible, Portrait blur, Replace background, Pixelate, Spotlight, and Outline. Effects follow a person mask from MediaPipe and fall back to soft box masks. Colour grades, mirror, auto frame, a name plate, a four-shot photo booth, and the looks Plain, Call, and Booth complete the set.
-- **Send it** to a call: a clean-feed window to share, WebM recording, or OBS Virtual Camera through the local server. Zoom, Meet, Teams, Photo Booth, FaceTime, Discord, OBS, QuickTime, Slack, Webex, and Twitch each have setup steps in the Studio panel. The tally lamp turns red when the picture is on air.
-- **Watch zones.** Draw up to three on the monitor. A zone alerts with an optional panned chime and saves a still when something new enters it.
-- **Review the session**: latency and density charts, a map of where things are, a scene diary of arrivals and departures, history you can save as JSON, and zone-alert stills you can save as a gallery.
-- **Ask the copilot** (Grok, ChatGPT, or Claude) about the scene. Replies stream in and stay in the panel, never in the outgoing picture. Sending the labels in frame, or one still, is opt-in.
-- **Drive it from the keyboard**: ⌘K / Ctrl+K opens every command, and ? lists the shortcuts.
 
 ## Review local media
 
@@ -48,7 +79,7 @@ pip install -r requirements.txt
 python -m app
 ```
 
-Open [http://127.0.0.1:8000](http://127.0.0.1:8000). Ultralytics downloads the `yolov8n.pt` weights on first run, and the server warms them up in the background. Do not commit `*.pt` files.
+Open [the local workspace](http://127.0.0.1:8000). Ultralytics can download `yolov8n.pt` on first use. The server warms up in the background. Browser inference remains the default. Choose the server in **Detect** and confirm the destination before sending frames. Keep weights out of Git.
 
 To try the server without Ultralytics or a GPU, run it with a simulated detector:
 
@@ -56,7 +87,7 @@ To try the server without Ultralytics or a GPU, run it with a simulated detector
 python -m app --mock
 ```
 
-`python -m app --help` lists `--host`, `--port`, `--reload`, `--mock` and `--browser`.
+`python -m app --help` lists `--host`, `--port`, `--reload`, `--mock`, `--browser` and `--demo`.
 
 ### Use it as your camera
 
@@ -74,23 +105,23 @@ Turn on **Send to virtual camera** and pick **OBS Virtual Camera** in the other 
 
 | Engine | Runs in | First download | Good for |
 |---|---|---|---|
-| YOLOv8n | Local server | 6 MB weights | The most accurate. Frames stay on this computer. |
-| EfficientDet-Lite2 | Browser (MediaPipe, GPU) | about 26 MB | The sharpest in the browser. It finds the phone, book and fruit in the samples that the others miss. |
-| EfficientDet-Lite0 | Browser (MediaPipe, GPU) | about 21 MB | The default without a server. Its download is shared with the studio's person mask. |
-| COCO-SSD Lite | Browser (TensorFlow.js) | about 19 MB | The fallback where MediaPipe will not start. |
+| EfficientDet-Lite0 | Browser (MediaPipe) | about 21 MB | Default detector, indexed replay and verified offline installation |
+| EfficientDet-Lite2 | Browser (MediaPipe) | about 26 MB | Alternative model for comparing results on a new scan |
+| COCO-SSD Lite | Browser (TensorFlow.js) | about 19 MB | Browser fallback if MediaPipe cannot start |
+| YOLOv8n | Selected FastAPI host | about 6 MB of weights | Optional server inference with timed readiness and per-frame receipts |
 
-MediaPipe engines try the GPU first and fall back to the CPU. If one cannot start, the app switches to COCO-SSD Lite and says so. Downloads are cached, so later visits start in a second or two.
+MediaPipe tries the GPU first and can use the CPU. A failed browser engine cannot opt you into a server upload. The prepared scan is tied to its original engine. Choose **New scan** to run a different one.
 
 ## Privacy
 
-| | Browser engines (Pages) | Local server (YOLOv8) |
-|---|---|---|
-| Camera frames, video frames and still images | Processed in the tab | Sent to the FastAPI server serving the page |
-| Blur people on the monitor | Overlay | Overlay for all sources. For live feeds and video, previously detected person boxes are blurred before sending subsequent frames. |
-| Copilot | Needs the local server | Your question goes to the provider you pick. Labels and one still go only if you turn them on. |
-| Model files | Downloaded from jsDelivr and Google's model storage | Ultralytics weights on disk |
+| Path | Data that leaves the tab |
+|---|---|
+| Browser detector | App, runtime and model requests. Image and video analysis stays in the browser. **Install offline** verifies the shell and Lite0 assets before activation. |
+| Server detector | After confirmation, the selected host receives still images or encoded frames. A remote host will receive those pixels. No URL flag or saved preference can grant upload consent. |
+| Copilot | The selected provider receives the previewed request through the local relay. History, labels and a still are optional. Each still requires fresh approval. Keys and new messages live in tab memory until cleared or reloaded. |
+| Review | Runs are temporary unless saved. Opt-in local checkpoints expire after seven days. JSON includes filenames, fingerprints, predictions, rule versions and notes. It excludes source pixels. Exporting a still or short silent clip requires a separate preview and save. |
 
-The page's Content-Security-Policy limits scripts to this site and jsDelivr, and connections to the model hosts. That also blocks MediaPipe's usage logging. API keys stay in this browser's storage and go only to the local server with each question; the server never logs or echoes them. Cameras need a secure origin, and `localhost` and `127.0.0.1` count.
+Blur covers detected people and can miss people between samples. Server video preview uses previous detections, and server still detection receives original pixels. Blur blocks server indexing, original review media exports and copilot stills. Check the source and output before sharing anything sensitive. Cameras require HTTPS or loopback. [See the data flow and offline tests](docs/ARCHITECTURE.md#offline-installation).
 
 ## Keyboard
 
@@ -105,7 +136,8 @@ The page's Content-Security-Policy limits scripts to this site and jsDelivr, and
 | B | Capture the background |
 | P | Photo booth |
 | M | Mirror the picture |
-| 1–5 | Detect, Studio, Zones, Session, Copilot |
+| 1–6 | Detect, Studio, Zones, Session, Copilot, Review |
+| Arrow keys on the review timeline | Inspect the adjacent sample |
 | ⌘↩ / Ctrl+↩ | Ask the copilot |
 | ? | Shortcut sheet |
 
@@ -120,6 +152,7 @@ Environment variables for the local server:
 | `YOLO_IMAGE_SIZE` | `640` | Inference size |
 | `YOLO_MOCK` | off | `1` uses the simulated detector (same as `--mock`) |
 | `YOLO_WARMUP` | on | Load and warm the model at startup |
+| `YOLO_TIMEOUT_SECONDS` | `30` | Deadline for a prediction job |
 | `ALLOWED_HOSTS` | `localhost,127.0.0.1,testserver` | Accepted `Host` headers (DNS-rebinding guard); `*` turns the check off |
 | `WS_ALLOWED_ORIGINS` | `http://localhost:8000,http://127.0.0.1:8000` | WebSocket and CORS allowlist |
 | `MAX_FRAME_BYTES` | `524288` | Largest WebSocket frame |
@@ -136,16 +169,24 @@ If you open the server from another device on your network, add its address to `
 
 ## Development
 
+Use Python 3.11+ and Node.js 22+. The browser app loads plain ES modules without a build step.
+
 ```bash
-pip install -r requirements-dev.txt
-pytest
-ruff check app tests
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-dev.txt
+npm ci --ignore-scripts
+ruff check app tests scripts
+python -m pytest -q
+node scripts/offline-manifest.mjs --check
 npm run test:js
+npx playwright install firefox webkit
+PLAYWRIGHT_CHROME=1 npm run test:e2e
 ```
 
-CI runs all four without Ultralytics or Torch: YOLO is mocked, and no test downloads weights. `npm run test:js` syntax-checks every module in `static/` and runs the Node tests, including a fixture that keeps the Python and JavaScript trackers in agreement.
+The last command uses installed Google Chrome for H.264 support. The Playwright tests start independent static and mock servers. Set `PW_STATIC_PORT` and `PW_SERVER_PORT` to unused ports if another suite is running. CI runs the Python and JS checks, Chrome workflows and a staged Pages smoke test without downloading YOLO weights.
 
-The frontend is plain ES modules with no build step, so GitHub Pages and FastAPI serve the same `index.html`. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) maps the modules and the detection JSON.
+After a shell change, regenerate the manifest with `node scripts/offline-manifest.mjs`. See the [architecture](docs/ARCHITECTURE.md), [extended checks](docs/REVIEW.md#reproduce-the-checks) and [benchmark](docs/BENCHMARK.md).
 
 ## License
 

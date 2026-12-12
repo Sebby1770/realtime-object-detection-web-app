@@ -73,6 +73,16 @@ The [second pass](benchmark-720p-repeat.json) scanned the same file in 117.56 se
 
 The same four visits appear in the short and long versions. The larger coverage fraction follows from adding 558 seconds of unobstructed footage. An early render applied the blackout before padding. Colour differences in the borders prevented the uniform-frame test from recognizing the interruption, splitting one unknown visit into two short visits. The final renderer applies the blackout to the entire padded frame and forces square pixels. This failure illustrates why uniform-frame detection alone cannot establish visibility.
 
+### Repeat validation and startup costs
+
+A [third scan](benchmark-720p-validation.json) on the same M4 Pro and source SHA-256 visited all 3,000 slots in 100.73 s, or 5.96× real time. The file was analyzed at 640 × 360. Wall time including setup was 100.88 s. The GPU worker kept queue depth at one. Inference p50 was 15.3 ms and p95 was 19.1 ms. A live-camera endurance check ran concurrently. All three scans produced the same four outcomes and coverage. The run-to-run spread does not establish a speedup from any individual change.
+
+The [validation UI trace](benchmark-ui-validation.json) measured 147.3 ms from local selection to a paint opportunity for the prepared clip on first open. Across 30 more opens, p50 was 67.3 ms and p95 was 84.2 ms. For 100 rule edits on the long index, p50 was 33.3 ms and p95 was 34.2 ms with no extra detector calls or failed edits. These UI timings include animation callbacks. They are separate from the pure evaluator and actual physical display latency.
+
+A [fresh Chrome session](cold-start.json) loaded the kitchen still with the browser cache disabled and service workers blocked. The first correct bottle overlay reached a paint opportunity 1,767.1 ms after navigation. The engine load took 1,430.2 ms including runtime and weight requests. First inference took 222.7 ms. The earlier instrumentation trial reached 2,933.6 ms. Network conditions were uncontrolled. These individual trials cannot estimate a population percentile. Reproduce with `python scripts/cold_start.py` while the browser workspace is serving on port 8000.
+
+[Twenty lifecycle runs](review-cycles.json) used the real video decoder and a scripted detector with deliberately delayed replies. They released 40 object URLs, disposed 40 video elements, terminated 20 workers and reported no unexpected requests or page errors. A second pass produced identical results. This exercise isolates resource ownership from model speed.
+
 ## Score an independent test set
 
 Freeze the detector and rule first. Separate development and evaluation by recording day or camera setup. Have two independent reviewers label the held-out recordings and resolve disagreements before comparing against the model. A pilot can start with 30 development and 30 separate evaluation recordings, three setups and at least 100 positive and 100 negative or empty cycles in the evaluation set. Collect additional recordings if the intervals remain too wide.

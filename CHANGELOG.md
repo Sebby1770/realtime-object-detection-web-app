@@ -2,9 +2,11 @@
 
 ## 4.0.0 — 2026-12-12
 
+- Open the prepared review with `python3 -m app --demo` or build a portable meeting kit.
 - Index local footage on a sampling grid, inspect coverage and replay versioned dwell rules.
 - Review events, correct timing, export an audit trail and relink the original recording.
 - Add a prepared bench example, live occupancy, local checkpoints and verified offline assets.
+- Keep filtered person masks active during paused review. Add keyboard and mobile review controls and silent clip previews.
 - Require explicit server selection, preview copilot requests and qualify server readiness with a prediction.
 
 ## 3.1.0 — 2026-12-06
