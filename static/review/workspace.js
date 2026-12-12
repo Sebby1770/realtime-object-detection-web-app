@@ -73,7 +73,7 @@ export function createReview({ openVideo, detect, show, version, engine, mock, p
     write("Percent", percent(current.confidence));
     write("Zone", current.zone.width === 1 && current.zone.height === 1 ? "Full frame" : "Zone 1");
     write("Live", live ? "Finish review" : "Start live review");
-    write("Info", run ? (run.simulated ? "Simulated server · " : "") + run.engineId + " · " + run.fps +
+    write("Info", run ? (run.simulated ? "Simulated · " : "") + run.engineId + " · " + run.fps +
       " samples/s · " + (1/run.fps).toFixed(2) + " s between samples" +
       (run.fixture ? ". Staged video with a deliberate obstruction." : "") :
       file() ? "Index the whole clip at 5 samples/s. Playback is independent." :
@@ -245,7 +245,7 @@ export function createReview({ openVideo, detect, show, version, engine, mock, p
     write("Point", text);
     apply({ type:"detections", detections, frame_width:run.width, frame_height:run.height, confidence_threshold:rule().confidence,
       sampled:{runId:run.id, seq, timeUs:row?.timeUs, requestedUs:row?.requestedUs, status:row?.status || "unprocessed",
-        fingerprint: run.source.fingerprint, engine:run.simulated ? "server-mock" : run.engineId, revision:rule().revision} }, { replay:true });
+        fingerprint: run.source.fingerprint, engine:run.simulated && run.engineId === "server" ? "server-mock" : run.engineId, revision:rule().revision} }, { replay:true });
   }
 
   async function index(fresh = false) {

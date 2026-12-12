@@ -1,15 +1,16 @@
 /** The engines the Detect panel offers, in the order it lists them. */
 
 import { createCocoSsdEngine } from "./cocossd.js";
+import { createFakeEngine } from "./fake.js";
 import { createMediaPipeDetector } from "./mediapipe.js";
 
 export const SERVER_ENGINE = {
   id: "server",
   kind: "server",
-  label: "YOLOv8 on this computer",
+  label: "YOLOv8 server",
   short: "YOLOv8",
-  description: "The most accurate. Frames go to the local server, not the internet.",
-  tags: ["Local server"],
+  description: "Sends images and video frames to the server hosting this page.",
+  tags: ["Server"],
 };
 
 /** Used when a MediaPipe engine cannot start in this browser. */
@@ -42,8 +43,17 @@ const BROWSER_ENGINES = [
 
 export const ENGINES = [SERVER_ENGINE, ...BROWSER_ENGINES];
 
+/** Reachable only through ?engine=fake: never listed unless active, never saved as a setting. */
+export const TEST_ENGINES = [createFakeEngine()];
+
 export function engineById(id) {
-  return ENGINES.find((engine) => engine.id === id) || null;
+  return ENGINES.find((engine) => engine.id === id) || TEST_ENGINES.find((engine) => engine.id === id) || null;
+}
+
+/** ?engine=<id> picks an engine for this visit (tests, demos, shared links). */
+export function engineFromUrl(search) {
+  const id = new URLSearchParams(search || "").get("engine");
+  return id && engineById(id) ? id : null;
 }
 
 /** Without a YOLOv8 server the page starts on EfficientDet-Lite0. */

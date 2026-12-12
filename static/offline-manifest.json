@@ -1,5 +1,5 @@
 {
-  "version": "8eda0466344071f8",
+  "version": "e73fc875f464b479",
   "assets": [
     {
       "url": "./",
@@ -12,9 +12,14 @@
       "sha256": "270537205b2144b0d22a1e338166ef917274e1044fdc504e71db95e4b0725d4d"
     },
     {
+      "url": "static/analytics.js",
+      "bytes": 3325,
+      "sha256": "844cb4e0ddeb252fb11fbb82fa8c464c3492bc9f447e3c48de055892bca2a2da"
+    },
+    {
       "url": "static/app.js",
-      "bytes": 100272,
-      "sha256": "41464ba385e5fac10a6d69e716768c402a9f0086b0e42f7c24c8310dba02ab00"
+      "bytes": 100472,
+      "sha256": "6d66beee9b20314081c6bb13173eba32b4610cd05114b8efe3f83797e2d14d31"
     },
     {
       "url": "static/audio.js",
@@ -57,14 +62,19 @@
       "sha256": "4a15656620c093b328e8591e1391f128430dd12b00d7c55b40bd05fd51c158c6"
     },
     {
+      "url": "static/engines/fake.js",
+      "bytes": 1666,
+      "sha256": "dd474f1ab2a9628358d3b381a22d34030c5c43fa6e20b966c7e69ecb8bc61f07"
+    },
+    {
       "url": "static/engines/mediapipe.js",
       "bytes": 8297,
       "sha256": "79a5279eb6239508803a168f4b24884cca860c66201b478b5a2934f9aaa8c8c5"
     },
     {
       "url": "static/engines/registry.js",
-      "bytes": 1767,
-      "sha256": "ff814a4e64125adfc1d13ca584de4cf8936a67eb38e284722e0bb81c9670e8cf"
+      "bytes": 2221,
+      "sha256": "ca9c1754bbe78291f3b7ead43075ecf32987c9625de89dd2d85839283e8e8480"
     },
     {
       "url": "static/fonts/saira-latin.woff2",
@@ -148,8 +158,8 @@
     },
     {
       "url": "static/review/workspace.js",
-      "bytes": 28030,
-      "sha256": "3d325c2c1078a8b4be5aba867a2835e30cb5361a6d8b24031d1d53768602e922"
+      "bytes": 28052,
+      "sha256": "1be933cdb2b4e7e5edd467840ed2e1c7dbb5ce782fdb96194853d8bd82418307"
     },
     {
       "url": "static/runtime-browser.js",
@@ -235,6 +245,11 @@
       "url": "static/ui/toast.js",
       "bytes": 1218,
       "sha256": "2e9596ab61f60eb17511c0a686d488e79a0eb6f6fe5667da886ac18e974c3740"
+    },
+    {
+      "url": "static/zones.js",
+      "bytes": 8313,
+      "sha256": "ca5cd9da62f0fca186b313c81bf768f68d8c6b3c8c9528905fbdae7e25c977a2"
     }
   ]
 }

@@ -25,7 +25,7 @@ import {
 } from "./core/dom.js";
 import { loadSettings, loadTheme, nextTheme, saveSettings, saveTheme } from "./core/settings.js";
 import { createPersonSegmenter } from "./engines/mediapipe.js";
-import { ENGINES, FALLBACK_ENGINE_ID, SERVER_ENGINE, defaultEngineId, engineById } from "./engines/registry.js";
+import { ENGINES, FALLBACK_ENGINE_ID, SERVER_ENGINE, defaultEngineId, engineById, engineFromUrl } from "./engines/registry.js";
 import { createGlide } from "./glide.js";
 import { createImageQueue, imageReviewReport } from "./image-review.js";
 import { createImageReviewView } from "./ui/image-review.js";
@@ -240,6 +240,8 @@ function yoloAvailable() {
   return state.serverAvailable && state.yoloStatus !== "error";
 }
 
+const urlEngine = engineFromUrl(location.search);
+
 function resolveEngine(id) {
   if (id === "server") {
     return yoloAvailable() ? "server" : defaultEngineId(false);
@@ -251,8 +253,11 @@ function resolveEngine(id) {
 }
 
 function renderEngineList() {
+  const listed = state.engineId && !ENGINES.some((engine) => engine.id === state.engineId)
+    ? [...ENGINES, engineById(state.engineId)]
+    : ENGINES;
   els.engineList.replaceChildren(
-    ...ENGINES.map((engine) => {
+    ...listed.map((engine) => {
       const disabled = engine.id === "server" && !yoloAvailable();
       const tags = [...(engine.tags || [])];
       let description = engine.description;
@@ -299,7 +304,7 @@ function updateEngineUi() {
     : "On-device: frames stay in this tab.";
   els.runtimeLocation.textContent = server
     ? (state.yoloStatus === "mock" ? "Simulated server" : "Server engine")
-    : "Browser engine";
+    : state.engineId === "fake" ? "Simulated browser" : "Browser engine";
   els.engineSummary.textContent = engine?.short || "None";
   for (const input of $$('input[name="engine"]')) {
     input.checked = input.value === state.engineId;
@@ -2621,7 +2626,7 @@ const tabs = createTabs($(".tabs"), {
 
 const review = createReview({
   version: VERSION, openVideo, show: () => tabs.select("review"), camera: startCamera, error: message => toast.error(message),
-  engine: () => state.engineId, mock: () => state.engineId === "server" && state.yoloStatus === "mock",
+  engine: () => state.engineId, mock: () => state.engineId === "fake" || (state.engineId === "server" && state.yoloStatus === "mock"),
   privacy: () => settings.privacyMode,
   draw: () => { setRoiDrawing(true); toast.show("Drag a rectangle on the monitor. Esc cancels."); },
   invalidate() {
@@ -2715,7 +2720,9 @@ async function boot() {
   initOffline($("#offlineSettings"), toast);
   updateTally();
   syncTransport();
-  state.engineId = resolveEngine(settings.engine === "server" ? "auto" : settings.engine);
+  // Neither a bookmarked URL nor a persisted setting can grant upload consent.
+  const preferred = urlEngine || settings.engine;
+  state.engineId = resolveEngine(preferred === "server" ? "auto" : preferred);
   renderEngineList();
   updateEngineUi();
 
@@ -2731,9 +2738,7 @@ async function boot() {
     }
     copilot.loadCatalog();
   }
-  // A user may already be analysing local media on-device while the probe was pending.
-  // Keep the selected runtime and its in-flight work intact when the server announces itself.
-  if (!state.sourceRequest) state.engineId = resolveEngine(settings.engine === "server" ? "auto" : settings.engine);
+  // Do not change a runtime the user selected while the health probe was pending.
   renderEngineList();
   updateEngineUi();
   copilot.renderThread();
