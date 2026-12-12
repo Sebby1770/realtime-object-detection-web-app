@@ -30,7 +30,7 @@ class PublicFiles(SimpleHTTPRequestHandler):
         return None
 
 
-def serve(host: str, port: int) -> None:
+def serve(host: str, port: int, *, demo: bool = False) -> None:
     family = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)[0][0]
 
     class PreviewServer(ThreadingHTTPServer):
@@ -40,7 +40,18 @@ def serve(host: str, port: int) -> None:
 
     with PreviewServer((host, port), PublicFiles) as server:
         display_host = f"[{host}]" if ":" in host else host
-        print(f"Browser workspace at http://{display_host}:{server.server_port}", flush=True)
+        if host in {"0.0.0.0", "::"}:
+            display_host = "[::1]" if host == "::" else "127.0.0.1"
+        address = f"http://{display_host}:{server.server_port}"
+        if demo:
+            address += "/?demo=bench"
+        print(f"Browser workspace at {address}", flush=True)
+        if demo:
+            import threading
+            import webbrowser
+
+            # A text-mode browser can block until it exits. Start serving immediately.
+            threading.Thread(target=webbrowser.open_new_tab, args=(address,), daemon=True).start()
         try:
             server.serve_forever()
         except KeyboardInterrupt:

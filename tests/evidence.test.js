@@ -103,3 +103,20 @@ test("review clips are bounded by source duration and the fifteen second cap", a
   assert.equal(clipBounds({startUs:5e6,endUs:10e6},9e6).endUs,9e6);
   assert.throws(() => clipBounds({startUs:12e6,endUs:12e6},40e6));
 });
+
+test("the walkthrough handoff reproduces the exported results and printed evidence", () => {
+  const read = name => readFileSync(new URL("../docs/example-review." + name, import.meta.url), "utf8");
+  const published = JSON.parse(read("json"));
+  const report = read("html");
+  const loaded = readPack(published);
+  assert.equal(loaded.run.source.fingerprint, run.source.fingerprint);
+  assert.deepEqual(loaded.rules.map(rule => rule.thresholdSec), [5, 8, 5]);
+  const current = loaded.rules.at(-1);
+  const visits = evaluateRule(loaded.run.observations, {...rule, ...current});
+  const replay = pack(loaded.run, loaded.rules, loaded.history, visits, published.version);
+  assert.deepEqual(JSON.parse(JSON.stringify(replay.events)), published.events);
+  assert.equal(replay.events[2].decision.status, "Unresolved");
+  // JSON and HTML are deliberate, separate download actions.
+  replay.created = report.match(/<time>([^<]+)<\/time>/)[1];
+  assert.equal(renderReport(replay), report);
+});

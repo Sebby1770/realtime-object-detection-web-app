@@ -1,0 +1,115 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline'"><title>Bench review · bench.mp4</title>
+<style>
+body{font:15px/1.5 system-ui;color:#142d25;margin:3rem auto;padding:0 4vw;max-width:1100px;overflow-wrap:anywhere}
+header,.axis,dl{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{border-top:5px solid #146248;padding-top:14px;letter-spacing:.07em}
+header,.axis,dt,small{color:#435d54;font-size:13px}
+h1{font-size:36px;line-height:1.1;margin-bottom:8px}h2{font-size:19px;margin:24px 0 6px}p{margin:6px 0}
+dl{padding:16px 0;border-block:1px solid #ccd8d2}dd{margin:0;font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+.track{position:relative;height:22px;border-radius:5px;background:#edf1ed;overflow:hidden}.axis{margin:5px 0 18px}
+i{position:absolute;top:0;bottom:0;min-width:1px}.match{background:#b6edce}.below{background:#d4e2f7}.review{background:#ffe1a3}
+.gap{background:repeating-linear-gradient(-45deg,#722f4355 0 3px,#722f43 3px 5px)}.tag{display:inline-block;border-radius:4px;padding:3px 7px;font-weight:600}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;font-size:14px;min-width:690px}
+td,th{padding:12px 8px;border-bottom:1px solid #d3ded7;text-align:left;vertical-align:top}
+td:first-child,td:nth-child(5){white-space:nowrap;font-variant-numeric:tabular-nums}th{background:#f0f4f0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer;margin-top:12px}code{font-size:.92em}
+@media print{body{margin:0;padding:0;font-size:10pt;print-color-adjust:exact}h1{font-size:24pt}table{min-width:0;font-size:9pt}tr,dl{break-inside:avoid}.scroll{overflow:visible}summary{display:none}}
+</style>
+<header><strong>REALTIME DETECTION / 4.0.0</strong><time>2026-12-12T05:17:37.589Z</time></header>
+<main><h1>bench.mp4</h1>
+<p>efficientdet-lite0 · 5 samples/s · complete</p>
+<h2>bottle · longer than 5 s · minimum score 35% · revision 3</h2>
+<dl><div><dt>Automatic matches</dt><dd>2</dd></div><div><dt>Needs review</dt><dd>1</dd></div><div><dt>Decisions recorded</dt><dd>2 / 4</dd></div><div><dt>Usable samples</dt><dd>184 / 210</dd></div></dl><div class="track" aria-hidden="true"><i class="below" style="left:4.7619%;width:7.6190%"></i><i class="match" style="left:19.0476%;width:15.2381%"></i><i class="review" style="left:40.4762%;width:28.5714%"></i><i class="match" style="left:71.4286%;width:22.8571%"></i><i class="gap" style="left:46.1905%;width:12.3810%"></i></div>
+     <div class="axis"><span>0:00.0</span><span>Match · Below limit · Needs review · Striped gap</span><span>0:42.0</span></div>
+<div class="scroll"><table><thead><tr><th>Source time</th><th>Result</th><th>Reason</th><th>Decision</th><th>Reviewed time</th><th>Note</th></tr></thead>
+<tbody><tr><td>0:02.0 – 0:05.2<br><strong>3.2 s</strong></td>
+      <td><span class="tag below">Below limit</span></td><td>Supported time does not exceed the limit.</td><td>Pending</td><td>—</td><td></td></tr><tr><td>0:08.0 – 0:14.4<br><strong>6.4 s</strong></td>
+      <td><span class="tag match">Match</span></td><td>Supported time exceeds the limit.</td><td>Pending</td><td>—</td><td></td></tr><tr><td>0:17.0 – 0:29.0<br><strong>12.0 s</strong></td>
+      <td><span class="tag review">Needs review</span></td><td>The view was obstructed. Occupancy is unknown.</td><td>Unresolved</td><td>0:17.0 – 0:29.0</td><td>View blocked for 5.2 s. Continuity unknown.</td></tr><tr><td>0:30.0 – 0:39.6<br><strong>9.6 s</strong></td>
+      <td><span class="tag match">Match</span></td><td>Supported time exceeds the limit.</td><td>Accepted</td><td>0:30.0 – 0:39.6</td><td></td></tr></tbody></table></div>
+<h2>Coverage</h2><p>Occupancy measures the presence of a class. Individual identity and continuity across gaps are unverified.</p>
+<ul><li>0:19.4 – 0:24.6 · occluded</li></ul>
+<h2>Reproduce this review</h2>
+<p>In Review, open the matching JSON report and relink the original file. Fingerprint <code>f164823891ec6db61a2192fa098bad997abca2b84b7f15f9c0efec0ccafa6b25</code>.</p>
+<p>Run e402d0c3-db02-4f8c-803e-d50f9f2982b4 · 640 × 488 · zone coordinates are fractions of the source.</p>
+<details><summary>Rule history and reviewer changes</summary><pre>{
+  "rules": [
+    {
+      "label": "bottle",
+      "confidence": 0.35,
+      "thresholdSec": 5,
+      "zone": {
+        "x": 0.25,
+        "y": 0.08,
+        "width": 0.3,
+        "height": 0.55
+      },
+      "revision": 1
+    },
+    {
+      "label": "bottle",
+      "confidence": 0.35,
+      "thresholdSec": 8,
+      "zone": {
+        "x": 0.25,
+        "y": 0.08,
+        "width": 0.3,
+        "height": 0.55
+      },
+      "revision": 2
+    },
+    {
+      "label": "bottle",
+      "confidence": 0.35,
+      "thresholdSec": 5,
+      "zone": {
+        "x": 0.25,
+        "y": 0.08,
+        "width": 0.3,
+        "height": 0.55
+      },
+      "revision": 3
+    }
+  ],
+  "history": [
+    {
+      "eventId": "e402d0c3-db02-4f8c-803e-d50f9f2982b4/85",
+      "revision": 3,
+      "at": "2026-12-12T05:17:29.075Z",
+      "decision": {
+        "status": "Unresolved",
+        "note": "View blocked for 5.2 s. Continuity unknown.",
+        "startUs": 17000000,
+        "endUs": 29000000
+      },
+      "basis": [
+        17000000,
+        29000000,
+        145,
+        false,
+        "review",
+        1
+      ]
+    },
+    {
+      "eventId": "e402d0c3-db02-4f8c-803e-d50f9f2982b4/150",
+      "revision": 3,
+      "at": "2026-12-12T05:17:34.141Z",
+      "decision": {
+        "status": "Accepted",
+        "note": "",
+        "startUs": 30000000,
+        "endUs": 39600000
+      },
+      "basis": [
+        30000000,
+        39600000,
+        198,
+        false,
+        "match",
+        0
+      ]
+    }
+  ]
+}</pre></details></main></html>

@@ -1,4 +1,4 @@
-"""Run the console: python -m app [--host 127.0.0.1] [--port 8000] [--reload] [--mock | --browser]."""
+"""Run the console: python -m app [--host 127.0.0.1] [--port 8000] [--reload] [--mock | --browser | --demo]."""
 
 from __future__ import annotations
 
@@ -14,13 +14,14 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--reload", action="store_true", help="Reload on code changes (development).")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--browser", action="store_true", help="Serve the browser workspace without dependencies")
+    mode.add_argument("--demo", action="store_true", help="Open the prepared bench review in your browser.")
     mode.add_argument("--mock", action="store_true", help="Use the simulated detector instead of YOLO.")
     args = parser.parse_args(argv)
 
-    if args.browser:
+    if args.browser or args.demo:
         from app.browser_preview import serve
 
-        serve(args.host.strip("[]"), args.port)
+        serve(args.host.strip("[]"), args.port, demo=args.demo)
         return
 
     if args.mock:

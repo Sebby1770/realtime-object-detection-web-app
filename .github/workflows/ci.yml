@@ -36,3 +36,7 @@ jobs:
         env:
           PLAYWRIGHT_CHROME: "1"
         run: npm run test:e2e -- --project=chromium --project=server-chromium
+      - name: Verify the staged Pages build and its prepared example
+        run: |
+          python -m pip install "playwright>=1.55,<2"
+          python scripts/verify_pages.py

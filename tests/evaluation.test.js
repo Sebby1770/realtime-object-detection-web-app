@@ -110,3 +110,9 @@ test("both recorded 720p performance passes report every slot and all 100 replay
     assert.equal(evaluator.p95Ms, sorted[94]);
   }
 });
+
+test("the published scorecard can be regenerated from the released fixture", () => {
+  const published = JSON.parse(read("../docs/bench-scorecard.json"));
+  const scored = scorecard([scoreRecording(run, labels)]);
+  assert.deepEqual(JSON.parse(JSON.stringify(scored)), published);
+});

@@ -34,3 +34,22 @@ def test_browser_preview_cold_start() -> None:
                 assert response.status == 204
         finally:
             preview.terminate()
+
+
+def test_demo_opens_the_prepared_example_without_a_model_or_camera() -> None:
+    import threading
+    from unittest.mock import patch
+
+    from app.__main__ import main
+
+    opened = threading.Event()
+    with (
+        patch("webbrowser.open_new_tab", side_effect=lambda url: opened.set()) as launch,
+        patch("app.browser_preview.ThreadingHTTPServer.serve_forever", side_effect=lambda: opened.wait(3)),
+    ):
+        main(["--demo", "--port", "0"])
+    launch.assert_called_once()
+    address = launch.call_args.args[0]
+    assert address.startswith("http://127.0.0.1:")
+    assert address.endswith("/?demo=bench")
+    assert ":0/" not in address

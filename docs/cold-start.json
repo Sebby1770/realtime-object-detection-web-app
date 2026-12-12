@@ -1,0 +1,93 @@
+{
+  "device": "Apple M4 Pro",
+  "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "chrome": "158.0.8127.108",
+  "source": "kitchen.jpg",
+  "sourceSha256": "da743b71bf9e5d8f65c77b894fb5966e09b0c6b401b9f6c1c53d3f9e34397fa8",
+  "engine": "efficientdet-lite0",
+  "delegate": "GPU",
+  "method": [
+    "Single headless Chrome run using a fresh profile. Browser cache disabled and service workers blocked.",
+    "Loopback app. Runtime and weights fetched from their configured hosts without throttling.",
+    "Navigation-relative marks track app boot, loading state, detector status and inference.",
+    "Detector creation includes downloads. The post-fetch interval covers the tail of initialization only.",
+    "Request durations may overlap. The initialization tail includes work until the loading flag clears.",
+    "The next animation callback follows the first bottle label draw. It estimates a paint opportunity."
+  ],
+  "sample": {
+    "label": "bottle",
+    "confidence": 0.5376,
+    "box": {
+      "x": 283,
+      "y": 53,
+      "width": 112,
+      "height": 311
+    },
+    "width": 1100,
+    "height": 720,
+    "referenceXYWH": [
+      290,
+      57,
+      106,
+      307
+    ],
+    "iou": 0.9174
+  },
+  "localModules": 33,
+  "metricsMs": {
+    "navigationToBoot": 75.9,
+    "localModuleFetchSpan": 63.7,
+    "engineLoadIncludingDownloads": 1430.2,
+    "createDetectorIncludingDownloads": 1310.1,
+    "runtimeRequestsSum": 446.5,
+    "weightsFetch": 882.8,
+    "initializationAfterLastFetch": 50.7,
+    "firstInference": 222.7,
+    "navigationToLabelDraw": 1764.3,
+    "navigationToNextFrame": 1767.1
+  },
+  "marksMs": {
+    "appBoot": 75.9,
+    "loadStart": 92.8,
+    "createDetector": 212.9,
+    "modelReady": 1523,
+    "inferenceStart": 1523.2,
+    "inferenceEnd": 1745.9,
+    "overlayDrawn": 1764.3,
+    "nextFrame": 1767.1
+  },
+  "downloads": [
+    {
+      "url": "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.1.1/vision_bundle.mjs",
+      "startMs": 93.1,
+      "endMs": 209.4,
+      "durationMs": 116.3,
+      "decodedBytes": 156139,
+      "sha256": "a84921e02321e582484c1f8126d344b5f33b791fa09c640a52e20ee8632068f1"
+    },
+    {
+      "url": "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.1.1/wasm/vision_wasm_internal.js",
+      "startMs": 212.9,
+      "endMs": 253.1,
+      "durationMs": 40.2,
+      "decodedBytes": 334128,
+      "sha256": "6522286aa32dd93eff17c3da002b0649516f87abfec7a80b5bfe5c9625caa5f8"
+    },
+    {
+      "url": "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.1.1/wasm/vision_wasm_internal.wasm",
+      "startMs": 260.4,
+      "endMs": 550.4,
+      "durationMs": 290.0,
+      "decodedBytes": 13519922,
+      "sha256": "0e101a010e262ef8e78f22e3c95b60a9705fd06962753c9acd6356d9fb56b7bd"
+    },
+    {
+      "url": "https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/float16/1/efficientdet_lite0.tflite",
+      "startMs": 589.5,
+      "endMs": 1472.3,
+      "durationMs": 882.8,
+      "decodedBytes": 7254339,
+      "sha256": "4b59100025bea1235a84c1038879a6cccc9f6c49f5e41144e91e74d99e780993"
+    }
+  ]
+}
