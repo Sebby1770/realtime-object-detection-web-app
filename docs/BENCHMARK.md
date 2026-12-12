@@ -83,6 +83,14 @@ A [fresh Chrome session](cold-start.json) loaded the kitchen still with the brow
 
 [Twenty lifecycle runs](review-cycles.json) used the real video decoder and a scripted detector with deliberately delayed replies. They released 40 object URLs, disposed 40 video elements, terminated 20 workers and reported no unexpected requests or page errors. A second pass produced identical results. This exercise isolates resource ownership from model speed.
 
+### Thirty-minute live run
+
+The [raw trace](soak.jsonl) records 60 snapshots taken about 30 seconds apart. Chrome on the M4 Pro used a synthetic camera stream and the real EfficientDet Lite0 browser detector. The preview reported 8 detections/s at each snapshot. Three consecutive ten-minute reviews sampled at five slots/s. All 9,000 slots were usable, with no skipped slots. Each run’s final capture-to-animation-callback p95 was 30 ms, 31 ms and 33 ms respectively. This measures the opportunity to paint the result. It does not include physical camera or display latency.
+
+The largest sampled JavaScript heap was 29.9 MiB. The observer counted 22 long tasks, with a maximum of 211 ms. Samples exclude GPU and native allocations. The script verified that every camera track ended, the source detached and no uncaught page error occurred. These measurements establish behavior during this session only. The trace began on the development build **before** the final overlay, accessibility and report changes. The later build passed the separate 20-cycle resource test and the simulated disconnect and privacy checks.
+
+To repeat, run `python3 -m app --browser` and then `python3 scripts/soak.py > /tmp/soak.jsonl` from a second terminal. The default run takes 30 minutes. Keep the raw trace and compare skipped counts, elapsed times and heap snapshots alongside the exit status.
+
 ## Score an independent test set
 
 Freeze the detector and rule first. Separate development and evaluation by recording day or camera setup. Have two independent reviewers label the held-out recordings and resolve disagreements before comparing against the model. A pilot can start with 30 development and 30 separate evaluation recordings, three setups and at least 100 positive and 100 negative or empty cycles in the evaluation set. Collect additional recordings if the intervals remain too wide.

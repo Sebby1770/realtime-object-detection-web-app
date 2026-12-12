@@ -32,6 +32,7 @@ The 42-second example is a scripted pan over a kitchen photograph with real Effi
 | How long until a new browser sees a detection? | 1.77 s in one fresh-profile test on the kitchen still, including network requests | [Cold trace](docs/cold-start.json) |
 | How long does a ten-minute file take? | 100.7–117.6 s of scanning across three 720p fixture runs at five samples/s | [Method and raw timings](docs/BENCHMARK.md#ten-minute-performance-run) |
 | What does a rule edit cost? | 34.2 ms p95 over 100 rendered edits in the validation run, zero extra detector calls | [UI timings](docs/benchmark-ui-validation.json) |
+| Can a live review stay responsive? | Three ten-minute synthetic camera runs, 9,000/9,000 usable slots and 30–33 ms capture-to-callback p95 on a development build | [Endurance trace](docs/BENCHMARK.md#thirty-minute-live-run) |
 | What did the detector miss? | 2/3 positive visits found, 2/2 predictions correct, 184/210 samples usable on the short example | [Scorecard](docs/bench-scorecard.json) |
 
 The long input holds the final scene after the scripted action. These measurements describe one synthetic workload and one machine. The [review guide](docs/REVIEW.md) covers device testing, privacy, failure handling and recovery. The [pilot protocol](docs/STUDY.md) defines how to measure time to a correct handoff on independent footage.
