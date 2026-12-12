@@ -5,6 +5,8 @@
 
 import { playAlertTone, playSpatialPing, resumeAudio, sonifyDetections } from "./audio.js";
 import { colorForLabel } from "./colors.js";
+import { createReview } from "./review/workspace.js";
+import { initOffline } from "./offline.js";
 import { createCopilot } from "./copilot.js";
 import {
   $,
@@ -61,7 +63,7 @@ import { createCommandPalette, renderShortcutSheet } from "./ui/palette.js";
 import { createTabs } from "./ui/tabs.js";
 import { createToaster } from "./ui/toast.js";
 
-const VERSION = "3.1.0";
+const VERSION = "4.0.0";
 const CAMERA_TIMEOUT_MS = 8000;
 const ROI_COOLDOWN_MS = 1200;
 const MAX_ROIS = 3;
@@ -196,14 +198,13 @@ const state = {
   // Bumped on every source change; a result tagged with an older generation is dropped.
   sourceGen: 0,
   sourceRequest: 0,
-  wsFrameGen: -1,
   stillRun: 0,
 };
 
 const apiUrl = (path) => new URL(path, document.baseURI).toString();
 const reducedMotion = () => prefersReducedMotion();
 const activeEngine = () => (state.engineId === "server" ? SERVER_ENGINE : engineById(state.engineId));
-const isLive = () => Boolean(state.source && state.source.kind !== "still");
+const isLive = () => Boolean(state.source && !state.source.disconnected && state.source.kind !== "still");
 
 function persist() {
   saveSettings(storage, settings);
@@ -246,7 +247,7 @@ function resolveEngine(id) {
   if (id && id !== "auto" && engineById(id)) {
     return id;
   }
-  return defaultEngineId(yoloAvailable());
+  return defaultEngineId(false);
 }
 
 function renderEngineList() {
@@ -256,6 +257,7 @@ function renderEngineList() {
       const tags = [...(engine.tags || [])];
       let description = engine.description;
       if (engine.id === "server") {
+        description = `Sends frames to ${location.origin} · ${state.yoloStatus}`;
         if (!state.serverAvailable) {
           description = "Run python -m app on this computer, then open 127.0.0.1:8000.";
           tags.push("Not running");
@@ -290,7 +292,7 @@ function updateEngineUi() {
   const server = state.engineId === "server";
   els.osdEngine.textContent = engine?.short || "None";
   els.engineNote.textContent = server
-    ? "Frames are sent to the YOLOv8 server that serves this page."
+    ? `Frames go to ${location.origin} · ${state.yoloStatus}.`
     : "This engine processes images and video in your browser.";
   els.privacyNote.textContent = server
     ? "For video and camera feeds, the last known person boxes are blurred before each frame is sent. Still images are sent to the server for detection."
@@ -373,6 +375,11 @@ async function selectEngine(id, { user = false } = {}) {
     updateEngineUi();
     return;
   }
+  if (id === "server" && state.engineId !== id &&
+      (!user || !confirm(`Send media to ${location.origin} for ${state.yoloStatus === "mock" ? "simulated" : "YOLO"} detection? This includes images and video frames until you switch back or reload.`))) {
+    updateEngineUi();
+    return;
+  }
   const previous = state.engineId;
   state.engineId = resolveEngine(id);
   if (user) {
@@ -381,9 +388,12 @@ async function selectEngine(id, { user = false } = {}) {
   updateEngineUi();
   if (previous !== state.engineId) {
     state.stillRun += 1;
+    state.sourceGen++;
+    review.changeEngine();
     browserSession.resetTracks();
     glide.reset();
   }
+  if (review.indexed) { serverRuntime?.disconnect(); return; }
   if (imageQueue.entries.length) {
     serverRuntime?.disconnect();
     if (previous !== state.engineId) recheckImages();
@@ -420,10 +430,10 @@ function ensureServerRuntime() {
       }
       els.hudState.textContent = status === "reconnecting" && state.source ? "Reconnecting" : hudLabel();
     },
-    onDetections(payload) {
+    onDetections(payload, frame) {
       // A reply for a frame grabbed before the source changed belongs to the old source.
-      if (state.engineId === "server" && state.wsFrameGen === state.sourceGen) {
-        applyDetections(payload);
+      if (state.engineId === "server" && frame?.generation === state.sourceGen && !review.indexed) {
+        acceptFrame(frame, payload);
       }
     },
     onError(message, code) {
@@ -452,7 +462,7 @@ function ensureServerRuntime() {
 
 function sendDetectionConfig() {
   if (state.engineId === "server") {
-    ensureServerRuntime().sendConfig({ confidence: settings.confidence, classes: settings.selectedClasses });
+    ensureServerRuntime().sendConfig(detectionOptions());
   }
 }
 
@@ -574,10 +584,12 @@ function hudLabel() {
   return { camera: "Live", synthetic: "Synthetic", still: "Still", video: "Playing" }[state.source.kind] || "Live";
 }
 
-function attachSource(source) {
+function attachSource(source, prepared) {
   state.sourceGen += 1;
   clearTimeout(state.loopTimer);
   state.source = source;
+  source.runId = crypto.randomUUID();
+  review.attach(source, prepared);
   startRendering();
   state.paused = source.kind === "video";
   resetSourceState();
@@ -606,6 +618,7 @@ function detachSource() {
   serverRuntime?.disconnect();
   clearStageMedia();
   state.source = null;
+  review.attach(null);
   state.paused = false;
   setLoading("");
   resetSourceState();
@@ -677,6 +690,7 @@ async function startCamera() {
   els.cameraToggle.disabled = false;
   if (!camera.stream) {
     syncTransport();
+    if (state.source) { toast.error(camera.reason); return; }
     toast.error(`${camera.reason} Showing the desk sample instead.`);
     await loadSample("desk");
     return;
@@ -696,6 +710,20 @@ async function startCamera() {
   }
   clearStageMedia({ keepCamera: true });
   state.stream = camera.stream;
+  for (const track of camera.stream.getVideoTracks()) {
+    track.addEventListener("ended", () => {
+      if (state.stream !== camera.stream) return;
+      state.source.disconnected = true;
+      state.paused = true;
+      review.finish();
+      serverRuntime?.disconnect();
+      syncTransport();
+      els.hudState.textContent = "Disconnected";
+      state.sourceGen++;
+      clearTimeout(state.loopTimer);
+      toast.error("Camera disconnected. Export your review before closing the source.");
+    }, {once:true});
+  }
   const trackLabel = camera.stream.getVideoTracks()[0]?.label || "Camera";
   attachSource({ kind: "camera", element: els.video, label: trackLabel, short: "Camera" });
   await startDetection();
@@ -737,7 +765,7 @@ function refreshPausedClip() {
   scheduleTick(0);
 }
 
-async function openVideo(file) {
+async function openVideo(file, prepared) {
   const request = beginSourceRequest({ keepImageReview: true });
   let clip;
   try {
@@ -755,7 +783,7 @@ async function openVideo(file) {
   clearStageMedia();
   els.video.hidden = true;
   els.stage.insertBefore(video, els.studioCanvas);
-  attachSource({ kind: "video", element: video, clip, label: file.name, short: "Video", needsFrame: true });
+  attachSource({ kind: "video", element: video, clip, file, label: file.name, short: "Video", needsFrame: !prepared }, prepared);
   const options = { signal: clip.events };
 
   const syncPlayback = () => {
@@ -777,6 +805,7 @@ async function openVideo(file) {
     // Trail, mask, heatmap and zone-entry state belong to the preceding timeline.
     state.sourceGen += 1;
     resetSourceState();
+    review.resetFrame();
     state.source.zoneBaseline = true;
     state.source.needsFrame = true;
     renderZones();
@@ -797,7 +826,8 @@ async function openVideo(file) {
   }, options);
 
   renderClipTime(video);
-  await startDetection();
+  if (!prepared) await startDetection();
+  else { serverRuntime?.disconnect(); setLoading(""); }
 }
 
 function drawSyntheticFrame(canvas) {
@@ -969,11 +999,17 @@ function grabFrame() {
     canvas.height = height;
   }
   const context = canvas.getContext("2d", { willReadFrequently: false });
-  context.drawImage(source, 0, 0, width, height);
+  let frame;
+  if (source instanceof HTMLVideoElement && globalThis.VideoFrame) {
+    try { frame = new VideoFrame(source); } catch { /* Fall back to the playhead. */ }
+  }
+  const timeUs = frame?.timestamp ?? Math.round((source.currentTime ?? performance.now() / 1000) * 1e6);
+  try { context.drawImage(frame || source, 0, 0, width, height); }
+  finally { frame?.close(); }
   if (settings.privacyMode && state.engineId === "server") {
     cloakPeople(canvas, state.detections, state.frameSize);
   }
-  return canvas;
+  return {canvas, timeUs, timing:frame ? "presentation" : "playhead"};
 }
 
 function cloakPeople(canvas, detections, frameSize) {
@@ -1010,6 +1046,7 @@ async function startDetection() {
 
 function scheduleTick(delay) {
   clearTimeout(state.loopTimer);
+  if (review.indexed) return;
   if (isLive() && (!state.paused || state.source.needsFrame)) {
     state.loopTimer = window.setTimeout(tick, delay);
   }
@@ -1020,19 +1057,47 @@ async function tick() {
     return;
   }
   const started = performance.now();
-  if ((!state.paused || state.source?.needsFrame) && !state.inFlight) {
-    await detectOnce();
+  const generation = state.sourceGen;
+  try {
+    if ((!state.paused || state.source?.needsFrame) && !state.inFlight) await detectOnce();
+  } catch (error) {
+    if (generation === state.sourceGen) els.lastUpdated.textContent = error.message || "Capture interrupted.";
+  } finally {
+    const fps = review.active ? Math.max(5, settings.targetFps) : settings.targetFps;
+    if (generation === state.sourceGen) scheduleTick(Math.max(0, 1000 / fps - (performance.now() - started)));
   }
-  const spent = performance.now() - started;
-  scheduleTick(Math.max(0, 1000 / settings.targetFps - spent));
+}
+
+let frameNumber = 0;
+function detectionOptions() {
+  return review.active ? { confidence: 0.05, classes: [] } : { confidence: settings.confidence, classes: settings.selectedClasses };
+}
+
+function acceptFrame(frame, payload) {
+  if (!payload || frame.generation !== state.sourceGen || frame.engine !== state.engineId || review.indexed) return;
+  if (review.active) {
+    review.observe(frame, payload);
+    const detections = payload.detections.filter(d => d.confidence >= settings.confidence &&
+      (!settings.selectedClasses.length || settings.selectedClasses.includes(d.label)));
+    payload = { ...payload, detections, class_counts: countLabels(detections), confidence_threshold: settings.confidence };
+  }
+  const {pixels, ...sampled} = frame;
+  sampled.engine = engineName(frame.engine);
+  state.evidencePixels = pixels;
+  applyDetections({ ...payload, sampled });
+  state.evidencePixels = null;
 }
 
 async function detectOnce() {
-  const canvas = grabFrame();
-  if (!canvas) {
-    return;
-  }
+  if (review.indexed || (state.engineId === "server" && serverRuntime?.busy)) return;
+  const captured = performance.now();
+  const sample = grabFrame();
+  if (!sample) return;
+  const {canvas, timeUs, timing} = sample;
   const gen = state.sourceGen;
+  const frame = Object.freeze({ id:++frameNumber, generation:gen, runId:state.source.runId, engine:state.engineId,
+    captured, timeUs, timing, width:canvas.width, height:canvas.height,
+    pixels:canvas });
   if (state.engineId === "server") {
     const runtime = ensureServerRuntime();
     if (!runtime.isOpen || runtime.busy) {
@@ -1043,8 +1108,7 @@ async function detectOnce() {
       const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.75));
       const buffer = blob ? await blob.arrayBuffer() : null;
       if (buffer && state.engineId === "server" && gen === state.sourceGen) {
-        state.wsFrameGen = gen;
-        runtime.sendFrame(buffer);
+        runtime.sendFrame(buffer, frame);
       }
     } finally {
       state.inFlight = false;
@@ -1057,13 +1121,8 @@ async function detectOnce() {
   }
   state.inFlight = true;
   try {
-    const payload = await browserSession.detect(engine, canvas, {
-      confidence: settings.confidence,
-      classes: settings.selectedClasses,
-    });
-    if (gen === state.sourceGen && engine.id === state.engineId) {
-      applyDetections(payload);
-    }
+    const payload = await browserSession.detect(engine, canvas, detectionOptions());
+    acceptFrame(frame, payload);
   } catch (error) {
     if (gen === state.sourceGen && state.engineId === engine.id) {
       els.lastUpdated.textContent = error.message || "Detection failed on this frame.";
@@ -1152,7 +1211,8 @@ function applyDetections(payload, { replay = false } = {}) {
   state.frameReport = {
     schema_version: 1,
     source: state.source.label,
-    engine: state.source.reviewEntry?.result?.engine ?? engineName(state.engineId),
+    sampled: payload.sampled,
+    engine: payload.sampled?.engine ?? state.source.reviewEntry?.result?.engine ?? engineName(state.engineId),
     confidence_threshold: payload.confidence_threshold,
     frame_width: payload.frame_width,
     frame_height: payload.frame_height,
@@ -1333,6 +1393,7 @@ function setRoiDrawing(active) {
 }
 
 function startZoneDraw() {
+  if (tabs.current === "review" && review.zone) return review.drawZone();
   if (!state.source) {
     toast.show("Start a source first, then draw on the monitor.");
     return;
@@ -1445,12 +1506,12 @@ function zoneAlert(detection, index) {
 }
 
 function captureFilmstrip(label) {
-  const source = currentSource();
+  const source = state.evidencePixels || currentSource();
   if (!source || !state.lastFitted) {
     return;
   }
-  const rect = els.stage.getBoundingClientRect();
-  const canvas = snapshotComposite(source, els.overlay, rect.width, rect.height, state.lastFitted);
+  const canvas = cloneFrame(source);
+  if (settings.privacyMode) cloakPeople(canvas, state.detections, state.frameSize);
   state.filmstrip = [{ label, at: clockTime(), url: canvas.toDataURL("image/jpeg", 0.7) }, ...state.filmstrip].slice(0, 8);
   els.filmstripCount.textContent = String(state.filmstrip.length);
   els.exportFilmstrip.disabled = false;
@@ -1840,6 +1901,10 @@ function setVirtualCam(on) {
     toast.error("The virtual camera needs the local server. Run python -m app.");
     return;
   }
+  if (on && !confirm(`Send studio frames to the camera bridge at ${location.origin} until switched off?`)) {
+    els.virtualCamToggle.checked = false;
+    return;
+  }
   state.virtualCamOn = on;
   els.virtualCamToggle.checked = on;
   els.virtualCamStatus.textContent = on ? "Sending the studio picture to the local bridge…" : "Virtual camera off.";
@@ -2013,19 +2078,20 @@ function renderFrame(now) {
   lastFrameAt = performance.now();
   const source = currentSource();
   renderStudio(now);
-  const snap = !settings.glide || reducedMotion() || state.source?.kind === "still";
+  if (review.indexed) review.playback(source, applyDetections);
+  const snap = review.indexed || !settings.glide || reducedMotion() || state.source?.kind === "still";
   const items = glide.step(now, { snap });
   const drawn = drawOverlay({
     overlay: els.overlay,
     stage: els.stage,
     items,
     ghosts: state.ghosts,
-    rois: state.rois,
+    rois: tabs.current === "review" && review.zone ? [review.zone] : state.rois,
     roiPreview: state.roiPreview,
     frameSize: state.frameSize,
     source: els.studioCanvas.hidden ? source : els.studioCanvas,
     live: Boolean(state.source),
-    zoneCounts: state.zoneCounts,
+    zoneCounts: tabs.current === "review" ? [] : state.zoneCounts,
     options: {
       showLabels: settings.showLabels,
       showTrails: settings.showTrails && !reducedMotion(),
@@ -2198,7 +2264,7 @@ function wireControls() {
   bindToggle(els.glideToggle, "glide");
   bindToggle(els.ghostToggle, "ghostMode");
   bindToggle(els.heatmapToggle, "showHeatmap");
-  bindToggle(els.privacyToggle, "privacyMode");
+  bindToggle(els.privacyToggle, "privacyMode", on => { if (on) review.forgetStills(); });
   bindToggle(els.alertSoundToggle, "alertSound", (on) => on && resumeAudio());
   bindToggle(els.spatialAudioToggle, "spatialAudio", (on) => on && resumeAudio());
   bindToggle(els.sonifyToggle, "sonify", (on) => on && resumeAudio());
@@ -2306,6 +2372,10 @@ function wireControls() {
       height: Math.abs(end.y - state.roiStart.y),
     };
     setRoiDrawing(false);
+    if (review.drawing) {
+      review.setZone(roi.width > 0.02 && roi.height > 0.02 ? roi : null);
+      return;
+    }
     if (roi.width > 0.02 && roi.height > 0.02 && state.rois.length < MAX_ROIS) {
       state.rois.push(roi);
       state.roiOccupied.push(false);
@@ -2435,7 +2505,7 @@ function commandList() {
     { id: "view.fullscreen", group: "View", title: "Fullscreen monitor", keys: ["F"] },
     { id: "view.theme", group: "View", title: "Change the theme", run: cycleTheme },
     { id: "view.help", group: "View", title: "Keyboard shortcuts", keys: ["?"], run: openHelp },
-    ...["detect", "studio", "zones", "session", "copilot"].map((tab, index) => ({
+    ...["detect", "studio", "zones", "session", "copilot", "review"].map((tab, index) => ({
       id: `tab.${tab}`,
       group: "Panels",
       title: `Show ${tab[0].toUpperCase()}${tab.slice(1)}`,
@@ -2497,7 +2567,7 @@ function wireKeys() {
       return;
     }
     const key = event.key;
-    const tabKeys = { 1: "detect", 2: "studio", 3: "zones", 4: "session", 5: "copilot" };
+    const tabKeys = { 1: "detect", 2: "studio", 3: "zones", 4: "session", 5: "copilot", 6: "review" };
     if (key === " " && event.target.closest?.("button, [role=tab], a, summary, label")) {
       return;
     }
@@ -2507,6 +2577,7 @@ function wireKeys() {
     } else if (key === "Escape") {
       if (state.roiDrawing) {
         setRoiDrawing(false);
+        review.setZone(null);
         renderZones();
         toast.show("Zone drawing cancelled");
       }
@@ -2548,6 +2619,31 @@ const tabs = createTabs($(".tabs"), {
   },
 });
 
+const review = createReview({
+  version: VERSION, openVideo, show: () => tabs.select("review"), camera: startCamera, error: message => toast.error(message),
+  engine: () => state.engineId, mock: () => state.engineId === "server" && state.yoloStatus === "mock",
+  privacy: () => settings.privacyMode,
+  draw: () => { setRoiDrawing(true); toast.show("Drag a rectangle on the monitor. Esc cancels."); },
+  invalidate() {
+    state.sourceGen++;
+    browserSession.resetTracks();
+    serverRuntime?.resetTracks();
+    sendDetectionConfig();
+    scheduleTick(0);
+  },
+  async detect(canvas, {engineId, confidence, signal}) {
+    if (engineId !== state.engineId) throw new Error("Engine changed. Start a fresh scan.");
+    if (engineId === "server") {
+      if (settings.privacyMode) throw new Error("Server indexing paused for privacy.");
+      return (await analyzeStill(canvas, {engineId, confidence, classes:[]}, signal)).payload;
+    }
+    const detector = engineById(engineId);
+    if (!detector.ready) await detector.load(() => {});
+    signal.throwIfAborted();
+    return detector.detect(canvas, {confidence});
+  },
+});
+
 const palette = createCommandPalette({
   dialog: els.paletteDialog,
   input: els.paletteInput,
@@ -2565,7 +2661,9 @@ const copilot = createCopilot({
     const entries = Object.entries(countLabels(state.detections));
     return entries.length ? entries.map(([label, count]) => `${count} ${label}`).join(", ") : "nothing detected";
   },
+  isPrivacyEnabled: () => settings.privacyMode,
   getFrameDataUrl: () => {
+    if (settings.privacyMode) return null;
     const picture = !els.studioCanvas.hidden ? els.studioCanvas : currentSource();
     if (!picture) {
       return null;
@@ -2587,6 +2685,19 @@ const copilot = createCopilot({
   },
 });
 
+async function pollReadiness() {
+  for (let attempt = 0; attempt < 35; attempt++) {
+    await wait(1000);
+    const model = (await probeHealth())?.model;
+    if (!model) continue;
+    state.yoloStatus = model.error ? "error" : model.mock ? "mock" : model.ready ? "ready" : model.state;
+    state.yoloError = model.error || "";
+    renderEngineList();
+    updateEngineUi();
+    if (model.ready || model.mock || model.error) return;
+  }
+}
+
 async function boot() {
   if (new URLSearchParams(location.search).has("debug")) {
     window.__rtd = { state, segmenter, glide, get settings() { return settings; } };
@@ -2601,9 +2712,10 @@ async function boot() {
   tabs.select(settings.tab, { silent: true });
   wireControls();
   wireKeys();
+  initOffline($("#offlineSettings"), toast);
   updateTally();
   syncTransport();
-  state.engineId = resolveEngine(settings.engine);
+  state.engineId = resolveEngine(settings.engine === "server" ? "auto" : settings.engine);
   renderEngineList();
   updateEngineUi();
 
@@ -2611,8 +2723,9 @@ async function boot() {
   if (health) {
     state.serverAvailable = true;
     const model = health.model || {};
-    state.yoloStatus = model.error ? "error" : model.mock ? "mock" : model.loaded ? "ready" : "loading";
+    state.yoloStatus = model.error ? "error" : model.mock ? "mock" : model.ready ? "ready" : model.state || "loading";
     state.yoloError = model.error || "";
+    if (!model.ready && !model.mock && !model.error) pollReadiness();
     if (!health.features?.virtualcam) {
       els.virtualCamStatus.textContent = "The local server is running. Install OBS and requirements-virtualcam.txt for a camera device; the MJPEG feed works now.";
     }
@@ -2620,12 +2733,13 @@ async function boot() {
   }
   // A user may already be analysing local media on-device while the probe was pending.
   // Keep the selected runtime and its in-flight work intact when the server announces itself.
-  if (!state.sourceRequest) state.engineId = resolveEngine(settings.engine);
+  if (!state.sourceRequest) state.engineId = resolveEngine(settings.engine === "server" ? "auto" : settings.engine);
   renderEngineList();
   updateEngineUi();
   copilot.renderThread();
 
   // ?sample=desk|kitchen|street opens a sample straight away (shareable demo links).
+  if (!state.sourceRequest && new URLSearchParams(location.search).get("demo") === "bench") return review.demo();
   const sample = new URLSearchParams(location.search).get("sample");
   if (!state.sourceRequest && sample && SAMPLE_SCENES[sample]) {
     loadSample(sample);

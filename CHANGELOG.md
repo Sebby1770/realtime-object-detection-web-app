@@ -1,5 +1,12 @@
 # Changelog
 
+## 4.0.0 — 2026-12-12
+
+- Index local footage on a sampling grid, inspect coverage and replay versioned dwell rules.
+- Review events, correct timing, export an audit trail and relink the original recording.
+- Add a prepared bench example, live occupancy, local checkpoints and verified offline assets.
+- Require explicit server selection, preview copilot requests and qualify server readiness with a prediction.
+
 ## 3.1.0 — 2026-12-06
 
 - Start a browser-only workspace with `python3 -m app --browser` using Python’s standard library.

@@ -71,11 +71,12 @@ export function createServerRuntime(handlers = {}) {
         return;
       }
       const frame = pendingFrame;
+      if (frame.token && payload.frame_id != null && payload.frame_id !== frame.token.id) return;
       settle();
       if (frame.discard) return;
       if (payload.type === "detections") {
         payload.rtt_ms = Math.round((performance.now() - frame.sentAt) * 10) / 10;
-        handlers.onDetections?.(payload);
+        handlers.onDetections?.(payload, frame.token);
       } else if (payload.type === "error") {
         handlers.onError?.(payload.message || "The server could not process that frame.", payload.code || "");
       }
@@ -117,13 +118,14 @@ export function createServerRuntime(handlers = {}) {
         socket.send(JSON.stringify({ type: "roi_alert" }));
       }
     },
-    sendFrame(buffer) {
+    sendFrame(buffer, token) {
       if (socket?.readyState !== WebSocket.OPEN || pendingFrame) {
         return false;
       }
       const connection = socket;
+      if (token) connection.send(JSON.stringify({type:"frame_meta", id:token.id}));
       connection.send(buffer);
-      // Replies carry no client request ID. Retire a stalled connection before
+      // Older servers may omit the echoed ID. Retire a stalled connection before
       // admitting another frame, so a late reply cannot be drawn over a new source.
       const timer = window.setTimeout(() => {
         if (connection !== socket) return;
@@ -131,7 +133,7 @@ export function createServerRuntime(handlers = {}) {
         connection.close();
         reconnect();
       }, 30000);
-      pendingFrame = { sentAt: performance.now(), discard: false, timer };
+      pendingFrame = { token, sentAt: performance.now(), discard: false, timer };
       return true;
     },
     get busy() {

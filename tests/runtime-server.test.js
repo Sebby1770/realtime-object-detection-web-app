@@ -87,3 +87,14 @@ test("late close events after an explicit disconnect do not reconnect the studio
   t.mock.timers.tick(400);
   assert.deepEqual(statuses, ["connecting", "open", "closed"]);
 });
+
+test("a mismatched frame receipt cannot settle a newer capture", (t) => {
+  const { runtime, sockets: [socket], received } = setup(t);
+  assert.equal(runtime.sendFrame("jpeg", { id: 45, generation: 2 }), true);
+  assert.deepEqual(socket.sent, [JSON.stringify({ type: "frame_meta", id: 45 }), "jpeg"]);
+  socket.receive({ type: "detections", frame_id: 44 });
+  assert.equal(runtime.busy, true);
+  socket.receive({ type: "detections", frame_id: 45 });
+  assert.deepEqual(received, [45]);
+  assert.equal(runtime.busy, false);
+});

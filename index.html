@@ -9,7 +9,7 @@
     />
     <meta
       name="description"
-      content="Live object detection that runs on your device, with a studio that can take people out of the picture you send to a call."
+      content="Index a video, measure time inside a zone and review uncertain events with on-device object detection."
     />
     <meta name="theme-color" content="#1c1f24" media="(prefers-color-scheme: dark)" />
     <meta name="theme-color" content="#eceef1" media="(prefers-color-scheme: light)" />
@@ -18,7 +18,7 @@
     <meta property="og:title" content="Realtime Detection" />
     <meta
       property="og:description"
-      content="Point a camera at the room and watch it name what it sees. Detection runs in the tab; frames are not uploaded."
+      content="Measure object dwell time from local video. Replay the same evidence under different rules and export a review."
     />
     <meta property="og:url" content="https://sebby1770.github.io/realtime-object-detection-web-app/" />
     <meta property="og:image" content="https://sebby1770.github.io/realtime-object-detection-web-app/static/og.png" />
@@ -26,9 +26,11 @@
     <title>Realtime Detection</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="preload" href="static/fonts/saira-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="static/styles.css?v=3.1.0" />
-    <link rel="stylesheet" href="static/image-review.css?v=3.1.0" />
-    <script type="module" src="static/app.js?v=3.1.0"></script>
+    <link rel="stylesheet" href="static/styles.css?v=4.0.0" />
+    <link rel="stylesheet" href="static/image-review.css?v=4.0.0" />
+    <link rel="stylesheet" href="static/review/workspace.css?v=4.0.0" />
+    <link rel="stylesheet" href="static/privacy.css?v=4.0.0" />
+    <script type="module" src="static/app.js?v=4.0.0"></script>
   </head>
   <body>
     <a class="skip-link" href="#inspector">Skip to controls</a>
@@ -58,8 +60,8 @@
       <main>
         <div class="workspace-heading">
           <div>
-            <h1>Detection workspace</h1>
-            <p>Drop images or a video onto the monitor, or start your camera.</p>
+            <h1 id="workspaceTitle">Detection workspace</h1>
+            <p id="workspaceLead">Drop images or a video onto the monitor, or start your camera.</p>
           </div>
           <div class="source-actions" role="group" aria-label="Open a source">
             <button class="button button-primary" id="cameraToggle" type="button" data-action="camera.toggle">
@@ -103,11 +105,11 @@
 
               <div class="slate" id="emptyState">
                 <div class="slate-copy">
-                  <span class="slate-eyebrow">Sample preview</span>
-                  <h2 class="slate-title">The desk scene</h2>
-                  <p class="slate-lead">See which objects the model can find on this desk.</p>
-                  <button class="button button-primary" type="button" data-sample="desk">
-                    Analyze this scene <span aria-hidden="true">→</span>
+                  <span class="slate-eyebrow">Prepared example · 42 s</span>
+                  <h2 class="slate-title">Bench review</h2>
+                  <p class="slate-lead">How long was the bottle in the zone? Change the time limit and inspect the evidence.</p>
+                  <button class="button button-primary" type="button" id="openBench">
+                    Open example <span aria-hidden="true">→</span>
                   </button>
                 </div>
               </div>
@@ -155,6 +157,14 @@
             </div>
           </div>
 
+          <section id="reviewTimeline" aria-label="Observation timeline" hidden>
+            <div class="rv-line"><strong id="rvTitle">Bench review</strong><span id="rvStats"></span></div>
+            <div id="rvTrack"><div id="rvMarks"></div><i id="rvCursor"></i>
+              <input type="range" id="rvSeek" min="0" max="1" step="1" value="0" aria-label="Inspect sampled frame" />
+            </div>
+            <div class="rv-line rv-key"><span id="rvFirst">0:00.0</span><span class="rv-match">Match</span><span class="rv-below">Below limit</span><span class="rv-review">Review</span><span class="rv-missing">Gap</span><span id="rvLast"></span></div>
+            <div class="rv-line"><span id="rvPoint" role="status"></span><button class="text-button" id="rvJump">Review settings ↗</button></div>
+          </section>
           <section id="imageReview" class="image-review" aria-labelledby="imageReviewTitle" hidden></section>
           <div class="osd" aria-label="Live readout">
             <button class="osd-cell osd-engine" id="engineButton" type="button" aria-describedby="osdEngineHint">
@@ -201,6 +211,7 @@
         <aside class="inspector" id="inspector" aria-label="Controls">
           <h2 class="inspector-heading">Inspector</h2>
           <div class="tabs" role="tablist" aria-label="Panels">
+            <button class="tab" type="button" role="tab" id="tab-review" aria-controls="panel-review" aria-selected="false" tabindex="-1">Review</button>
             <button class="tab" type="button" role="tab" id="tab-detect" aria-controls="panel-detect" aria-selected="true">Detect</button>
             <button class="tab" type="button" role="tab" id="tab-studio" aria-controls="panel-studio" aria-selected="false" tabindex="-1">Studio</button>
             <button class="tab" type="button" role="tab" id="tab-zones" aria-controls="panel-zones" aria-selected="false" tabindex="-1">Zones</button>
@@ -208,6 +219,68 @@
             <button class="tab" type="button" role="tab" id="tab-copilot" aria-controls="panel-copilot" aria-selected="false" tabindex="-1">Copilot</button>
           </div>
 
+          <section class="panel" role="tabpanel" id="panel-review" aria-labelledby="tab-review" hidden>
+            <div class="rv-block">
+              <div class="rv-line"><h2 id="rvMode">Bench review</h2><span id="rvRev"></span></div>
+              <p id="rvInfo" class="rv-copy"></p>
+              <div class="rv-row" id="rvWelcome">
+                <button class="button button-primary" id="rvDemo">Open example</button>
+                <button class="button" data-action="source.video">Try my video</button>
+                <button class="button" id="rvCamera">Run a live test</button>
+              </div>
+              <div id="rvCapture" hidden>
+                <label class="rv-check"><input type="checkbox" id="rvRing" /> Keep the last 20 live stills in memory</label>
+                <button class="button button-primary" id="rvLive">Start live review</button>
+              </div>
+              <details id="rvScanOptions" hidden>
+                <summary>Index settings</summary>
+                <label class="rv-check"><input type="checkbox" id="rvPersist" /> Save observations locally for 7 days</label>
+                <p class="rv-copy" id="rvEstimate"></p>
+                <div class="rv-row"><button class="button button-primary" id="rvScan">Index video</button>
+                  <button class="button" id="rvCancel" hidden>Cancel</button>
+                  <button class="text-button" id="rvFresh" hidden>New scan</button>
+                </div>
+              </details>
+              <progress id="rvProgress" hidden aria-label="Indexing progress"></progress>
+              <p class="rv-copy" id="rvMessage" role="status"></p>
+            </div>
+            <div class="rv-block" id="rvRule">
+              <div class="rv-line"><label for="rvClass">Object</label><select id="rvClass"></select></div>
+              <div class="rv-line"><label for="rvLimit">Longer than</label><div class="rv-row">
+                <button class="rv-preset" id="rvFive">5 s</button><button class="rv-preset" id="rvEight">8 s</button>
+                <input type="number" id="rvLimit" aria-label="Longer than in seconds" value="5" min="0" max="86400" step="0.1" /> s</div></div>
+              <div class="rv-line"><label for="rvScore">Minimum score</label><input id="rvScore" type="range" min="0.05" max="1" step="0.05" value="0.35" /><output for="rvScore" id="rvPercent">35%</output></div>
+              <div class="rv-line"><span id="rvZone">Full frame</span><div class="rv-row"><button class="text-button" id="rvDraw">Draw zone</button><button class="text-button" id="rvClear">Reset</button></div></div>
+              <p class="rv-copy" id="rvDiff" role="status"></p>
+            </div>
+            <div class="rv-block" id="rvResults" hidden>
+              <div class="rv-line"><h3>Visits</h3><span id="rvCount"></span></div>
+              <div id="rvEvents"></div>
+              <section id="rvDetail" hidden>
+                <p id="rvReason"></p>
+                <div class="rv-row" id="rvContext"><button class="text-button" id="rvStart">First sample</button>
+                  <button class="text-button" id="rvPlay">Replay ±2 s</button><button class="text-button" id="rvEnd">Last sample</button></div>
+                <div class="rv-row"><label>Start (s) <input type="number" id="rvFrom" min="0" step="any" /></label>
+                  <label>End (s) <input type="number" id="rvTo" min="0" step="any" /></label></div>
+                <input type="text" id="rvNote" maxlength="1000" placeholder="Add a reviewer note" aria-label="Reviewer note" />
+                <div class="rv-row"><button class="button button-primary" data-verdict="Accepted">Accept</button>
+                  <button class="button" data-verdict="Rejected">Reject</button><button class="button" data-verdict="Unresolved">Unresolved</button>
+                  <button class="text-button" id="rvUndo">Undo</button></div>
+              </section>
+            </div>
+            <details class="rv-block" id="rvEvidence"><summary>Evidence &amp; handoff</summary>
+              <p class="rv-copy">JSON includes the filename, fingerprint, candidates, rules and decisions. Media stays separate. Relink the original file to replay.</p>
+              <div class="rv-row"><button id="rvJSON" class="button">Save JSON</button><button id="rvHTML" class="button">Save report</button><button class="text-button" id="rvStill">Preview still</button><button class="text-button" id="rvTicket">Save issue note</button></div>
+            </details>
+            <details class="rv-block" id="rvLibrary"><summary>Saved runs &amp; rules</summary>
+              <div class="rv-row"><button class="button" id="rvImport">Import JSON</button><button class="button" id="rvRecipe">Save rule</button>
+                <button class="text-button" id="rvRelink" hidden>Relink video</button></div>
+              <input id="rvUpload" type="file" accept=".json,application/json" hidden /><input type="file" id="rvVideo" accept="video/*" hidden />
+              <div id="rvSaved"></div>
+              <div id="rvVersions"></div>
+            </details>
+            <details class="rv-block"><summary>Run details</summary><p class="rv-copy" id="rvProfile"></p></details>
+          </section>
           <!-- Detect -->
           <section class="panel" role="tabpanel" id="panel-detect" aria-labelledby="tab-detect">
             <div class="group results-group">
@@ -224,6 +297,7 @@
               <span class="note" id="lastUpdated"></span>
             </div>
 
+            <section id="offlineSettings"></section>
             <details class="disclosure" id="engineSettings">
               <summary>Detection engine <span class="disclosure-value" id="engineSummary">EfficientDet-Lite0</span></summary>
               <fieldset class="group">
@@ -494,7 +568,7 @@
               <div class="field">
                 <label for="copilotKey">API key</label>
                 <div class="input-row">
-                  <input id="copilotKey" type="password" autocomplete="off" spellcheck="false" placeholder="Kept in this browser only" />
+                  <input id="copilotKey" type="password" autocomplete="off" spellcheck="false" placeholder="Held in this tab until reload" />
                   <button class="button button-quiet" id="copilotForget" type="button" data-action="copilot.forgetKey">Forget</button>
                 </div>
               </div>
@@ -520,6 +594,10 @@
       </main>
     </div>
 
+    <dialog class="sheet" id="rvPreview" aria-label="Review media before saving">
+      <h2>Original frame</h2><p id="rvCaption"></p><img alt="Exact still to download" />
+      <form method="dialog" class="rv-row"><button class="button" value="cancel">Cancel</button><button class="button button-primary" id="rvSaveStill" value="save">Save this still</button></form>
+    </dialog>
     <dialog class="sheet palette" id="paletteDialog" aria-label="Commands">
       <form method="dialog" class="palette-form">
         <label class="visually-hidden" for="paletteInput">Search commands</label>

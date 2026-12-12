@@ -22,7 +22,7 @@ class PublicFiles(SimpleHTTPRequestHandler):
             return None
 
         path = Path(self.translate_path(self.path)).resolve()
-        if path in {ROOT, ROOT / "index.html", ROOT / "favicon.svg"} or (
+        if path in {ROOT, ROOT / "index.html", ROOT / "favicon.svg", ROOT / "sw.js"} or (
             path.is_relative_to(STATIC) and path.is_file()
         ):
             return super().send_head()

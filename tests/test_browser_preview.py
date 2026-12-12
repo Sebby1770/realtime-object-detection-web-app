@@ -20,7 +20,7 @@ def test_browser_preview_cold_start() -> None:
         try:
             assert preview.stdout is not None
             address = preview.stdout.readline().strip().split()[-1]
-            paths = ["/", "/favicon.svg", "/static/styles.css", "/static/samples/desk.jpg"]
+            paths = ["/", "/sw.js", "/favicon.svg", "/static/styles.css", "/static/samples/desk.jpg"]
             paths.extend("/" + module.relative_to(root).as_posix() for module in (root / "static").rglob("*.js"))
 
             def fetch(path: str) -> int:
