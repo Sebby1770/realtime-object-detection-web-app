@@ -57,3 +57,45 @@ test("reject unscorable recipes, corrupt timestamps, sparse indexes and invalid 
     assert.throws(() => readPack(data));
   }
 });
+
+test("new evidence after a resume invalidates the verdict while preserving the audit entry", () => {
+  const edits = record([], visit, edit, run.durationUs);
+  const extended = { ...visit, lastSeq: visit.lastSeq + 1, endUs:visit.endUs + 200000 };
+  assert.equal(decisionFor(edits, extended), null);
+  assert.equal(decisionFor(edits, { ...visit, status:"review" }), null);
+  assert.equal(decisionFor(edits, visit).note, edit.note);
+  assert.equal(undo(edits, extended), edits);
+});
+
+test("untrusted imports cannot smuggle media, storage handles or unsafe timings into a new report", () => {
+  const data = pack(run, [rule], record([], visit, edit, run.durationUs), events, "4");
+  const image = "data:image/jpeg;base64,abcd";
+  data.run.source.thumbnail = data.run.media = data.run.storageRevision = image;
+  data.run.observations[0].detections[0].preview = image;
+  data.history[0].decision.media = data.run.profile.debug = image;
+  const clean = readPack(data);
+  assert.equal(JSON.stringify(clean).includes(image), false);
+  for (const invalid of [{requestedUs: -2}, {width: 0}, {height: "320"}, {timeUs: run.durationUs + 1}]) {
+    const source = structuredClone(data);
+    Object.assign(source.run.observations[0], invalid);
+    assert.throws(() => readPack(source));
+  }
+  data.run.profile.throughput = "fast";
+  assert.throws(() => readPack(data));
+});
+
+test("live metadata has no relink request and retains simulated attribution", () => {
+  const live = {...run, live:true, simulated:true, source:{...run.source,fingerprint:"live:" + run.id}};
+  const data = pack(live, [rule], [], events, "4");
+  const html = renderReport(data);
+  assert.ok(html.includes("SIMULATED"));
+  assert.ok(html.includes("no recording"));
+  assert.ok(!html.includes("original file"));
+});
+
+test("review clips are bounded by source duration and the fifteen second cap", async () => {
+  const { clipBounds } = await import("../static/review/clip.js");
+  assert.deepEqual(clipBounds({startUs:2e6,endUs:30e6},40e6), {startUs:2e6,endUs:17e6,trimmed:true});
+  assert.equal(clipBounds({startUs:5e6,endUs:10e6},9e6).endUs,9e6);
+  assert.throws(() => clipBounds({startUs:12e6,endUs:12e6},40e6));
+});

@@ -818,6 +818,7 @@ async function openVideo(file, prepared) {
   }, options);
   video.addEventListener("seeked", () => {
     state.source.needsFrame = true;
+    if (review.indexed) renderFrame(performance.now());
     scheduleTick(0);
     syncTransport();
     els.hudState.textContent = hudLabel();
@@ -832,7 +833,15 @@ async function openVideo(file, prepared) {
 
   renderClipTime(video);
   if (!prepared) await startDetection();
-  else { serverRuntime?.disconnect(); setLoading(""); }
+  else {
+    serverRuntime?.disconnect();
+    setLoading("");
+    // WebKit needs the attached player to be laid out before its first
+    // programmatic seek. A seeked event also paints paused or hidden tabs.
+    requestAnimationFrame(() => {
+      if (state.source?.element === video && state.sourceRequest === request) review.initialSelection();
+    });
+  }
 }
 
 function drawSyntheticFrame(canvas) {
@@ -1606,9 +1615,12 @@ function ensurePlate() {
 function renderStudio(now) {
   const canvas = els.studioCanvas;
   const source = currentSource();
-  const show = Boolean(source) && studioOutputWanted();
-  canvas.hidden = !show;
-  els.stage.classList.toggle("studio-live", show);
+  // Review geometry is expressed in the original camera or recording space.
+  // Effects may still be sent to an active studio output.
+  const reviewing = tabs.current === "review" && Boolean(review.zone);
+  const show = Boolean(source) && studioOutputWanted() && (!reviewing || outputsActive());
+  canvas.hidden = !show || reviewing;
+  els.stage.classList.toggle("studio-live", show && !reviewing);
   if (!show) {
     return null;
   }
@@ -2474,6 +2486,7 @@ function commandList() {
   const commands = [
     { id: "camera.start", group: "Source", title: "Start camera", keys: [], enabled: () => state.source?.kind !== "camera" },
     { id: "camera.toggle", group: "Source", title: "Stop or close the source", enabled: hasSource },
+    { id: "review.demo", group: "Source", title: "Open the prepared bench review", run: () => review.demo() },
     ...Object.entries(SAMPLE_SCENES).map(([id, scene]) => ({ id: `sample.${id}`, group: "Source", title: `Open the ${scene.label.toLowerCase()}`, run: () => loadSample(id) })),
     { id: "source.synthetic", group: "Source", title: "Synthetic test feed" },
     { id: "source.open", group: "Source", title: "Open image files" },
@@ -2541,7 +2554,7 @@ function openHelp() {
     { keys: ["B"], title: "Capture the background" },
     { keys: ["P"], title: "Photo booth" },
     { keys: ["M"], title: "Mirror the picture" },
-    { keys: ["1", "–", "5"], title: "Switch panels" },
+    { keys: ["1", "–", "6"], title: "Switch panels" },
     { keys: ["⌘", "↩"], title: "Ask the copilot" },
     { keys: ["?"], title: "This sheet" },
   ]);

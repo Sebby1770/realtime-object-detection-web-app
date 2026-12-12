@@ -14,7 +14,7 @@ const isCI = Boolean(process.env.CI);
 const python = process.env.PYTHON || "python3";
 
 const browsers = [
-  { name: "chromium", use: { ...devices["Desktop Chrome"] } },
+  { name: "chromium", use: { ...devices["Desktop Chrome"], ...(process.env.PLAYWRIGHT_CHROME ? {channel:"chrome"} : {}) } },
   { name: "firefox", use: { ...devices["Desktop Firefox"] } },
   { name: "webkit", use: { ...devices["Desktop Safari"] } },
 ];

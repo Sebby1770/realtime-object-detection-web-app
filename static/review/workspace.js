@@ -1,4 +1,5 @@
 import { h, downloadBlob, downloadUrl } from "../core/dom.js";
+import { createClipPreview, recordingFormat } from "./clip.js";
 import { COCO_CLASSES } from "../runtime-browser.js";
 import { evaluateRule, coverageRanges } from "./rules.js";
 import { scanVideo, fingerprint, isUniform } from "./indexer.js";
@@ -16,6 +17,7 @@ const clickable = (name, onClick) => h("button", {class:"text-button", onClick},
 
 export function createReview({ openVideo, detect, show, version, engine, mock, privacy, draw, invalidate, camera, error }) {
   const section = document.getElementById("reviewTimeline");
+  const clips = createClipPreview(el("ClipPreview"), privacy);
   let source, run, pending, scan, selected, lastFrame, contextEnd, live, drawing, saved, generation = 0;
   let rules = [initialRule], events = [], history = [], gaps = [], ring = [];
   let saves = Promise.resolve(), lastRender = 0;
@@ -58,10 +60,16 @@ export function createReview({ openVideo, detect, show, version, engine, mock, p
     el("Cancel").hidden = !scan;
     el("Progress").hidden = !scan;
     el("Persist").disabled = Boolean(scan);
+    el("Keep").hidden = !file() || !run || saved;
     const resume = run && run.observations.length < run.total;
     el("Scan").textContent = resume ? "Resume scan" : run ? "Re-index video" : "Index video";
     el("Fresh").hidden = !resume || Boolean(scan);
     el("Evidence").hidden = !run?.total || Boolean(scan || live);
+    write("Handoff", "JSON includes the source name, fingerprint, candidates, rules and decisions. Media stays separate. " +
+      (run?.live ? "This session has no recorded video." : "Relink the original file to replay."));
+    for (const key of ["X", "Y", "Width", "Height"]) {
+      el(key).value = Math.round(current.zone[key.toLowerCase()] * 1000) / 10;
+    }
     if (scan || live || !selected) el("Detail").hidden = true;
     el("Draw").disabled = !(file() || isCamera());
     el("Rule").hidden = !(file() || isCamera());
@@ -97,13 +105,20 @@ export function createReview({ openVideo, detect, show, version, engine, mock, p
   function save() {
     if (!run) return;
     run.review = savedState();
-    if (!saved || scan || !el("Persist").checked) return;
+    if (!saved || scan) return;
     const target = run;
-    saves = saves.then(() => saveRun(target)).catch(report);
+    saves = saves.then(() => saveRun(target)).catch(err => {
+      if (target !== run) return;
+      saved = false;
+      controls();
+      report(err);
+    });
   }
 
   function attach(next, prepared) {
     generation++;
+    clips.close();
+    if (el("Preview").open) el("Preview").close("cancel");
     scan?.abort();
     clearTimeout(live?.timer);
     scan = live = contextEnd = drawing = selected = lastFrame = null;
@@ -115,17 +130,20 @@ export function createReview({ openVideo, detect, show, version, engine, mock, p
     run = prepared?.run;
     saved = Boolean(prepared?.saved);
     el("Persist").checked = saved;
-    rules = prepared?.rules || [initialRule];
+    const carry = el("KeepRule").checked;
+    rules = prepared?.rules || [carry ? { ...recipe(rule()), revision:1 } : initialRule];
+    if (file() || isCamera()) el("KeepRule").checked = false;
     history = prepared?.history || [];
     events = gaps = [];
     write("Diff", "");
     write("Message", "");
     controls();
     if (file() || isCamera()) show();
-    if (run) {
-      refresh();
-      choose(events.find(e => e.status === "match") || events[0]);
-    }
+    if (run) refresh();
+  }
+
+  function initialSelection() {
+    choose(events.find(e => e.status === "match") || events[0]);
   }
 
   async function demo() {
@@ -145,8 +163,9 @@ export function createReview({ openVideo, detect, show, version, engine, mock, p
   function updateRule(value) {
     const previous = events;
     const start = performance.now();
-    const next = recipe({ ...rule(), ...value }, run?.floor);
+    const next = recipe({ ...rule(), ...value }, run?.floor ?? 0.05);
     if (!COCO_CLASSES.includes(next.label)) throw new Error("Choose a class supported by this detector.");
+    if (el("Message").textContent.includes("zone must fit")) write("Message", "");
     if (JSON.stringify(recipe(rule())) === JSON.stringify(next)) return;
     rules = [...rules, { ...next, revision: rules.length + 1 }];
     controls();
@@ -189,6 +208,10 @@ export function createReview({ openVideo, detect, show, version, engine, mock, p
   }
   const percentPrecise = us => (100 * us / Math.max(1, run.durationUs)).toFixed(4) + "%";
   function drawList() {
+    const remaining = events.filter(event => !decisionFor(history, event)).length;
+    el("Queue").hidden = !events.length || Boolean(live || scan);
+    el("Next").disabled = !remaining;
+    write("Pending", (events.length - remaining) + " / " + events.length + " reviewed");
     const list = el("Events");
     const active = document.activeElement?.dataset?.visit;
     list.replaceChildren(...events.map(event => {
@@ -208,6 +231,8 @@ export function createReview({ openVideo, detect, show, version, engine, mock, p
     if (event && file()) seek(event.firstSeq);
   }
   function detail() {
+    el("Clip").hidden = !file() || !recordingFormat();
+    el("Clip").disabled = !selected;
     el("Detail").hidden = !selected || Boolean(scan || live);
     if (el("Detail").hidden) return;
     const d = decisionFor(history, selected);
@@ -359,7 +384,12 @@ export function createReview({ openVideo, detect, show, version, engine, mock, p
   input("Upload", async upload => {
     if (upload.size > 128 * 1024 * 1024) throw new Error("Report exceeds the 128 MB import limit.");
     const input = JSON.parse(await upload.text());
-    if (input.format === RECIPE) return updateRule(input.rule);
+    if (input.format === RECIPE) {
+      updateRule(input.rule);
+      if (!file() && !isCamera()) el("KeepRule").checked = true;
+      write("Message", "Rule loaded. " + (file() || isCamera() ? "Check the zone on this source." : "Open a video or camera to apply it."));
+      return;
+    }
     const data = readPack(input);
     if (data.run.live) throw new Error("Live reviews have no source file. Open the HTML report to inspect decisions.");
     relink(data);
@@ -472,6 +502,24 @@ export function createReview({ openVideo, detect, show, version, engine, mock, p
   on("JSON", () => json(exportData(), "bench-review"));
   on("HTML", () => downloadBlob(new Blob([renderReport(exportData())], {type:"text/html"}), "bench-review.html"));
   on("Still", guarded(preview));
+  on("Clip", guarded(() => {
+    if (!selected || !file()) return;
+    source.element.pause();
+    return clips.preview(file(), decisionFor(history, selected) || selected, run.durationUs);
+  }));
+  on("Next", () => {
+    const pos = events.indexOf(selected) + 1;
+    const next = [...events.slice(pos), ...events.slice(0, pos)].find(e => !decisionFor(history, e));
+    if (next) {
+      choose(next);
+      el("Events").querySelector('[aria-pressed=true]')?.scrollIntoView({block:"nearest"});
+    }
+  });
+  on("ApplyZone", guarded(() => {
+    const value = Object.fromEntries(["X", "Y", "Width", "Height"].map(key =>
+      [key.toLowerCase(), el(key).valueAsNumber / 100]));
+    updateRule({zone:value});
+  }));
   on("Ticket", () => {
     const data = exportData();
     const lines = ["Bench review · " + rule().label + " > " + rule().thresholdSec + " s", "",
@@ -486,6 +534,31 @@ export function createReview({ openVideo, detect, show, version, engine, mock, p
     downloadBlob(new Blob([lines.join("\n")], {type:"text/plain"}), "bench-issue.txt");
   });
   on("Recipe", () => json({format:RECIPE, rule:recipe(rule())}, "bench-rule"));
+  on("Keep", guarded(async () => {
+    if (!run || saved || scan || !file()) return;
+    const target = run;
+    // Save an independent copy. Imported reports can have the same run ID
+    // as a local checkpoint. Remap the audit keys with the new run ID.
+    const id = crypto.randomUUID();
+    const edits = history.map(edit => ({...edit, eventId:edit.eventId.replace(run.id + "/", id + "/")}));
+    const copy = {...target, id, review:{rules, history:edits}};
+    delete copy.storageRevision;
+    el("Keep").disabled = true;
+    try {
+      await saveRun(copy);
+      if (run !== target) return;
+      run = copy;
+      saved = true;
+      history = edits;
+      lastFrame = null;
+      const seq = selected?.firstSeq;
+      controls();
+      refresh();
+      choose(events.find(e => e.firstSeq === seq) || events[0]);
+      write("Message", "Saved on this device for 7 days. Later edits update this copy.");
+      if (el("Library").open) await library();
+    } finally { el("Keep").disabled = false; }
+  }));
   on("Import", () => el("Upload").click());
   on("Relink", () => el("Video").click());
   on("Library", guarded(() => el("Library").open && library()), "toggle");
@@ -499,6 +572,19 @@ export function createReview({ openVideo, detect, show, version, engine, mock, p
   on("Fresh", guarded(() => index(true)));
   on("Cancel", () => scan?.abort());
   on("Seek", () => seek(Number(el("Seek").value)), "input");
+  on("Track", event => {
+    if (!run || run.live) return;
+    const bounds = el("Track").getBoundingClientRect();
+    const fraction = Math.max(0, Math.min(1, (event.clientX - bounds.left) / bounds.width));
+    const us = Math.round(fraction * run.durationUs);
+    const visit = events.find(e => us >= e.startUs && us <= e.endUs);
+    const gap = gaps.find(g => us >= g.startUs && us < g.endUs);
+    const text = gap?.kind || (visit ? verdicts[visit.status] + " · " + secs(visit.durationUs) + " s" : "No visit");
+    write("Hover", timestamp(us) + " · " + text);
+    el("Hover").hidden = false;
+    el("Hover").style.left = Math.min(bounds.width - 96, Math.max(96, fraction * bounds.width)) + "px";
+  }, "pointermove");
+  on("Track", () => { el("Hover").hidden = true; }, "pointerleave");
   on("Draw", () => { drawing = true; draw(); });
   on("Clear", () => updateRule({zone:initialRule.zone}));
   on("Five", () => updateRule({thresholdSec:5}));
@@ -537,7 +623,7 @@ export function createReview({ openVideo, detect, show, version, engine, mock, p
   }
   controls();
   return {
-    attach, playback, demo:guarded(demo), observe,
+    attach, initialSelection, playback, demo:guarded(demo), observe,
     finish() { if (live) startLive(); else controls(); },
     get indexed() { return Boolean((run || scan) && file()); },
     get active() { return Boolean(live); },
@@ -547,6 +633,6 @@ export function createReview({ openVideo, detect, show, version, engine, mock, p
     setZone(zone) { drawing = false; if (zone) updateRule({zone}); },
     resetFrame() { lastFrame = null; },
     changeEngine() { scan?.abort(); if (live) startLive(); controls(); },
-    forgetStills() { ring = []; el("Ring").checked = false; },
+    forgetStills() { clips.close(); ring = []; el("Ring").checked = false; },
   };
 }
