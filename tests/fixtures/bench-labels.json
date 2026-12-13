@@ -1,0 +1,21 @@
+{
+  "id": "bench-v1",
+  "fingerprint": "f164823891ec6db61a2192fa098bad997abca2b84b7f15f9c0efec0ccafa6b25",
+  "setup": "synthetic-kitchen-pan",
+  "description": "Scripted camera motion, one source photograph. Labels are the designed first and last in-zone samples at 5 Hz. During the third visit, a black overlay hides the target. Its true scripted occupancy exceeds the limit even though the detector cannot establish continuity.",
+  "rule": {
+    "label": "bottle",
+    "zone": { "x": 0.25, "y": 0.08, "width": 0.3, "height": 0.55 },
+    "thresholdSec": 5,
+    "confidence": 0.35,
+    "revision": 1,
+    "sampleHz": 5
+  },
+  "cycles": [
+    { "startUs": 2000000, "endUs": 5200000, "positive": false },
+    { "startUs": 8000000, "endUs": 14400000, "positive": true },
+    { "startUs": 17000000, "endUs": 29000000, "positive": true },
+    { "startUs": 30000000, "endUs": 39600000, "positive": true }
+  ],
+  "obstruction": { "startUs": 19400000, "endUs": 24600000 }
+}

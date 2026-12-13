@@ -1,0 +1,166 @@
+{
+  "recordings": 1,
+  "counts": {
+    "positives": 3,
+    "predictions": 2,
+    "tp": 2,
+    "fp": 0,
+    "fn": 1,
+    "planned": 210,
+    "covered": 184,
+    "cycles": 4,
+    "reviewed": 1,
+    "reviewEvents": 1,
+    "rejected": 0,
+    "adjudicated": 0
+  },
+  "metrics": {
+    "recall": 0.6666666666666666,
+    "precision": 1,
+    "falseAlertsPerHour": 0,
+    "coverage": 0.8761904761904762,
+    "reviewBurden": 0.25,
+    "startP95Sec": 0,
+    "endP95Sec": 0,
+    "correctionMedianSec": null
+  },
+  "pilot": {
+    "minimumSampleCounts": false,
+    "pointTargets": {
+      "recall": false,
+      "precision": true,
+      "startP95Sec": true,
+      "endP95Sec": true,
+      "coverage": false,
+      "reviewBurden": false
+    }
+  },
+  "intervals95": {
+    "recall": {
+      "validDraws": 0,
+      "low": null,
+      "high": null
+    },
+    "precision": {
+      "validDraws": 0,
+      "low": null,
+      "high": null
+    },
+    "falseAlertsPerHour": {
+      "validDraws": 0,
+      "low": null,
+      "high": null
+    },
+    "coverage": {
+      "validDraws": 0,
+      "low": null,
+      "high": null
+    },
+    "reviewBurden": {
+      "validDraws": 0,
+      "low": null,
+      "high": null
+    },
+    "startP95Sec": {
+      "validDraws": 0,
+      "low": null,
+      "high": null
+    },
+    "endP95Sec": {
+      "validDraws": 0,
+      "low": null,
+      "high": null
+    },
+    "correctionMedianSec": {
+      "validDraws": 0,
+      "low": null,
+      "high": null
+    }
+  },
+  "seed": 1729,
+  "bootstrapDraws": 0,
+  "bySetup": {
+    "synthetic-kitchen-pan": {
+      "recordings": 1,
+      "counts": {
+        "positives": 3,
+        "predictions": 2,
+        "tp": 2,
+        "fp": 0,
+        "fn": 1,
+        "planned": 210,
+        "covered": 184,
+        "cycles": 4,
+        "reviewed": 1,
+        "reviewEvents": 1,
+        "rejected": 0,
+        "adjudicated": 0
+      },
+      "metrics": {
+        "recall": 0.6666666666666666,
+        "precision": 1,
+        "falseAlertsPerHour": 0,
+        "coverage": 0.8761904761904762,
+        "reviewBurden": 0.25,
+        "startP95Sec": 0,
+        "endP95Sec": 0,
+        "correctionMedianSec": null
+      }
+    }
+  },
+  "records": [
+    {
+      "id": "bench-v1",
+      "setup": "synthetic-kitchen-pan",
+      "fingerprint": "f164823891ec6db61a2192fa098bad997abca2b84b7f15f9c0efec0ccafa6b25",
+      "durationUs": 42000000,
+      "protocol": {
+        "label": "bottle",
+        "confidence": 0.35,
+        "thresholdSec": 5,
+        "fps": 5,
+        "engineId": "efficientdet-lite0",
+        "modelHash": "4b59100025bea1235a84c1038879a6cccc9f6c49f5e41144e91e74d99e780993"
+      },
+      "cycles": 4,
+      "positives": 3,
+      "predictions": 2,
+      "tp": 2,
+      "fp": 0,
+      "fn": 1,
+      "reviewed": 1,
+      "reviewEvents": 1,
+      "planned": 210,
+      "covered": 184,
+      "startSec": [
+        0,
+        0
+      ],
+      "endSec": [
+        0,
+        0
+      ],
+      "matches": [
+        {
+          "truth": 0,
+          "predicted": 0,
+          "iou": 1
+        },
+        {
+          "truth": 2,
+          "predicted": 1,
+          "iou": 1
+        }
+      ],
+      "missed": [
+        [
+          17000000,
+          29000000
+        ]
+      ],
+      "correctionSec": [],
+      "rejected": 0,
+      "adjudicated": 0
+    }
+  ]
+}

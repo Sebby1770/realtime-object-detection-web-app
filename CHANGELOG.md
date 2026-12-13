@@ -1,5 +1,32 @@
 # Changelog
 
+## Unreleased
+
+- Browse four prepared photos, play a guided object tour and drag a divider across the monitor to compare the original and annotated views.
+- Inspect still-image crops, pin up to 12 objects in memory and export a PNG contact sheet. Privacy mode clears the collection and disables crop tools.
+- Add desktop side navigation, mobile controls, image thumbnails and confidence markers. Revalidate browser modules on both Python servers after frontend updates.
+- Explore a street scene with saved detections before starting the camera or loading a model.
+- Select a result to highlight it, adjust confidence and switch boxes and labels independently.
+- Use the new dark theme, sample gallery, mobile navigation and review timeline. Existing theme choices are preserved.
+- Disable exports while a new sample loads so a previous frame cannot be saved by mistake.
+
+## 4.0.0 — 2026-12-12
+
+- Open the prepared review with `python3 -m app --demo` or build a portable meeting kit.
+- Index local footage on a sampling grid, inspect coverage and replay versioned dwell rules.
+- Review events, correct timing, export an audit trail and relink the original recording.
+- Add a prepared bench example, live occupancy, local checkpoints and verified offline assets.
+- Keep filtered person masks active during paused review. Add keyboard and mobile review controls and silent clip previews.
+- Require explicit server selection, preview copilot requests and qualify server readiness with a prediction.
+
+## 3.1.0 — 2026-12-06
+
+- Start a browser-only workspace with `python3 -m app --browser` using Python’s standard library.
+- Open a local video, pause it on a frame, seek through the timeline or replay it with either detection runtime.
+- Review multiple images individually, retry failed files and export their boxes, labels and confidence scores as JSON. Changing engines or filters rechecks the images.
+- Drop files on the monitor, compare confidence scores in the inspector and save detections for the displayed frame.
+- Isolate tracking across sources and seeks. Late browser or server responses can no longer attach an old result to a new frame source.
+
 ## 3.0.0 — 2026-11-06
 
 A new interface and a deeper engine. Everything from 2.8 is still here.

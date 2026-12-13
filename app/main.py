@@ -22,6 +22,7 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 from app import __version__
 from app.copilot import (
     MAX_IMAGE_BYTES,
+    SYSTEM_PROMPT,
     CopilotError,
     ask_prepared,
     prepare_call,
@@ -121,7 +122,10 @@ class SecurityHeadersMiddleware:
         if scope["type"] != "http":
             await self.app(scope, receive, send)
             return
-        is_index = scope.get("method") == "GET" and scope.get("path") == "/"
+        path = scope.get("path", "")
+        revalidate = scope.get("method") in {"GET", "HEAD"} and (
+            path == "/" or (path.startswith("/static/") and path.endswith((".html", ".css", ".js", ".json")))
+        )
 
         async def send_with_headers(message: Message) -> None:
             if message["type"] == "http.response.start":
@@ -129,10 +133,10 @@ class SecurityHeadersMiddleware:
                     (name, value)
                     for name, value in message.get("headers", [])
                     if name.lower() not in {key for key, _ in SECURITY_HEADERS}
-                    and not (is_index and name.lower() == b"cache-control")
+                    and not (revalidate and name.lower() == b"cache-control")
                 ]
                 headers.extend(SECURITY_HEADERS)
-                if is_index:
+                if revalidate:
                     headers.append((b"cache-control", b"no-cache"))
                 message = {**message, "headers": headers}
             await send(message)
@@ -222,6 +226,16 @@ async def index() -> FileResponse:
     return FileResponse(BASE_DIR / "index.html")
 
 
+@app.get("/sw.js", include_in_schema=False)
+async def service_worker() -> FileResponse:
+    return FileResponse(BASE_DIR / "sw.js", media_type="text/javascript", headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/favicon.svg", include_in_schema=False)
+async def favicon() -> FileResponse:
+    return FileResponse(BASE_DIR / "favicon.svg", media_type="image/svg+xml")
+
+
 def virtualcam_installed() -> bool:
     try:
         return importlib.util.find_spec("pyvirtualcam") is not None
@@ -255,7 +269,12 @@ async def model_metadata() -> dict[str, object]:
 
 @app.get("/api/copilot")
 async def copilot_catalog() -> dict[str, object]:
-    return {"providers": provider_catalog(), "streaming": True, "max_image_bytes": MAX_IMAGE_BYTES}
+    return {
+        "providers": provider_catalog(),
+        "streaming": True,
+        "max_image_bytes": MAX_IMAGE_BYTES,
+        "system_prompt": SYSTEM_PROMPT,
+    }
 
 
 _COPILOT_SLOTS: dict[int, float] = {}
@@ -452,6 +471,7 @@ async def detect_socket(websocket: WebSocket) -> None:
     tracker = SimpleTracker()
     session_stats = SessionStats()
     frame_id = 0
+    pending_id: int | None = None
 
     try:
         while True:
@@ -461,7 +481,8 @@ async def detect_socket(websocket: WebSocket) -> None:
             if message.get("type") == "websocket.disconnect":
                 raise WebSocketDisconnect()
 
-            if "text" in message and message["text"]:
+            if message.get("text") is not None:
+                pending_id = None
                 try:
                     payload = json.loads(message["text"])
                 except json.JSONDecodeError:
@@ -469,7 +490,11 @@ async def detect_socket(websocket: WebSocket) -> None:
                 if not isinstance(payload, dict):
                     continue
                 message_type = payload.get("type")
-                if message_type == "config":
+                if message_type == "frame_meta":
+                    candidate = payload.get("id")
+                    if type(candidate) is int and 0 <= candidate < 2**53:
+                        pending_id = candidate
+                elif message_type == "config":
                     if "confidence" in payload:
                         try:
                             confidence_threshold = clamp_confidence(payload["confidence"])
@@ -486,6 +511,8 @@ async def detect_socket(websocket: WebSocket) -> None:
                             "classes": class_filter,
                         }
                     )
+                elif message_type == "reset_tracks":
+                    tracker.reset()
                 elif message_type == "roi_alert":
                     session_stats.record_roi_alert()
                     _sync_global_stats(session_stats)
@@ -498,6 +525,8 @@ async def detect_socket(websocket: WebSocket) -> None:
                     )
                 continue
 
+            frame_fields = {"frame_id": pending_id} if pending_id is not None else {}
+            pending_id = None
             frame = message.get("bytes")
             if not frame:
                 continue
@@ -506,6 +535,7 @@ async def detect_socket(websocket: WebSocket) -> None:
                 if processing:
                     await websocket.send_json(
                         {
+                            **frame_fields,
                             "type": "dropped",
                             "message": "Previous frame still processing.",
                         }
@@ -515,6 +545,7 @@ async def detect_socket(websocket: WebSocket) -> None:
                 if len(frame) > MAX_FRAME_BYTES:
                     await websocket.send_json(
                         {
+                            **frame_fields,
                             "type": "error",
                             "message": "Frame is too large for processing.",
                         }
@@ -524,6 +555,7 @@ async def detect_socket(websocket: WebSocket) -> None:
                 if started - last_frame_at < MIN_FRAME_INTERVAL_SECONDS:
                     await websocket.send_json(
                         {
+                            **frame_fields,
                             "type": "throttled",
                             "message": "Frame rate is too high.",
                         }
@@ -538,7 +570,7 @@ async def detect_socket(websocket: WebSocket) -> None:
                     class_filter=class_filter,
                     tracker=tracker,
                 )
-                payload["frame_id"] = frame_id
+                payload["frame_id"] = frame_fields.get("frame_id", frame_id)
                 payload.setdefault("inference_ms", None)
                 payload["latency_ms"] = round(
                     (time.perf_counter() - started) * 1000,
@@ -556,12 +588,15 @@ async def detect_socket(websocket: WebSocket) -> None:
                 raise
             except ModelUnavailable as exc:
                 processing = False
-                await websocket.send_json({"type": "error", "code": "model_unavailable", "message": str(exc)})
+                await websocket.send_json(
+                    {**frame_fields, "type": "error", "code": "model_unavailable", "message": str(exc)}
+                )
             except Exception:
                 processing = False
                 try:
                     await websocket.send_json(
                         {
+                            **frame_fields,
                             "type": "error",
                             "message": "Unable to process this frame.",
                         }

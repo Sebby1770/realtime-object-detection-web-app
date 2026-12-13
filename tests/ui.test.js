@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { cleanThread } from "../static/copilot.js";
-import { letterbox, placeTag, pointInRoi } from "../static/overlay.js";
+import { letterbox, placeTag, pointInRoi, redactPeople } from "../static/overlay.js";
 import { filterCommands, scoreCommand } from "../static/ui/palette.js";
 
 const commands = [
@@ -69,4 +69,25 @@ test("copilot threads loaded from storage are cleaned", () => {
   assert.equal(thread[0].content.length, 4000);
   assert.equal(thread[0].image, true);
   assert.equal(cleanThread("nope").length, 0);
+});
+
+test("redaction maps only person boxes and uses an opaque fallback when blur is unavailable", () => {
+  const box = { x: 2, y: 4, width: 24, height: 12 };
+  const people = [{label: "person", box}, {label: "bottle", box}];
+  const fit = letterbox(200, 300, 100, 100);
+  const masks = [], source = {};
+  const ctx = {
+    beginPath() {}, rect() {}, clip() {}, save() {}, restore() {},
+    fillRect(...args) { masks.push(args); },
+  };
+  redactPeople(ctx, source, people, fit, 6);
+  assert.deepEqual(masks, [[4, 58, 48, 24]]);
+  ctx.filter = "none";
+  ctx.drawImage = () => { throw new Error("missing frame"); };
+  redactPeople(ctx, source, people, fit, 6);
+  assert.equal(masks.length, 2);
+  ctx.drawImage = (...args) => masks.push(args);
+  redactPeople(ctx, source, people, fit, 6);
+  assert.deepEqual(masks[2], [source, 0, 50, 200, 200]);
+  assert.equal(ctx.filter, "blur(6px)");
 });

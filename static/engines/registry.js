@@ -7,10 +7,10 @@ import { createMediaPipeDetector } from "./mediapipe.js";
 export const SERVER_ENGINE = {
   id: "server",
   kind: "server",
-  label: "YOLOv8 on this computer",
+  label: "YOLOv8 server",
   short: "YOLOv8",
-  description: "The most accurate. Frames go to the local server, not the internet.",
-  tags: ["Local server"],
+  description: "Sends images and video frames to the server hosting this page.",
+  tags: ["Server"],
 };
 
 /** Used when a MediaPipe engine cannot start in this browser. */

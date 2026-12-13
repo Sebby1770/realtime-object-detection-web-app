@@ -2,6 +2,10 @@
 
 export function createTabs(tablist, { onChange } = {}) {
   const tabs = [...tablist.querySelectorAll('[role="tab"]')];
+  const rail = matchMedia("(min-width: 981px)");
+  const orient = () => tablist.setAttribute("aria-orientation", rail.matches ? "vertical" : "horizontal");
+  rail.addEventListener("change", orient);
+  orient();
   let current = tabs.find((tab) => tab.getAttribute("aria-selected") === "true") || tabs[0];
 
   function idOf(tab) {
@@ -45,9 +49,9 @@ export function createTabs(tablist, { onChange } = {}) {
       return;
     }
     let next = null;
-    if (event.key === "ArrowRight") {
+    if (event.key === "ArrowRight" || (rail.matches && event.key === "ArrowDown")) {
       next = tabs[(index + 1) % tabs.length];
-    } else if (event.key === "ArrowLeft") {
+    } else if (event.key === "ArrowLeft" || (rail.matches && event.key === "ArrowUp")) {
       next = tabs[(index - 1 + tabs.length) % tabs.length];
     } else if (event.key === "Home") {
       next = tabs[0];

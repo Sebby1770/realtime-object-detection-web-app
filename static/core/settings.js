@@ -16,7 +16,7 @@ export const ENGINE_IDS = ["server", "efficientdet-lite2", "efficientdet-lite0",
 export const EFFECT_IDS = ["none", "disappear", "portrait", "replace", "pixelate", "spotlight", "outline"];
 export const GRADE_IDS = ["none", "warm", "noir", "vivid", "dawn"];
 export const VANISH_IDS = ["people", "selected", "all"];
-export const TAB_IDS = ["detect", "studio", "zones", "session", "copilot"];
+export const TAB_IDS = ["detect", "studio", "zones", "session", "copilot", "review"];
 export const THEMES = ["system", "dark", "light"];
 
 export const DEFAULTS = Object.freeze({
@@ -153,10 +153,10 @@ export function saveSettings(storage, settings) {
   return safeSet(storage, SETTINGS_KEY, JSON.stringify({ ...sanitizeSettings(settings), version: SETTINGS_VERSION }));
 }
 
-/** v2 stored "light" or "dark"; v3 adds "system", the default. */
+/** A new workspace opens in dark mode. Keep explicit system and light preferences. */
 export function loadTheme(storage) {
   const value = safeGet(storage, THEME_KEY);
-  return THEMES.includes(value) ? value : "system";
+  return THEMES.includes(value) ? value : "dark";
 }
 
 export function saveTheme(storage, theme) {

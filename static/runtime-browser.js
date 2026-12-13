@@ -24,7 +24,7 @@ const round = (value, places) => {
 };
 
 export function createBrowserSession() {
-  const tracker = new SimpleTracker();
+  let tracker = new SimpleTracker();
   let stats = blankStats();
 
   function blankStats() {
@@ -43,10 +43,17 @@ export function createBrowserSession() {
     };
   }
 
-  /** `track: false` for one-off stills so a batch does not invent motion between unrelated photos. */
+  /** One-off photos are independent of the live tracker and its session counters. */
   async function detect(engine, source, { confidence = 0.35, classes = [], track = true } = {}) {
     const started = performance.now();
+    const sourceTracker = tracker;
+    const width = source.videoWidth || source.naturalWidth || source.width || 1;
+    const height = source.videoHeight || source.naturalHeight || source.height || 1;
     const raw = await engine.detect(source, { confidence });
+    // A seek, source change or engine change can occur while inference is pending.
+    if (track && sourceTracker !== tracker) {
+      return null;
+    }
     const wanted = Array.isArray(classes) && classes.length ? new Set(classes) : null;
     const mapped = [];
     for (const item of raw) {
@@ -70,22 +77,24 @@ export function createBrowserSession() {
       classCounts[detection.label] = (classCounts[detection.label] || 0) + 1;
     }
     const latencyMs = round(performance.now() - started, 1);
-    stats.frames_processed += 1;
-    stats.detections_total += detections.length;
-    for (const detection of detections) {
-      stats.classes_seen.add(detection.label);
+    if (track) {
+      stats.frames_processed += 1;
+      stats.detections_total += detections.length;
+      for (const detection of detections) {
+        stats.classes_seen.add(detection.label);
+      }
+      stats.latency = [...stats.latency, latencyMs].slice(-100);
     }
-    stats.latency = [...stats.latency, latencyMs].slice(-100);
     return {
       type: "detections",
-      frame_width: source.videoWidth || source.naturalWidth || source.width || 1,
-      frame_height: source.videoHeight || source.naturalHeight || source.height || 1,
+      frame_width: width,
+      frame_height: height,
       confidence_threshold: round(confidence, 4),
       class_counts: classCounts,
       detections,
       latency_ms: latencyMs,
       inference_ms: latencyMs,
-      session: snapshot(),
+      ...(track ? { session: snapshot() } : {}),
     };
   }
 
@@ -97,11 +106,11 @@ export function createBrowserSession() {
       return stats.roi_alerts;
     },
     resetTracks() {
-      tracker.reset();
+      tracker = new SimpleTracker();
     },
     reset() {
       stats = blankStats();
-      tracker.reset();
+      tracker = new SimpleTracker();
     },
   };
 }

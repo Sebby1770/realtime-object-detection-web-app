@@ -36,6 +36,7 @@ def test_catalog_lists_grok_chatgpt_and_claude() -> None:
     assert set(providers[0]) == {"id", "label", "vendor", "model", "suggestions", "vision"}
     body = response.json()
     assert body["streaming"] is True
+    assert body["system_prompt"] == copilot.SYSTEM_PROMPT
     assert body["max_image_bytes"] == 1_500_000
 
 

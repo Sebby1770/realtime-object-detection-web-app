@@ -1,6 +1,6 @@
 /**
  * Copilot panel: Grok, ChatGPT, or Claude through the local server.
- * Keys and the thread live in this browser only. Replies stream in and are
+ * Keys and new replies live in tab memory. Replies stream in and are
  * rendered as a safe Markdown subset. Nothing here touches the outgoing picture.
  */
 
@@ -39,9 +39,28 @@ function readStore(storage) {
   }
 }
 
+// Never carry old credentials or attachment consent into a new session.
+// Remove the legacy entry first so a quota error cannot leave keys behind.
+export function migrateCopilot(storage) {
+  const saved = readStore(storage);
+  const { provider, models, thread } = saved;
+  const safe = { provider, models, thread: cleanThread(thread) };
+  if (Object.hasOwn(saved, "keys") || Object.hasOwn(saved, "attachFrame") || Object.hasOwn(saved, "useScene")) {
+    try {
+      storage.removeItem(COPILOT_STORE);
+      storage.setItem(COPILOT_STORE, JSON.stringify(safe));
+    } catch {
+      // If removal was blocked, callers still never reuse the saved secret.
+      if (readStore(storage).keys) safe.migrationBlocked = true;
+    }
+  }
+  return safe;
+}
+
 function writeStore(storage, patch) {
   try {
-    storage?.setItem(COPILOT_STORE, JSON.stringify({ ...readStore(storage), ...patch }));
+    const { models, provider, thread } = readStore(storage);
+    storage?.setItem(COPILOT_STORE, JSON.stringify({ models, provider, thread, ...patch }));
   } catch {
     // Storage can be full or blocked; the panel still works for this visit.
   }
@@ -62,8 +81,63 @@ export function cleanThread(thread) {
     .slice(-30);
 }
 
-export function createCopilot({ els, storage, apiUrl, toast, getSceneSummary, getFrameDataUrl, serverAvailable }) {
-  const store = readStore(storage);
+// Match conversation() on the server, including its 12-turn context window.
+// Preview and transport use the same immutable strings, never a second capture.
+export function outboundHistory(messages) {
+  const turns = [];
+  for (const { role, content } of messages.slice(-12)) {
+    const clean = content.split(/\r?\n/).map((line) => line.trim().replace(/\s+/g, " ")).join("\n")
+      .replace(/\n{3,}/g, "\n\n").trim();
+    if (!clean) continue;
+    const last = turns.at(-1);
+    if (last?.role === role) last.content = Array.from(last.content + "\n" + clean).slice(0, 4000).join("");
+    else turns.push({ role, content: Array.from(clean).slice(0, 4000).join("") });
+  }
+  if (turns[0]?.role === "assistant") turns.shift();
+  return turns;
+}
+
+function previewRequest({ vendor, model, host, history, question, image, systemPrompt, privacy }) {
+  const cancel = h("button", { class: "button button-quiet", type: "button", autofocus: true }, "Cancel");
+  const send = h("button", { class: "button button-primary", type: "button" }, image ? "Send this still once" : "Send question");
+  const include = h("input", { type: "checkbox" });
+  const historyPreview = h("div", { hidden: true },
+    ...history.map(({ role, content }) => h("pre", {}, role === "user" ? "You\n" : "Assistant\n", content)));
+  include.addEventListener("change", () => { historyPreview.hidden = !include.checked; });
+  const dialog = h("dialog", { class: "outbound-preview", "aria-labelledby": "outbound-title" },
+    h("h2", { id: "outbound-title" }, "Review before sending"),
+    h("strong", {}, `${vendor} · ${model}`),
+    h("p", { class: "note" }, `Your API key and the selected content go through ${host} to ${vendor}. The key is held in this tab until reload.`),
+    h("details", {}, h("summary", {}, "System instructions"), h("pre", {}, systemPrompt)),
+    history.length ? h("label", { class: "switch" }, include, h("span", {}, `Include ${history.length} previous messages`)) : null,
+    historyPreview,
+    h("strong", {}, "Current message"),
+    h("pre", {}, question.content),
+    image ? h("strong", {}, privacy ? "Still with privacy effects" : "Still image") : h("p", { class: "note" }, "No image attached."),
+    image ? h("img", { src: image, alt: "Exact still to be sent" }) : null,
+    h("div", { class: "offline-actions" }, cancel, send),
+  );
+  return new Promise((resolve) => {
+    // Do not let the console's global shortcuts change the source or provider during review.
+    dialog.addEventListener("keydown", (event) => event.stopPropagation());
+    document.body.append(dialog);
+    cancel.addEventListener("click", () => dialog.close());
+    send.addEventListener("click", () => dialog.close("send"));
+    dialog.addEventListener("close", () => {
+      dialog.remove();
+      resolve(dialog.returnValue === "send" ? [...(include.checked ? history : []), question] : null);
+    }, { once: true });
+    dialog.showModal();
+  });
+}
+
+export function createCopilot({
+  els, storage, apiUrl, toast, getSceneSummary, getFrameDataUrl, serverAvailable, isPrivacyEnabled = () => false,
+}) {
+  const store = migrateCopilot(storage);
+  let systemPrompt = "";
+  let reviewing = false;
+  const keys = new Map();
   let providers = FALLBACK_PROVIDERS;
   let provider = providers.some((item) => item.id === store.provider) ? store.provider : "grok";
   let messages = cleanThread(store.thread);
@@ -71,14 +145,7 @@ export function createCopilot({ els, storage, apiUrl, toast, getSceneSummary, ge
   let listener = null;
   let renderQueued = false;
 
-  const keyFor = (id) => (store.keys && typeof store.keys[id] === "string" ? store.keys[id] : "");
   const spec = () => providers.find((item) => item.id === provider) || providers[0];
-
-  function saveKeys(patch) {
-    const keys = { ...(readStore(storage).keys || {}), ...patch };
-    store.keys = keys;
-    writeStore(storage, { keys });
-  }
 
   function saveModels(patch) {
     const models = { ...(readStore(storage).models || {}), ...patch };
@@ -105,7 +172,7 @@ export function createCopilot({ els, storage, apiUrl, toast, getSceneSummary, ge
       return;
     }
     if (remember) {
-      saveKeys({ [provider]: els.copilotKey.value.trim() });
+      keys.set(provider, els.copilotKey.value.trim());
     }
     provider = id;
     writeStore(storage, { provider });
@@ -114,8 +181,8 @@ export function createCopilot({ els, storage, apiUrl, toast, getSceneSummary, ge
       button.tabIndex = button.dataset.provider === id ? 0 : -1;
     }
     const current = spec();
-    els.copilotKey.value = keyFor(id);
-    els.copilotKey.placeholder = `${current.label} key, kept in this browser only`;
+    els.copilotKey.value = keys.get(id) || "";
+    els.copilotKey.placeholder = `${current.label} key, held in this tab until reload`;
     els.copilotModel.value = store.models?.[id] || current.model;
     els.copilotModels.replaceChildren(...(current.suggestions || [current.model]).map((model) => h("option", { value: model })));
   }
@@ -123,16 +190,8 @@ export function createCopilot({ els, storage, apiUrl, toast, getSceneSummary, ge
   function updatePrivacyNote() {
     const labels = els.copilotUseScene.checked;
     const frame = els.copilotAttachFrame.checked;
-    let text = "With both off, the model only sees what you type.";
-    if (labels && frame) {
-      text = "Your question, the labels in frame, and one still go to the provider through the local server.";
-    } else if (labels) {
-      text = "Your question and the labels in frame go to the provider. The picture does not.";
-    } else if (frame) {
-      text = "Your question and one still of the picture go to the provider through the local server.";
-    }
-    els.copilotPrivacy.textContent = text;
-    writeStore(storage, { useScene: labels, attachFrame: frame });
+    const selected = ["your question", labels && "current labels", frame && "one still"].filter(Boolean);
+    els.copilotPrivacy.textContent = `Review ${selected.join(", ")} before sending. History is optional. New messages and keys last until reload.`;
   }
 
   function scheduleRender() {
@@ -207,12 +266,6 @@ export function createCopilot({ els, storage, apiUrl, toast, getSceneSummary, ge
     }
   }
 
-  function persist() {
-    writeStore(storage, {
-      thread: messages.filter((message) => !message.streaming).map(({ role, content, image }) => ({ role, content, image })),
-    });
-  }
-
   function setBusy(busy) {
     els.copilotAsk.textContent = busy ? "Stop" : "Ask";
     els.copilotAsk.dataset.state = busy ? "stop" : "";
@@ -221,6 +274,7 @@ export function createCopilot({ els, storage, apiUrl, toast, getSceneSummary, ge
   }
 
   async function ask() {
+    if (reviewing) return;
     if (controller) {
       controller.abort();
       return;
@@ -238,7 +292,7 @@ export function createCopilot({ els, storage, apiUrl, toast, getSceneSummary, ge
       return;
     }
     if (!apiKey) {
-      setStatus(`Add a ${spec().label} API key first. It stays in this browser.`, "warn");
+      setStatus(`Add a ${spec().label} API key first. It lasts until reload.`, "warn");
       els.copilotKey.focus();
       return;
     }
@@ -247,20 +301,51 @@ export function createCopilot({ els, storage, apiUrl, toast, getSceneSummary, ge
       els.copilotModel.focus();
       return;
     }
-    saveKeys({ [provider]: apiKey });
+    keys.set(provider, apiKey);
     saveModels({ [provider]: model });
 
     let content = question;
     if (els.copilotUseScene.checked) {
       content = `${question}\n\nLabels in frame: ${getSceneSummary()}.`;
     }
+    const privacy = isPrivacyEnabled();
     let image = null;
     if (els.copilotAttachFrame.checked) {
+      els.copilotAttachFrame.checked = false;
+      updatePrivacyNote();
       image = getFrameDataUrl();
       if (!image) {
-        setStatus("There is no picture to attach yet. Start a source first.", "warn");
+        setStatus(privacy ? "A privacy-safe still is unavailable. Send text only." : "No still available. Start a source first.", "warn");
         return;
       }
+    }
+    if (Array.from(content).length > 4000) {
+      setStatus("Shorten the question so it fits with the labels.", "warn");
+      return;
+    }
+    if (!systemPrompt) {
+      setStatus("Provider instructions unavailable. Reload the local server before sending.", "warn");
+      return;
+    }
+    const questionTurn = outboundHistory([{ role: "user", content }])[0];
+    const historyPreview = outboundHistory(messages.filter((message) => message.content).slice(-11));
+    // A previous unanswered question would otherwise be merged with the new question.
+    if (historyPreview.at(-1)?.role === "user") historyPreview.pop();
+    const endpoint = new URL(apiUrl("api/copilot/stream"), document.baseURI);
+    const target = spec();
+    reviewing = true;
+    let history;
+    try {
+      history = await previewRequest({
+        vendor: target.vendor, model, host: endpoint.host, history: historyPreview,
+        question: questionTurn, image, systemPrompt, privacy,
+      });
+    } finally {
+      reviewing = false;
+    }
+    if (!history || (image && privacy !== isPrivacyEnabled())) {
+      setStatus("Nothing sent. Review again to continue.");
+      return;
     }
 
     const userMessage = { role: "user", content, ...(image ? { image: true } : {}) };
@@ -272,18 +357,13 @@ export function createCopilot({ els, storage, apiUrl, toast, getSceneSummary, ge
     setStatus(`Asking ${spec().label}…`);
     setBusy(true);
     controller = new AbortController();
-    const history = messages
-      .filter((message) => message !== reply && message.content)
-      .slice(-12)
-      .map(({ role, content: text }) => ({ role, content: text }));
-
     let failure = "";
     let stopReason = "";
     try {
-      const response = await fetch(apiUrl("api/copilot/stream"), {
+      const response = await fetch(endpoint, {
         method: "POST",
         headers: { "content-type": "application/json", accept: "text/event-stream" },
-        body: JSON.stringify({ provider, apiKey, model, messages: history, ...(image ? { image } : {}) }),
+        body: JSON.stringify({ provider: target.id, apiKey, model, messages: history, ...(image ? { image } : {}) }),
         signal: controller.signal,
       });
       if (!response.ok || !response.body) {
@@ -347,7 +427,6 @@ export function createCopilot({ els, storage, apiUrl, toast, getSceneSummary, ge
     } else {
       setStatus(`${reply.label} answered. Replies stay in this panel.`);
     }
-    persist();
     renderThread();
   }
 
@@ -356,14 +435,14 @@ export function createCopilot({ els, storage, apiUrl, toast, getSceneSummary, ge
       controller.abort();
     }
     messages = [];
-    persist();
+    writeStore(storage, { thread: [] });
     renderThread();
     setStatus("Thread cleared.");
   }
 
   function forgetKey() {
     els.copilotKey.value = "";
-    saveKeys({ [provider]: "" });
+    keys.delete(provider);
     toast.ok(`${spec().label} key removed from this browser`);
   }
 
@@ -421,6 +500,7 @@ export function createCopilot({ els, storage, apiUrl, toast, getSceneSummary, ge
         return;
       }
       const payload = await response.json();
+      systemPrompt = String(payload.system_prompt || "");
       if (Array.isArray(payload.providers) && payload.providers.length) {
         providers = payload.providers.map((item) => ({ ...FALLBACK_PROVIDERS.find((f) => f.id === item.id), ...item }));
         selectProvider(provider, { remember: false });
@@ -446,10 +526,10 @@ export function createCopilot({ els, storage, apiUrl, toast, getSceneSummary, ge
     selectProvider(next);
     els.providerButtons.find((button) => button.dataset.provider === next)?.focus();
   });
-  els.copilotKey.addEventListener("change", () => saveKeys({ [provider]: els.copilotKey.value.trim() }));
+  els.copilotKey.addEventListener("change", () => keys.set(provider, els.copilotKey.value.trim()));
   els.copilotModel.addEventListener("change", () => saveModels({ [provider]: els.copilotModel.value.trim() }));
-  els.copilotUseScene.checked = store.useScene === true;
-  els.copilotAttachFrame.checked = store.attachFrame === true;
+  els.copilotUseScene.checked = false;
+  els.copilotAttachFrame.checked = false;
   els.copilotUseScene.addEventListener("change", updatePrivacyNote);
   els.copilotAttachFrame.addEventListener("change", updatePrivacyNote);
   els.copilotInput.addEventListener("keydown", (event) => {
@@ -460,6 +540,7 @@ export function createCopilot({ els, storage, apiUrl, toast, getSceneSummary, ge
   });
 
   selectProvider(provider, { remember: false });
+  if (store.migrationBlocked) setStatus("Could not remove a legacy key. Clear this site's storage.", "warn");
   updatePrivacyNote();
   renderThread();
 

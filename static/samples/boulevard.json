@@ -1,0 +1,169 @@
+{
+  "engine": "efficientdet-lite0",
+  "width": 1672,
+  "height": 941,
+  "modelHash": "4b59100025bea1235a84c1038879a6cccc9f6c49f5e41144e91e74d99e780993",
+  "detections": [
+    {
+      "label": "car",
+      "confidence": 0.91455078125,
+      "box": {
+        "x": 671,
+        "y": 436,
+        "width": 899,
+        "height": 347
+      }
+    },
+    {
+      "label": "person",
+      "confidence": 0.84619140625,
+      "box": {
+        "x": 106,
+        "y": 337,
+        "width": 214,
+        "height": 366
+      }
+    },
+    {
+      "label": "dog",
+      "confidence": 0.78369140625,
+      "box": {
+        "x": 326,
+        "y": 544,
+        "width": 233,
+        "height": 145
+      }
+    },
+    {
+      "label": "handbag",
+      "confidence": 0.12152099609375,
+      "box": {
+        "x": 189,
+        "y": 430,
+        "width": 95,
+        "height": 102
+      }
+    },
+    {
+      "label": "person",
+      "confidence": 0.11083984375,
+      "box": {
+        "x": 1263,
+        "y": 485,
+        "width": 86,
+        "height": 56
+      }
+    },
+    {
+      "label": "chair",
+      "confidence": 0.10296630859375,
+      "box": {
+        "x": 306,
+        "y": 455,
+        "width": 107,
+        "height": 46
+      }
+    },
+    {
+      "label": "chair",
+      "confidence": 0.09771728515625,
+      "box": {
+        "x": 433,
+        "y": 472,
+        "width": 73,
+        "height": 29
+      }
+    },
+    {
+      "label": "skateboard",
+      "confidence": 0.083984375,
+      "box": {
+        "x": 85,
+        "y": 679,
+        "width": 229,
+        "height": 23
+      }
+    },
+    {
+      "label": "handbag",
+      "confidence": 0.0755615234375,
+      "box": {
+        "x": 242,
+        "y": 452,
+        "width": 67,
+        "height": 67
+      }
+    },
+    {
+      "label": "car",
+      "confidence": 0.0712890625,
+      "box": {
+        "x": 26,
+        "y": 494,
+        "width": 36,
+        "height": 20
+      }
+    },
+    {
+      "label": "car",
+      "confidence": 0.067138671875,
+      "box": {
+        "x": 58,
+        "y": 495,
+        "width": 67,
+        "height": 16
+      }
+    },
+    {
+      "label": "handbag",
+      "confidence": 0.061187744140625,
+      "box": {
+        "x": 279,
+        "y": 469,
+        "width": 40,
+        "height": 29
+      }
+    },
+    {
+      "label": "person",
+      "confidence": 0.061065673828125,
+      "box": {
+        "x": 491,
+        "y": 309,
+        "width": 65,
+        "height": 112
+      }
+    },
+    {
+      "label": "person",
+      "confidence": 0.059844970703125,
+      "box": {
+        "x": 1206,
+        "y": 483,
+        "width": 62,
+        "height": 65
+      }
+    },
+    {
+      "label": "handbag",
+      "confidence": 0.05621337890625,
+      "box": {
+        "x": 237,
+        "y": 518,
+        "width": 50,
+        "height": 22
+      }
+    },
+    {
+      "label": "sports ball",
+      "confidence": 0.0516357421875,
+      "box": {
+        "x": 908,
+        "y": 577,
+        "width": 63,
+        "height": 66
+      }
+    }
+  ],
+  "sha256": "358442af19d6fe48385e9289b0c8fb9407c45729e5cae6039ece6a9545c4ff76"
+}

@@ -64,9 +64,11 @@ def test_health_reports_version() -> None:
     assert response.status_code == 200
     assert response.json()["status"] == "ok"
     payload = response.json()
-    assert payload["version"] == app.__version__ == "3.0.0"
+    assert payload["version"] == app.__version__
     assert main.APP_VERSION == app.__version__
-    assert set(payload["model"]) == {"name", "loaded", "mock", "error", "warmup_ms"}
+    assert set(payload["model"]) == {
+        "name", "state", "loaded", "ready", "mock", "error", "warmup_ms", "prediction_ms"
+    }
     assert payload["features"]["copilot"] is True
     assert payload["features"]["copilot_streaming"] is True
     assert isinstance(payload["features"]["virtualcam"], bool)
@@ -348,7 +350,9 @@ def test_index_served_from_repo_root() -> None:
     response = client.get("/")
     assert response.status_code == 200
     assert "Realtime Detection" in response.text
-    assert "Go invisible" in response.text
+    assert 'data-action="studio.goInvisible"' in response.text
+    assert 'data-action="source.video"' in response.text
+    assert 'id="imageReview"' in response.text
     assert "Copilot" in response.text
     assert "ChatGPT" in response.text
     assert "Claude" in response.text
@@ -428,6 +432,7 @@ def test_mock_model_runs_through_run_detection(monkeypatch: pytest.MonkeyPatch) 
     assert [item["confidence"] for item in payload["detections"]] == [0.91, 0.84, 0.72]
     assert isinstance(payload["inference_ms"], float)
     assert payload["class_counts"] == {"person": 1, "laptop": 1, "cup": 1}
+    assert payload["version"] == payload["delegate"] == "mock" and payload["modelHash"] is None
     for item in payload["detections"]:
         box = item["box"]
         assert 0 <= box["x"] and box["x"] + box["width"] <= 640
@@ -545,6 +550,31 @@ def test_websocket_reports_model_unavailable(monkeypatch: pytest.MonkeyPatch) ->
     assert message == {"type": "error", "code": "model_unavailable", "message": "Ultralytics is not installed."}
 
 
+def test_websocket_seek_resets_tracks_but_keeps_session_and_filters(monkeypatch: pytest.MonkeyPatch) -> None:
+    import cv2
+    import numpy as np
+
+    detector = MockModel()
+    monkeypatch.setattr("app.detector.load_model", lambda: detector)
+    monkeypatch.setattr(main, "MIN_FRAME_INTERVAL_SECONDS", 0)
+    _, encoded = cv2.imencode(".jpg", np.zeros((80, 120, 3), dtype=np.uint8))
+    frame = encoded.tobytes()
+    client = TestClient(main.app)
+    with client.websocket_connect("/ws/detect", headers={"origin": "http://127.0.0.1:8000"}) as websocket:
+        websocket.send_json({"type": "config", "classes": ["cup"]})
+        assert websocket.receive_json()["type"] == "config_ack"
+        websocket.send_bytes(frame)
+        assert websocket.receive_json()["detections"][0]["hits"] == 1
+        websocket.send_bytes(frame)
+        assert websocket.receive_json()["detections"][0]["hits"] == 2
+        websocket.send_json({"type": "reset_tracks"})
+        websocket.send_bytes(frame)
+        after_seek = websocket.receive_json()
+    assert after_seek["class_counts"] == {"cup": 1}
+    assert after_seek["detections"][0]["hits"] == 1
+    assert after_seek["session"]["frames_processed"] == 3
+
+
 def test_first_frame_is_never_throttled_on_a_freshly_booted_machine(monkeypatch: pytest.MonkeyPatch) -> None:
     """perf_counter() counts from boot on Linux; a CI VM can be younger than the throttle interval."""
     calls: list[int] = []
@@ -558,3 +588,106 @@ def test_first_frame_is_never_throttled_on_a_freshly_booted_machine(monkeypatch:
         websocket.send_bytes(b"frame-2")
         assert websocket.receive_json()["type"] == "throttled"
     assert calls == [len(b"frame-1")]
+
+
+def test_metadata_does_not_qualify_a_model(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app import detector
+
+    class FakeModel:
+        names = {0: "cup"}
+
+        def predict(self, frame, **options):
+            assert frame.shape[0] > 64 and frame.shape[1] > 64
+            assert options["imgsz"] == detector.MODEL_IMAGE_SIZE
+            return [type("Result", (), {"boxes": None})()]
+
+    monkeypatch.setattr(detector, "_STATUS", dict(detector._STATUS, state="idle", loaded=False, error=None))
+    monkeypatch.setattr(detector, "load_model", FakeModel)
+    monkeypatch.delenv("YOLO_MOCK", raising=False)
+    detector.model_info()
+    assert detector.model_status()["state"] == "loaded"
+    assert detector.model_status()["ready"] is False
+    detector.warmup()
+    ready = detector.model_status()
+    assert ready["state"] == "ready" and ready["ready"]
+    assert 0 <= ready["prediction_ms"] <= ready["warmup_ms"]
+    monkeypatch.setattr(detector, "load_model", MockModel)
+    detector.warmup()
+    simulated = detector.model_status()
+    assert simulated["state"] == "mock" and simulated["mock"] and not simulated["ready"]
+
+
+def test_warmup_failure_persists_until_successful_prediction(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app import detector
+
+    class BrokenModel:
+        names = {}
+
+        def predict(self, frame, **options):
+            raise RuntimeError("sensitive local path")
+
+    monkeypatch.setattr(detector, "load_model", BrokenModel)
+    detector.warmup()
+    detector.model_info()
+    failed = detector.model_status()
+    assert failed["state"] == "failed" and failed["loaded"] and not failed["ready"]
+    assert failed["prediction_ms"] is None
+    assert "sensitive" not in failed["error"]
+
+
+def test_startup_timeout_discards_late_completion(monkeypatch: pytest.MonkeyPatch) -> None:
+    from threading import Event
+
+    from app import detector
+
+    release = Event()
+
+    class SlowModel:
+        def predict(self, frame, **options):
+            release.wait(3)
+            return [type("Result", (), {"boxes": None})()]
+
+    monkeypatch.setattr(detector, "load_model", SlowModel)
+    monkeypatch.setattr(detector, "PREDICTION_TIMEOUT", 0.05)
+    monkeypatch.setenv("YOLO_WARMUP", "1")
+    try:
+        with TestClient(main.app) as client:
+            import time
+
+            until = time.monotonic() + 2
+            while time.monotonic() < until:
+                status = client.get("/health").json()["model"]
+                if status["state"] == "timeout":
+                    break
+                time.sleep(0.01)
+            assert status["state"] == "timeout" and not status["ready"]
+            assert "browser" in status["error"]
+            assert client.get("/api/model").status_code == 503
+    finally:
+        release.set()
+    assert detector._JOB_LOCK.acquire(timeout=2)
+    detector._JOB_LOCK.release()
+    assert detector.model_status()["state"] == "timeout"
+
+
+def test_websocket_frame_metadata_applies_exactly_once(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(main, "detect_objects", _fake_ws_detect([]))
+    monkeypatch.setattr(main, "MIN_FRAME_INTERVAL_SECONDS", 0)
+    with TestClient(main.app).websocket_connect("/ws/detect", headers={"origin": "http://127.0.0.1:8000"}) as ws:
+        ws.send_json({"type": "frame_meta", "id": 87})
+        ws.send_bytes(b"frame")
+        assert ws.receive_json()["frame_id"] == 87
+        ws.send_json({"type": "frame_meta", "id": True})
+        ws.send_bytes(b"frame")
+        assert ws.receive_json()["frame_id"] == 2
+        ws.send_json({"type": "frame_meta", "id": 91})
+        ws.send_json({"type": "reset_tracks"})
+        ws.send_bytes(b"frame")
+        assert ws.receive_json()["frame_id"] == 3
+        monkeypatch.setattr(main, "MIN_FRAME_INTERVAL_SECONDS", 60)
+        ws.send_json({"type": "frame_meta", "id": 0})
+        ws.send_bytes(b"frame")
+        rejected = ws.receive_json()
+        assert rejected["type"] == "throttled" and rejected["frame_id"] == 0
+        ws.send_bytes(b"next")
+        assert "frame_id" not in ws.receive_json()

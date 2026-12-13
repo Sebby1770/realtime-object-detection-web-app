@@ -33,9 +33,10 @@ def test_security_headers_are_present(path: str) -> None:
         assert response.headers.get(name) == value, name
 
 
-def test_index_is_not_cached_but_health_is_untouched() -> None:
+def test_shell_is_revalidated_but_health_is_untouched() -> None:
     client = TestClient(main.app)
-    assert client.get("/").headers.get("cache-control") == "no-cache"
+    for path in ["/", "/static/ui/preview.js", "/static/styles.css", "/static/samples/boulevard.json"]:
+        assert client.get(path).headers.get("cache-control") == "no-cache"
     assert client.get("/health").headers.get("cache-control") is None
 
 

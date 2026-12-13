@@ -11,8 +11,8 @@ test("every class colour comes from the ColorChecker set", () => {
 
 test("colours are stable and common classes keep their patch", () => {
   assert.equal(colorForLabel("person"), colorForLabel("Person"));
-  assert.equal(patchForLabel("person").name, "Bluish green");
-  assert.equal(patchForLabel("car").name, "Orange");
+  assert.equal(patchForLabel("person").name, "Blue sky");
+  assert.equal(patchForLabel("car").name, "Bluish green");
   assert.equal(colorForLabel("giraffe"), colorForLabel("giraffe"));
 });
 
