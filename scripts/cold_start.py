@@ -45,7 +45,7 @@ Object.defineProperty(window, "__rtd", {
 const draw = CanvasRenderingContext2D.prototype.fillText;
 CanvasRenderingContext2D.prototype.fillText = function(text, ...args) {
   draw.call(this, text, ...args);
-  if (this.canvas.id !== "overlay" || !text.startsWith("bottle ") || window.bottle) return;
+  if (this.canvas.id !== "overlay" || !text.toLowerCase().startsWith("bottle ") || window.bottle) return;
   const frame = window.__rtd.state.frameReport;
   const found = frame?.detections.find(d => d.label === "bottle");
   if (!found || frame.engine !== "efficientdet-lite0") return;

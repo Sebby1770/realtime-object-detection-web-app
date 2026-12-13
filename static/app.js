@@ -44,6 +44,7 @@ import {
   snapshotComposite,
   updateHeatmap,
 } from "./overlay.js";
+import { createPreview, detectionRow } from "./ui/preview.js";
 import { COCO_CLASSES, createBrowserSession } from "./runtime-browser.js";
 import { createServerRuntime } from "./runtime-server.js";
 import { countLabels, diaryDocument, diaryLine, diffCounts } from "./scene-diary.js";
@@ -72,6 +73,7 @@ const MAX_IMAGE_BYTES = 1_500_000;
 const REVIEW_MAX_EDGE = 2048;
 
 const SAMPLE_SCENES = {
+  boulevard: { src: "static/samples/boulevard.jpg", label: "Boulevard sample" },
   desk: { src: "static/samples/desk.jpg", label: "Desk sample" },
   kitchen: { src: "static/samples/kitchen.jpg", label: "Kitchen sample" },
   street: { src: "static/samples/street.jpg", label: "Street sample" },
@@ -215,11 +217,16 @@ function persist() {
 function update(patch) {
   settings = { ...settings, ...patch };
   persist();
+  if (!state.source && ("confidence" in patch || "selectedClasses" in patch)) preview.refresh();
+  if ("showLabels" in patch) $("#quickLabels").setAttribute("aria-pressed", String(settings.showLabels));
+  if (!state.source && ("showLabels" in patch || "cornerBoxes" in patch || "privacyMode" in patch || "privacyBlur" in patch)) {
+    preview.paint();
+  }
 }
 
 // ----------------------------------------------------------------- theme ---
 
-let currentTheme = "system";
+let currentTheme = "dark";
 
 function applyTheme(theme) {
   currentTheme = theme;
@@ -304,6 +311,7 @@ function updateEngineUi() {
   els.privacyNote.textContent = server
     ? "Blur uses previous detections and can miss people. Still images go to the server unblurred. Server indexing requires blur to be off."
     : "Frames stay in this tab. Blur covers detected people only and can miss people between samples.";
+  els.runtimeLocation.parentElement.dataset.server = String(server);
   els.runtimeLocation.textContent = server
     ? (state.yoloStatus === "mock" ? "Simulated server" : "Server engine")
     : state.engineId === "fake" ? "Simulated browser" : "Browser engine";
@@ -581,6 +589,21 @@ function resetSourceState() {
   updateStudioChips();
 }
 
+let showBoxes = true;
+const preview = createPreview({
+  stage: els.stage, image: $("#previewImage"), overlay: $("#previewOverlay"), list: els.detectionList,
+  count: els.osdObjects, note: $("#previewInfo"), isIdle: () => !state.source,
+  getSettings: () => settings, getBoxes: () => showBoxes,
+});
+
+async function showPreview() {
+  const request = state.sourceRequest;
+  await preview.load();
+  if (state.source || request !== state.sourceRequest) return;
+  els.snapshotButton.disabled = !preview.ready;
+  els.frameExport.disabled = !preview.ready;
+}
+
 function hudLabel() {
   if (!state.source) {
     return "Idle";
@@ -632,6 +655,7 @@ function detachSource() {
   resetSourceState();
   stopRendering();
   els.emptyState.hidden = false;
+  showPreview();
   els.monitorTitle.textContent = "No source";
   els.monitorMeta.textContent = "";
   els.osdSource.textContent = "None";
@@ -870,7 +894,7 @@ function drawSyntheticFrame(canvas) {
   context.fillText("For checking the pipeline. The models see no real objects here.", 28, height * 0.7 + 72);
 }
 
-function showStill(image, label, short, reviewEntry = null) {
+function showStill(image, label, short, reviewEntry = null, sampleId = null) {
   clearStageMedia();
   const canvas = image instanceof HTMLCanvasElement ? image : imageCanvas(image);
   canvas.className = "still-frame";
@@ -878,7 +902,7 @@ function showStill(image, label, short, reviewEntry = null) {
   canvas.setAttribute("aria-label", label);
   els.stage.insertBefore(canvas, els.heatmap);
   els.video.hidden = true;
-  attachSource({ kind: "still", element: canvas, label, short, reviewEntry });
+  attachSource({ kind: "still", element: canvas, label, short, reviewEntry, sampleId });
 }
 
 function imageCanvas(image, maxEdge = Infinity) {
@@ -898,14 +922,19 @@ async function loadSample(id) {
     return;
   }
   const request = beginSourceRequest();
+  // While the next sample decodes, the previous result must not look export-ready.
+  els.frameExport.disabled = true;
   if (navigator.userActivation?.hasBeenActive) resumeAudio();
   try {
     const image = await loadImage(scene.src);
     if (request !== state.sourceRequest) return;
-    showStill(image, scene.label, scene.label.replace(" sample", ""));
+    showStill(image, scene.label, scene.label.replace(" sample", ""), null, id);
     await runStill();
   } catch (error) {
-    if (request === state.sourceRequest) toast.error(error.message || "That sample could not load.");
+    if (request === state.sourceRequest) {
+      els.frameExport.disabled = state.source ? !state.frameReport : !preview.ready;
+      toast.error(error.message || "That sample could not load.");
+    }
   }
 }
 
@@ -1328,18 +1357,9 @@ function renderClassChips() {
 }
 
 function renderDetectionList() {
-  const rows = [...state.detections]
+  els.detectionList.replaceChildren(...[...state.detections]
     .sort((a, b) => b.confidence - a.confidence)
-    .map((detection) =>
-      h(
-        "li",
-        { style: { "--swatch": colorForLabel(detection.label) } },
-        h("i"),
-        h("span", {}, detection.label, detection.track_id ? h("span", { class: "track" }, `  track ${detection.track_id}`) : null),
-        h("span", { class: "confidence confidence-meter", style: { "--score": `${detection.confidence * 100}%` } }, `${Math.round(detection.confidence * 100)}%`),
-      ),
-    );
-  els.detectionList.replaceChildren(...rows);
+    .map(detection => detectionRow(detection)));
 }
 
 function recordHistory(detections) {
@@ -1969,6 +1989,10 @@ function updateTally() {
 function syncTransport() {
   const hasSource = Boolean(state.source);
   const camera = state.source?.kind === "camera";
+  for (const button of $$("[data-sample]")) {
+    const active = hasSource ? state.source.sampleId === button.dataset.sample : button.dataset.sample === "boulevard";
+    button.setAttribute("aria-pressed", String(active));
+  }
   els.cameraToggleLabel.textContent = camera ? "Stop camera" : hasSource ? "Close source" : "Start camera";
   els.cameraToggle.dataset.state = camera ? "live" : hasSource ? "attached" : "";
   els.pauseButton.disabled = !isLive();
@@ -1976,7 +2000,7 @@ function syncTransport() {
   els.videoTransport.hidden = !video;
   els.pauseLabel.textContent = video?.ended ? "Replay" : state.paused ? (video ? "Play" : "Resume") : "Pause";
   els.pauseButton.querySelector("svg path").setAttribute("d", state.paused ? "m7 5 11 7-11 7z" : "M8 5v14M16 5v14");
-  els.snapshotButton.disabled = !hasSource;
+  els.snapshotButton.disabled = !hasSource && !preview.ready;
   els.zoneButton.disabled = !hasSource;
   els.roiDrawButton.disabled = !hasSource;
   renderZones();
@@ -2018,6 +2042,8 @@ function togglePause() {
 function snapshot() {
   const source = currentSource();
   if (!source) {
+    const canvas = preview.snapshot();
+    if (canvas) downloadUrl(canvas.toDataURL("image/png"), "boulevard-sample.png");
     return;
   }
   const rect = els.stage.getBoundingClientRect();
@@ -2120,6 +2146,7 @@ function renderFrame(now) {
     live: Boolean(state.source),
     zoneCounts: tabs.current === "review" ? [] : state.zoneCounts,
     options: {
+      showBoxes,
       showLabels: settings.showLabels,
       showTrails: settings.showTrails && !reducedMotion(),
       cornerBoxes: settings.cornerBoxes,
@@ -2195,6 +2222,7 @@ function syncControls() {
   els.widthRange.value = String(settings.processingWidth);
   els.widthValue.textContent = `${settings.processingWidth} px`;
   els.labelToggle.checked = settings.showLabels;
+  $("#quickLabels").setAttribute("aria-pressed", String(settings.showLabels));
   els.cornerBoxToggle.checked = settings.cornerBoxes;
   els.trailToggle.checked = settings.showTrails;
   els.glideToggle.checked = settings.glide;
@@ -2361,6 +2389,27 @@ function wireControls() {
     els.engineSettings.open = true;
     els.engineList.querySelector("input:checked")?.focus();
   });
+  $("#runSample").addEventListener("click", () => loadSample("boulevard"));
+  $("#quickLabels").addEventListener("click", () => els.labelToggle.click());
+  $("#overlayButton").addEventListener("click", event => {
+    showBoxes = !showBoxes;
+    event.currentTarget.setAttribute("aria-pressed", String(showBoxes));
+    preview.paint();
+  });
+  const revealInspector = () => {
+    if (matchMedia("(max-width: 800px)").matches) $("#inspector").scrollIntoView({block:"start"});
+  };
+  $(".tabs").addEventListener("click", event => {
+    if (event.target.closest('[role="tab"]')) revealInspector();
+  });
+  const slider = els.confidenceRange;
+  const syncThreshold = () => {
+    slider.style.setProperty("--progress",
+      (slider.valueAsNumber - Number(slider.min)) / (Number(slider.max) - Number(slider.min)) * 100 + "%");
+    slider.setAttribute("aria-valuetext", els.confidenceValue.textContent);
+  };
+  slider.addEventListener("input", syncThreshold);
+  syncThreshold();
   els.paletteButton.addEventListener("click", () => palette.open());
   els.themeButton.addEventListener("click", cycleTheme);
   els.helpButton.addEventListener("click", openHelp);
@@ -2429,8 +2478,9 @@ const ACTIONS = {
   "camera.toggle": () => toggleCamera(),
   "detect.pause": () => togglePause(),
   "frame.export": () => {
-    if (!state.frameReport) return;
-    const blob = new Blob([JSON.stringify(state.frameReport, null, 2)], { type: "application/json" });
+    const report = state.source ? state.frameReport : preview.report();
+    if (!report) return;
+    const blob = new Blob([JSON.stringify(report, null, 2)], { type: "application/json" });
     downloadBlob(blob, `detection-frame-${fileStamp()}.json`);
   },
   "capture.snapshot": () => snapshot(),
@@ -2502,8 +2552,8 @@ function commandList() {
     { id: "source.open", group: "Source", title: "Open image files" },
     { id: "source.video", group: "Source", title: "Open a video file" },
     { id: "detect.pause", group: "Detect", title: "Pause or resume detection", keys: ["Space"], enabled: isLive },
-    { id: "frame.export", group: "Detect", title: "Save frame detections as JSON", enabled: () => Boolean(state.frameReport) },
-    { id: "capture.snapshot", group: "Detect", title: "Save a snapshot", keys: ["S"], enabled: hasSource },
+    { id: "frame.export", group: "Detect", title: "Save frame detections as JSON", enabled: () => state.source ? Boolean(state.frameReport) : preview.ready },
+    { id: "capture.snapshot", group: "Detect", title: "Save a snapshot", keys: ["S"], enabled: () => hasSource() || preview.ready },
     ...ENGINES.map((engine) => ({
       id: `engine.${engine.id}`,
       group: "Engine",
@@ -2731,6 +2781,7 @@ async function boot() {
     window.__rtd = { state, segmenter, glide, get settings() { return settings; } };
   }
   applyTheme(loadTheme(storage));
+  showPreview();
   els.videoAppSelect.replaceChildren(...VIDEO_APPS.map((app) => h("option", { value: app.id }, app.name)));
   syncControls();
   renderClassPicker();
@@ -2766,7 +2817,7 @@ async function boot() {
   updateEngineUi();
   copilot.renderThread();
 
-  // ?sample=desk|kitchen|street opens a sample straight away (shareable demo links).
+  // ?sample=boulevard|desk|kitchen|street opens a sample straight away (shareable demo links).
   if (!state.sourceRequest && new URLSearchParams(location.search).get("demo") === "bench") return review.demo();
   const sample = new URLSearchParams(location.search).get("sample");
   if (!state.sourceRequest && sample && SAMPLE_SCENES[sample]) {

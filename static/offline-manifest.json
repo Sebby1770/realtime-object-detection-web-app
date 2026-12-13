@@ -1,15 +1,15 @@
 {
-  "version": "64b07de0d2eb2f39",
+  "version": "d1fe6efc236f449f",
   "assets": [
     {
       "url": "./",
-      "bytes": 41491,
-      "sha256": "ecf02bd535a11c06a4f39f75765a97abd5b5f444eee2fa0bb7b7f3f4a952cc08"
+      "bytes": 45313,
+      "sha256": "49f807219232cdf43cb880ee4d110b3f81e0937ddede483a6f5b9c2b2f9d3b14"
     },
     {
       "url": "favicon.svg",
-      "bytes": 477,
-      "sha256": "270537205b2144b0d22a1e338166ef917274e1044fdc504e71db95e4b0725d4d"
+      "bytes": 370,
+      "sha256": "3d2315fda3e6951fff80efb15b9a4fcd575fbc2b4750b0d2ad3a31c3e8426be1"
     },
     {
       "url": "static/analytics.js",
@@ -18,8 +18,8 @@
     },
     {
       "url": "static/app.js",
-      "bytes": 101846,
-      "sha256": "8785b12e839ebed7059a9f22fbcfdd6a9bf569b0a048c36f09661d3f0d0f184b"
+      "bytes": 104392,
+      "sha256": "45861b3b674439bc4abf47d4d141ee793bce1587ee7b732349ca75cf9118b94e"
     },
     {
       "url": "static/audio.js",
@@ -39,7 +39,7 @@
     {
       "url": "static/colors.js",
       "bytes": 3245,
-      "sha256": "74a58a44fee40c3f36f4ecc47c25b50c072ebaa06fcebbc6722de5d4b3b3a8a4"
+      "sha256": "4fdcda8bc324ba80fe6f36959c6d1568ad514c491ad8df34bba7eefc12e64cb4"
     },
     {
       "url": "static/copilot.js",
@@ -53,8 +53,8 @@
     },
     {
       "url": "static/core/settings.js",
-      "bytes": 5347,
-      "sha256": "d4c670ff7b50098c8588aa9c449e6765c7410fef94f0510df36c28d431d61cf2"
+      "bytes": 5365,
+      "sha256": "20e315402c5817886baaf2c43ea9e5350be5259115b088d6237873160d3ecf33"
     },
     {
       "url": "static/engines/cocossd.js",
@@ -118,8 +118,8 @@
     },
     {
       "url": "static/overlay.js",
-      "bytes": 18519,
-      "sha256": "6ca28f318f1b921e3ee213048402708cf02956c75bf753a067da09ad02ff48c9"
+      "bytes": 18710,
+      "sha256": "afd2b24c15375d05275a219868733f3f8845042052fab87971065277954b7be3"
     },
     {
       "url": "static/privacy.css",
@@ -158,13 +158,13 @@
     },
     {
       "url": "static/review/workspace.css",
-      "bytes": 6291,
-      "sha256": "c07a225b655151a009d22589e443ff5525eae30f029044485e3007837fa0b0d4"
+      "bytes": 8717,
+      "sha256": "cdaecdc35765749dcade452ca187243349ac076d9e36eb8162a8468748a32954"
     },
     {
       "url": "static/review/workspace.js",
-      "bytes": 33203,
-      "sha256": "8e63da5629bb1cdd1f8ba28f944a317e698dac2afbf538fee190c5ab0d5068aa"
+      "bytes": 33307,
+      "sha256": "50027076ccd12bf718c9a11e7fbf149bd3163aea09d71148c5be842eaabae33f"
     },
     {
       "url": "static/runtime-browser.js",
@@ -177,6 +177,11 @@
       "sha256": "0d25febce406775c0ab9e5531b22da4702dd3433634f18a7f7b0a6c6a997180f"
     },
     {
+      "url": "static/samples/bench-poster.jpg",
+      "bytes": 19948,
+      "sha256": "0e693d1b36f60a71312b1db0d82d279ff4bfc09a454e1b8ab190b9fbf9a22f42"
+    },
+    {
       "url": "static/samples/bench.json",
       "bytes": 411912,
       "sha256": "b865d3c49baeb76c0c6a8fe213f0b8498dcb706be184d7306ddfade460486122"
@@ -185,6 +190,16 @@
       "url": "static/samples/bench.mp4",
       "bytes": 1840883,
       "sha256": "f164823891ec6db61a2192fa098bad997abca2b84b7f15f9c0efec0ccafa6b25"
+    },
+    {
+      "url": "static/samples/boulevard.jpg",
+      "bytes": 733873,
+      "sha256": "358442af19d6fe48385e9289b0c8fb9407c45729e5cae6039ece6a9545c4ff76"
+    },
+    {
+      "url": "static/samples/boulevard.json",
+      "bytes": 3074,
+      "sha256": "0c614b86d44214a339e62a650041acf5cea8e1b8b2e95c0e11c4ff1b9c172f03"
     },
     {
       "url": "static/samples/desk.jpg",
@@ -223,8 +238,8 @@
     },
     {
       "url": "static/styles.css",
-      "bytes": 40428,
-      "sha256": "8d1d0db23cbe30bf03fc776f627fcaa92af3e185590ca14308854391d43db8d4"
+      "bytes": 49316,
+      "sha256": "1bcc5eb00c6e76b6d46e9bf50010fd076c059a6320fe7e381d7018b48ef7248c"
     },
     {
       "url": "static/tracker.js",
@@ -240,6 +255,11 @@
       "url": "static/ui/palette.js",
       "bytes": 4207,
       "sha256": "41366a5e337a461d0e4acc21488e4ac2f22a361594f58e57c8a649f7fcd7ee7d"
+    },
+    {
+      "url": "static/ui/preview.js",
+      "bytes": 6432,
+      "sha256": "1d12216cc8ba71278d18b07e9fd88a9774a37a9ac50661f556de3ea4a8dbb7ac"
     },
     {
       "url": "static/ui/tabs.js",

@@ -584,7 +584,11 @@ export function createReview({ openVideo, detect, show, version, engine, mock, p
   on("Camera", camera);
   on("Demo", guarded(demo));
   document.getElementById("openBench").addEventListener("click", guarded(demo));
-  on("Jump", () => { show(); document.getElementById("tab-review").focus(); });
+  on("Jump", () => {
+    show();
+    document.getElementById("tab-review").focus({preventScroll:true});
+    document.getElementById("inspector").scrollIntoView({block:"start"});
+  });
   on("Scan", guarded(() => index()));
   on("Fresh", guarded(() => index(true)));
   on("Cancel", () => scan?.abort());

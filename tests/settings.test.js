@@ -81,10 +81,11 @@ test("save then load round-trips and stamps the version", () => {
   assert.equal(back.mirror, true);
 });
 
-test("themes default to system and cycle system, dark, light", () => {
-  assert.equal(loadTheme(memoryStorage()), "system");
+test("themes default to dark and cycle system, dark, light", () => {
+  assert.equal(loadTheme(memoryStorage()), "dark");
   assert.equal(loadTheme(memoryStorage({ [THEME_KEY]: "light" })), "light");
-  assert.equal(loadTheme(memoryStorage({ [THEME_KEY]: "neon" })), "system");
+  assert.equal(loadTheme(memoryStorage({ [THEME_KEY]: "neon" })), "dark");
+  assert.equal(loadTheme(memoryStorage({ [THEME_KEY]: "system" })), "system");
   assert.equal(nextTheme("system"), "dark");
   assert.equal(nextTheme("dark"), "light");
   assert.equal(nextTheme("light"), "system");

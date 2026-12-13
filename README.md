@@ -1,22 +1,32 @@
 # Realtime Detection
 
-**Which visits lasted longer than five seconds? What changes if the limit is eight?** Scan a recording once, test a different rule and show the exact frames that support each result. A reviewer can flag a blocked view, correct a timestamp and hand the evidence to another engineer.
+Explore object detections in your browser. Select a result to highlight it in the scene, compare confidence scores and try a different threshold. For video, scan once and change the rules without scanning again.
 
-[Watch the 28-second walkthrough](docs/bench-review.mp4) · [View the report](docs/screenshots/report.jpg) · [Download the review JSON](docs/example-review.json) · [Read the benchmark](docs/BENCHMARK.md)
+[Watch the 31-second walkthrough](docs/bench-review.mp4) · [See the mobile layout](docs/screenshots/mobile.jpg) · [View the report](docs/screenshots/report.jpg) · [Download the review JSON](docs/example-review.json) · [Read the benchmark](docs/BENCHMARK.md)
 
-[![Prepared bottle review with a marked zone, four visits and a striped gap in the timeline](docs/screenshots/review.jpg)](docs/bench-review.mp4)
+[![The detection workspace shows a car, a person and a dog with matching boxes and confidence scores](docs/screenshots/idle.jpg)](docs/bench-review.mp4)
 
-## Run the prepared example
+## Try the workspace
 
-Use Python 3.11 or later. This launcher uses the standard library and opens a browser tab. The example plays from the checkout without a camera, model download or API key.
+Use Python 3.11 or later. The browser launcher uses only the standard library.
 
 ```bash
 git clone --branch codex/detection-workspace https://github.com/Sebby1770/realtime-object-detection-web-app.git
 cd realtime-object-detection-web-app
-python3 -m app --demo
+python3 -m app --browser
 ```
 
-Already running the app? [Open the prepared review](http://127.0.0.1:8000/?demo=bench). If port 8000 is busy, run `python3 -m app --demo --port 0` for an available port. The [public Pages site](https://sebby1770.github.io/realtime-object-detection-web-app/) follows `main`. This v4 build is on [the review branch](https://github.com/Sebby1770/realtime-object-detection-web-app/pull/4).
+Open [the local workspace](http://127.0.0.1:8000/). **Boulevard** starts with saved EfficientDet-Lite0 predictions on an AI-generated street scene. You can inspect the boxes, toggle labels and filter classes without opening a camera or downloading a model. Move **Confidence threshold** to 80% to hide the dog, then to 90% to isolate the car. Choose **Run detection** to analyse the image again with the selected engine.
+
+If port 8000 is busy, use `--port 0` and open the printed address. The [public Pages site](https://sebby1770.github.io/realtime-object-detection-web-app/) follows `main`. This version is on [the review branch](https://github.com/Sebby1770/realtime-object-detection-web-app/pull/4).
+
+## Run the prepared example
+
+Select **Bench review** under the image or [open the prepared review](http://127.0.0.1:8000/?demo=bench). To launch straight into the example from a fresh checkout, use `python3 -m app --demo`.
+
+![Prepared bottle review with a marked zone, four visits and a striped gap in the timeline](docs/screenshots/review.jpg)
+
+**Which visits lasted longer than five seconds? What changes if the limit is eight?**
 
 1. Select **First sample** and **Last sample** for the 6.4-second visit. The first supported frame is at 8.0 s and the last at 14.4 s.
 2. Choose **8 s**. The 6.4-second visit drops below the limit, the 9.6-second visit still matches, and the app shows the change and scan count.

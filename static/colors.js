@@ -7,17 +7,17 @@
  */
 
 export const CHECKER_PATCHES = [
-  { name: "Bluish green", chart: "#67bdaa", hex: "#67bdaa" },
+  { name: "Bluish green", chart: "#67bdaa", hex: "#48edbb" },
   { name: "Orange", chart: "#d67e2c", hex: "#f08c35" },
   { name: "Blue flower", chart: "#8580b1", hex: "#a39fd6" },
   { name: "Yellow green", chart: "#9dbc40", hex: "#a9cc45" },
   { name: "Moderate red", chart: "#c15a63", hex: "#e0737c" },
   { name: "Cyan", chart: "#0885a1", hex: "#22a9c9" },
-  { name: "Orange yellow", chart: "#e0a32e", hex: "#f0b23a" },
+  { name: "Orange yellow", chart: "#e0a32e", hex: "#ffd056" },
   { name: "Purple", chart: "#5e3c6c", hex: "#a97bbd" },
   { name: "Green", chart: "#469449", hex: "#5cbf60" },
   { name: "Magenta", chart: "#bb5695", hex: "#da6db1" },
-  { name: "Blue sky", chart: "#627a9d", hex: "#7f9cc7" },
+  { name: "Blue sky", chart: "#627a9d", hex: "#62baff" },
   { name: "Yellow", chart: "#e7c71f", hex: "#ecd040" },
   { name: "Red", chart: "#af363c", hex: "#e2544f" },
   { name: "Purplish blue", chart: "#505ba6", hex: "#7d88d9" },
@@ -26,15 +26,15 @@ export const CHECKER_PATCHES = [
 
 /** Common classes keep the same patch everywhere, so a cup is always the same colour. */
 const FIXED = {
-  person: 0,
-  car: 1,
+  person: 10,
+  car: 0,
   laptop: 2,
   "potted plant": 3,
-  dog: 4,
+  dog: 6,
   cat: 9,
-  cup: 6,
+  cup: 1,
   bottle: 5,
-  keyboard: 10,
+  keyboard: 4,
   mouse: 13,
   "cell phone": 7,
   book: 14,

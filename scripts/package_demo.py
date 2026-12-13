@@ -17,7 +17,7 @@ GUIDE = """Realtime Detection | Prepared example
 
 Extract this entire folder before running anything.
 
-For a 28-second introduction, play Walkthrough.mp4. Open the HTML report
+For a 31-second introduction, play Walkthrough.mp4. Open the HTML report
 in a browser to see the example decisions. These files work without Python.
 
 To change the rule, use Python 3.11 or newer. From the extracted folder run

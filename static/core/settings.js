@@ -153,10 +153,10 @@ export function saveSettings(storage, settings) {
   return safeSet(storage, SETTINGS_KEY, JSON.stringify({ ...sanitizeSettings(settings), version: SETTINGS_VERSION }));
 }
 
-/** v2 stored "light" or "dark"; v3 adds "system", the default. */
+/** A new workspace opens in dark mode. Keep explicit system and light preferences. */
 export function loadTheme(storage) {
   const value = safeGet(storage, THEME_KEY);
-  return THEMES.includes(value) ? value : "system";
+  return THEMES.includes(value) ? value : "dark";
 }
 
 export function saveTheme(storage, theme) {

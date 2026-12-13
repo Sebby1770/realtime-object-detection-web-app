@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="system">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -11,8 +11,8 @@
       name="description"
       content="Index a video, measure time inside a zone and review uncertain events with on-device object detection."
     />
-    <meta name="theme-color" content="#1c1f24" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#eceef1" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#101113" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme: light)" />
     <meta name="color-scheme" content="dark light" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Realtime Detection" />
@@ -37,9 +37,17 @@
     <div class="app" id="app">
       <header class="masthead">
         <a class="brand" href="./" aria-label="Realtime Detection home">
-          <span class="brand-mark" aria-hidden="true"><i></i></span>
-          <span class="wordmark">Realtime Detection</span>
+          <span class="brand-mark"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M4 13V7q0-3 3-3h6m10 0h6q3 0 3 3v6m0 10v6q0 3-3 3h-6m-10 0H7q-3 0-3-3v-6" stroke-width="3.4"/><path d="m18 9 8 4.5v9L18 27l-8-4.5v-9L18 9Z" class="fill"/></svg></span>
+          <span class="wordmark">Realtime <span>Detection</span></span>
         </a>
+        <div class="tabs" role="tablist" aria-label="Panels">
+          <button class="tab" type="button" role="tab" id="tab-detect" aria-controls="panel-detect" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H5a1 1 0 0 0-1 1v3M16 4h3a1 1 0 0 1 1 1v3M4 16v3a1 1 0 0 0 1 1h3m8 0h3a1 1 0 0 0 1-1v-3M8 12h8M12 8v8"/></svg>Detect</button>
+          <button class="tab" type="button" role="tab" id="tab-review" aria-controls="panel-review" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v4H9zM8 6H6a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-2M9 14l2 2 4-4"/></svg>Review</button>
+          <button class="tab" type="button" role="tab" id="tab-studio" aria-controls="panel-studio" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1ZM8 21h8m-4-4v4m-2-13 5 3-5 3z"/></svg>Studio</button>
+          <button class="tab" type="button" role="tab" id="tab-zones" aria-controls="panel-zones" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h5v5H3zM16 3h5v5h-5zM3 16h5v5H3zM16 16h5v5h-5zM8 5.5h8M8 18.5h8M5.5 8v8m13-8v8"/></svg>Zones</button>
+          <button class="tab" type="button" role="tab" id="tab-session" aria-controls="panel-session" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M9 15v-5m5 5V5m5 10V9"/></svg>Session</button>
+          <button class="tab" type="button" role="tab" id="tab-copilot" aria-controls="panel-copilot" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4c0 5 3 9 8 9-5 0-8 3-8 8 0-5-3-8-8-8 5 0 8-4 8-9ZM19 2v6m-3-3h6"/></svg>Copilot</button>
+        </div>
         <span class="runtime-indicator"><i aria-hidden="true"></i><span id="runtimeLocation">Browser engine</span></span>
         <div class="masthead-actions">
           <button class="icon-button" id="paletteButton" type="button" aria-keyshortcuts="Meta+K Control+K" title="Commands (⌘K)">
@@ -48,7 +56,7 @@
           </button>
           <button class="icon-button" id="themeButton" type="button" title="Theme">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" /><path d="M12 4a8 8 0 0 1 0 16z" class="fill" /></svg>
-            <span class="visually-hidden" id="themeLabel">Theme: match system</span>
+            <span class="visually-hidden" id="themeLabel">Theme: dark</span>
           </button>
           <button class="icon-button" id="helpButton" type="button" aria-keyshortcuts="Shift+Slash" title="Keyboard shortcuts (?)">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 9a3 3 0 1 1 4.3 2.7c-1 .5-1.5 1.2-1.5 2.3" /><circle cx="12" cy="17.5" r="0.6" class="fill" /></svg>
@@ -61,14 +69,9 @@
         <div class="workspace-heading">
           <div>
             <h1 id="workspaceTitle">Detection workspace</h1>
-            <p id="workspaceLead">Drop images or a video onto the monitor, or start your camera.</p>
+            <p class="visually-hidden" id="workspaceLead">Drop images or a video onto the monitor, or start your camera.</p>
           </div>
           <div class="source-actions" role="group" aria-label="Open a source">
-            <button class="button button-primary" id="cameraToggle" type="button" data-action="camera.toggle">
-              <svg class="camera-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h11v10H4z" /><path d="m15 10 5-3v10l-5-3" /></svg>
-              <svg class="close-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
-              <span id="cameraToggleLabel">Start camera</span>
-            </button>
             <button class="button" type="button" data-action="source.open">
               <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1"/><path d="m4 17 5-5 4 4 3-3 4 4"/></svg>
               Open images
@@ -77,6 +80,11 @@
             <button class="button" type="button" data-action="source.video">
               <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m10 8 6 4-6 4z"/></svg>
               Open video
+            </button>
+            <button class="button button-primary" id="cameraToggle" type="button" data-action="camera.toggle">
+              <svg class="camera-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h11v10H4z" /><path d="m15 10 5-3v10l-5-3" /></svg>
+              <svg class="close-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+              <span id="cameraToggleLabel">Start camera</span>
             </button>
             <input id="videoFile" type="file" accept="video/*" hidden />
           </div>
@@ -104,14 +112,10 @@
               </div>
 
               <div class="slate" id="emptyState">
-                <div class="slate-copy">
-                  <span class="slate-eyebrow">Prepared example · 42 s</span>
-                  <h2 class="slate-title">Bench review</h2>
-                  <p class="slate-lead">How long was the bottle in the zone? Change the time limit and inspect the evidence.</p>
-                  <button class="button button-primary" type="button" id="openBench">
-                    Open example <span aria-hidden="true">→</span>
-                  </button>
-                </div>
+                <img id="previewImage" fetchpriority="high" src="static/samples/boulevard.jpg" alt="Generated street scene with an orange car, a pedestrian and a dog." width="1672" height="941" />
+                <canvas id="previewOverlay" aria-hidden="true"></canvas>
+                <span class="preview-id"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 15l6-6 6 6 3-3 3 3M16 9h.01"/></svg>Sample image</span>
+                <span class="preview-size">1672 × 941</span>
               </div>
               <div class="drop-hint" aria-hidden="true">Drop to analyze</div>
             </div>
@@ -133,13 +137,16 @@
 
           <div class="transport" role="toolbar" aria-label="Transport">
             <div class="transport-group">
+              <button type="button" class="tool-switch" id="overlayButton" title="Bounding boxes" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V4h4m8 0h4v4M4 16v4h4m8 0h4v-4M8 8h8v8H8z"/></svg>Boxes</button>
+              <button type="button" class="tool-switch" id="quickLabels" title="Detection labels" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h9l9 9-8 8-10-10ZM8 8h.01"/></svg>Labels</button>
               <button class="button" id="pauseButton" type="button" data-action="detect.pause" disabled aria-keyshortcuts="Space">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" /></svg>
                 <span id="pauseLabel">Pause</span>
               </button>
-              <button class="button" id="snapshotButton" type="button" data-action="capture.snapshot" disabled aria-keyshortcuts="S">
+              <button class="button" id="runSample" type="button" title="Analyze the sample again with the selected engine"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m8 0h4v-4M3 12h18"/></svg>Run detection</button>
+              <button class="button" id="snapshotButton" title="Save snapshot (S)" type="button" data-action="capture.snapshot" disabled aria-keyshortcuts="S">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>
-                Snapshot
+                <span class="visually-hidden">Snapshot</span>
               </button>
               <button class="button" id="zoneButton" type="button" data-action="zones.draw" disabled>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h4M15 5h4v4M19 15v4h-4M9 19H5v-4M5 9V5" /></svg>
@@ -149,11 +156,6 @@
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" /></svg>
                 <span class="visually-hidden">Fullscreen</span>
               </button>
-            </div>
-            <div class="segmented looks" role="group" aria-label="Looks">
-              <button type="button" data-look="plain" aria-pressed="false">Plain</button>
-              <button type="button" data-look="call" aria-pressed="false">Call</button>
-              <button type="button" data-look="booth" aria-pressed="false">Booth</button>
             </div>
           </div>
 
@@ -186,22 +188,34 @@
             </div>
           </div>
           <section class="sample-library" aria-labelledby="sampleHeading">
-            <h2 id="sampleHeading">Sample scenes</h2>
+            <div class="gallery-head"><h2 id="sampleHeading">Sample scenes</h2>
+              <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 14v5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5"/></svg>Drop media on the monitor</span>
+            </div>
             <div class="sample-grid">
-              <button class="scene-option" type="button" data-sample="desk">
-                <img src="static/samples/desk.jpg" alt="" width="120" height="84" />
-                <span><strong>Desk</strong><small>Office objects</small></span>
-                <span class="scene-arrow" aria-hidden="true">↗</span>
+              <button class="scene-option" type="button" data-sample="boulevard" aria-pressed="true">
+                <img src="static/samples/boulevard.jpg" alt="" width="160" height="90" />
+                <strong>Boulevard</strong>
+                <svg class="selected-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg>
               </button>
-              <button class="scene-option" type="button" data-sample="kitchen">
-                <img src="static/samples/kitchen.jpg" alt="" width="120" height="84" />
-                <span><strong>Kitchen</strong><small>Fruit and tableware</small></span>
-                <span class="scene-arrow" aria-hidden="true">↗</span>
+              <button class="scene-option" type="button" data-sample="desk" aria-pressed="false">
+                <img src="static/samples/desk.jpg" alt="" width="160" height="90" />
+                <strong>Workspace</strong>
+                <svg class="selected-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg>
               </button>
-              <button class="scene-option" type="button" data-sample="street">
-                <img src="static/samples/street.jpg" alt="" width="120" height="84" />
-                <span><strong>Street</strong><small>Cyclist and traffic</small></span>
-                <span class="scene-arrow" aria-hidden="true">↗</span>
+              <button class="scene-option" type="button" data-sample="kitchen" aria-pressed="false">
+                <img src="static/samples/kitchen.jpg" alt="" width="160" height="90" />
+                <strong>Kitchen</strong>
+                <svg class="selected-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg>
+              </button>
+              <button class="scene-option" type="button" data-sample="street" aria-pressed="false">
+                <img src="static/samples/street.jpg" alt="" width="160" height="90" />
+                <strong>Cyclist</strong>
+                <svg class="selected-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg>
+              </button>
+              <button class="scene-option" type="button" id="openBench" aria-label="Bench review 0:42 · Open example">
+                <img src="static/samples/bench-poster.jpg" alt="" width="160" height="90" />
+                <strong>Bench review</strong>
+                <span class="length"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l11-7z"/></svg>0:42</span>
               </button>
             </div>
           </section>
@@ -209,16 +223,6 @@
         </section>
 
         <aside class="inspector" id="inspector" aria-label="Controls">
-          <h2 class="inspector-heading">Inspector</h2>
-          <div class="tabs" role="tablist" aria-label="Panels">
-            <button class="tab" type="button" role="tab" id="tab-review" aria-controls="panel-review" aria-selected="false" tabindex="-1">Review</button>
-            <button class="tab" type="button" role="tab" id="tab-detect" aria-controls="panel-detect" aria-selected="true">Detect</button>
-            <button class="tab" type="button" role="tab" id="tab-studio" aria-controls="panel-studio" aria-selected="false" tabindex="-1">Studio</button>
-            <button class="tab" type="button" role="tab" id="tab-zones" aria-controls="panel-zones" aria-selected="false" tabindex="-1">Zones</button>
-            <button class="tab" type="button" role="tab" id="tab-session" aria-controls="panel-session" aria-selected="false" tabindex="-1">Session</button>
-            <button class="tab" type="button" role="tab" id="tab-copilot" aria-controls="panel-copilot" aria-selected="false" tabindex="-1">Copilot</button>
-          </div>
-
           <section class="panel" role="tabpanel" id="panel-review" aria-labelledby="tab-review" hidden>
             <div class="rv-block">
               <div class="rv-line"><h2 id="rvMode">Bench review</h2><span id="rvRev"></span></div>
@@ -297,8 +301,8 @@
           <section class="panel" role="tabpanel" id="panel-detect" aria-labelledby="tab-detect">
             <div class="group results-group">
               <div class="group-head">
-                <h3 class="group-title">Frame results <span class="object-total num" id="osdObjects">0</span></h3>
-                <button class="text-button" type="button" data-action="frame.export" id="frameExport" disabled>Save frame JSON</button>
+                <h3 class="group-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 8v9l9 5 9-5V8l-9-5ZM3 8l9 5 9-5M12 13v9M8 5l9 5"/></svg>Detections <span class="object-total num" id="osdObjects">0</span></h3>
+                <button class="text-button" type="button" data-action="frame.export" id="frameExport" disabled title="Save frame JSON" aria-label="Save frame JSON"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg></button>
               </div>
               <div class="now-strip">
                 <div class="class-chips" id="classChips" aria-label="In frame now"></div>
@@ -307,96 +311,111 @@
               </div>
               <ol class="detection-list" id="detectionList" aria-label="Objects ordered by confidence"></ol>
               <span class="note" id="lastUpdated"></span>
+              <p class="note prepared-note" id="previewInfo">Saved sample detections · EfficientDet-Lite0</p>
             </div>
 
-            <section id="offlineSettings"></section>
-            <details class="disclosure" id="engineSettings">
-              <summary>Detection engine <span class="disclosure-value" id="engineSummary">EfficientDet-Lite0</span></summary>
-              <fieldset class="group">
-                <legend class="visually-hidden">Detection engine</legend>
-                <div class="engine-list" id="engineList"></div>
-              </fieldset>
-            </details>
-            <p class="note engine-note" id="engineNote">Frames stay in this tab.</p>
-            <div class="group">
-              <h2 class="group-title">Sensitivity</h2>
-              <div class="field">
-                <label for="confidenceRange">Confidence</label>
-                <div class="range">
-                  <input id="confidenceRange" type="range" min="0.05" max="0.95" step="0.05" value="0.35" />
-                  <output id="confidenceValue" class="num" for="confidenceRange">35%</output>
-                </div>
-              </div>
-              <div class="field">
-                <label for="fpsRange">Detections per second</label>
-                <div class="range">
-                  <input id="fpsRange" type="range" min="1" max="15" value="8" />
-                  <output id="fpsValue" class="num" for="fpsRange">8</output>
-                </div>
-              </div>
-              <div class="field">
-                <label for="widthRange">Processing width</label>
-                <div class="range">
-                  <input id="widthRange" type="range" min="320" max="1280" step="80" value="640" />
-                  <output id="widthValue" class="num" for="widthRange">640 px</output>
-                </div>
-              </div>
-            </div>
-
-            <details class="disclosure">
-              <summary>Class filter <span class="disclosure-value" id="filterSummary">All classes</span></summary>
-              <div class="group">
-                <div class="segmented compact" role="group" aria-label="Class presets">
-                  <button type="button" data-preset="all">All</button>
-                  <button type="button" data-preset="people">People</button>
-                  <button type="button" data-preset="vehicles">Vehicles</button>
-                  <button type="button" data-preset="kitchen">Kitchen</button>
-                </div>
+            <div class="detect-controls">
+              <h3 class="group-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3m4 0h11M3 17h11m4 0h3M6 5h4v4H6zm8 10h4v4h-4z"/></svg>Detection settings</h3>
+              <details class="disclosure" id="engineSettings">
+                <summary>Model <span class="disclosure-value" id="engineSummary">EfficientDet-Lite0</span></summary>
+                <fieldset class="group">
+                  <legend class="visually-hidden">Detection engine</legend>
+                  <div class="engine-list" id="engineList"></div>
+                </fieldset>
+              </details>
+              <p class="note engine-note" id="engineNote">Frames stay in this tab.</p>
+              <div class="group sensitivity">
                 <div class="field">
-                  <label class="visually-hidden" for="classSearch">Search classes</label>
-                  <input id="classSearch" type="search" placeholder="Search 80 classes" autocomplete="off" />
-                </div>
-                <div class="class-picker" id="classChipList" role="group" aria-label="Class filter"></div>
-                <p class="note" id="classNote">No filter: every class is detected.</p>
-              </div>
-            </details>
-
-            <details class="disclosure">
-              <summary>Overlay</summary>
-              <div class="group">
-                <label class="switch"><input id="labelToggle" type="checkbox" checked /><span>Labels</span></label>
-                <label class="switch"><input id="cornerBoxToggle" type="checkbox" /><span>Corner brackets</span></label>
-                <label class="switch"><input id="trailToggle" type="checkbox" checked /><span>Motion trails</span></label>
-                <label class="switch"><input id="glideToggle" type="checkbox" checked /><span>Smooth box motion</span></label>
-                <label class="switch"><input id="ghostToggle" type="checkbox" /><span>Ghost of the last frame</span></label>
-                <div class="field indent">
-                  <label for="ghostOpacityRange">Ghost strength</label>
+                  <label for="confidenceRange">Confidence threshold</label>
                   <div class="range">
-                    <input id="ghostOpacityRange" type="range" min="0.08" max="0.55" step="0.01" value="0.28" />
-                    <output id="ghostOpacityValue" class="num" for="ghostOpacityRange">28%</output>
+                    <input id="confidenceRange" type="range" min="0.05" max="0.95" step="0.05" value="0.35" />
+                    <output id="confidenceValue" class="num" for="confidenceRange">35%</output>
                   </div>
                 </div>
-                <label class="switch"><input id="heatmapToggle" type="checkbox" checked /><span>Heatmap</span></label>
-                <label class="switch"><input id="privacyToggle" type="checkbox" /><span>Blur people on the monitor</span></label>
-                <div class="field indent">
-                  <label for="privacyBlurRange">Blur strength</label>
-                  <div class="range">
-                    <input id="privacyBlurRange" type="range" min="6" max="28" value="14" />
-                    <output id="privacyBlurValue" class="num" for="privacyBlurRange">14 px</output>
+              </div>
+
+              <details class="disclosure">
+                <summary>Class filter <span class="disclosure-value" id="filterSummary">All classes</span></summary>
+                <div class="group">
+                  <div class="segmented compact" role="group" aria-label="Class presets">
+                    <button type="button" data-preset="all">All</button>
+                    <button type="button" data-preset="people">People</button>
+                    <button type="button" data-preset="vehicles">Vehicles</button>
+                    <button type="button" data-preset="kitchen">Kitchen</button>
+                  </div>
+                  <div class="field">
+                    <label class="visually-hidden" for="classSearch">Search classes</label>
+                    <input id="classSearch" type="search" placeholder="Search 80 classes" autocomplete="off" />
+                  </div>
+                  <div class="class-picker" id="classChipList" role="group" aria-label="Class filter"></div>
+                  <p class="note" id="classNote">No filter: every class is detected.</p>
+                </div>
+              </details>
+
+              <details class="disclosure">
+                <summary>Overlay</summary>
+                <div class="group">
+                  <label class="switch"><input id="labelToggle" type="checkbox" checked /><span>Labels</span></label>
+                  <label class="switch"><input id="cornerBoxToggle" type="checkbox" /><span>Corner brackets</span></label>
+                  <label class="switch"><input id="trailToggle" type="checkbox" checked /><span>Motion trails</span></label>
+                  <label class="switch"><input id="glideToggle" type="checkbox" checked /><span>Smooth box motion</span></label>
+                  <label class="switch"><input id="ghostToggle" type="checkbox" /><span>Ghost of the last frame</span></label>
+                  <div class="field indent">
+                    <label for="ghostOpacityRange">Ghost strength</label>
+                    <div class="range">
+                      <input id="ghostOpacityRange" type="range" min="0.08" max="0.55" step="0.01" value="0.28" />
+                      <output id="ghostOpacityValue" class="num" for="ghostOpacityRange">28%</output>
+                    </div>
+                  </div>
+                  <label class="switch"><input id="heatmapToggle" type="checkbox" checked /><span>Heatmap</span></label>
+                  <label class="switch"><input id="privacyToggle" type="checkbox" /><span>Blur people on the monitor</span></label>
+                  <div class="field indent">
+                    <label for="privacyBlurRange">Blur strength</label>
+                    <div class="range">
+                      <input id="privacyBlurRange" type="range" min="6" max="28" value="14" />
+                      <output id="privacyBlurValue" class="num" for="privacyBlurRange">14 px</output>
+                    </div>
+                  </div>
+                  <p class="note" id="privacyNote">On-device: frames stay in this tab.</p>
+                </div>
+              </details>
+
+              <details class="disclosure">
+                <summary>Processing</summary>
+                <div class="group">
+                  <div class="field">
+                    <label for="fpsRange">Detections per second</label>
+                    <div class="range">
+                      <input id="fpsRange" type="range" min="1" max="15" value="8" />
+                      <output id="fpsValue" class="num" for="fpsRange">8</output>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label for="widthRange">Processing width</label>
+                    <div class="range">
+                      <input id="widthRange" type="range" min="320" max="1280" step="80" value="640" />
+                      <output id="widthValue" class="num" for="widthRange">640 px</output>
+                    </div>
                   </div>
                 </div>
-                <p class="note" id="privacyNote">On-device: frames stay in this tab.</p>
-              </div>
-            </details>
-
-            <div class="group">
+              </details>
+            </div>
+            <section id="offlineSettings"></section>
+            <div class="group test-feed">
               <button class="button button-quiet" type="button" data-action="source.synthetic">Open synthetic test feed</button>
             </div>
           </section>
 
           <!-- Studio -->
           <section class="panel" role="tabpanel" id="panel-studio" aria-labelledby="tab-studio" hidden>
-            <div class="group"><button class="button" type="button" data-action="studio.goInvisible">Go invisible</button></div>
+            <div class="group studio-presets">
+              <div class="segmented looks" role="group" aria-label="Looks">
+                <button type="button" data-look="plain" aria-pressed="false">Plain</button>
+                <button type="button" data-look="call" aria-pressed="false">Call</button>
+                <button type="button" data-look="booth" aria-pressed="false">Booth</button>
+              </div>
+              <button class="button" type="button" data-action="studio.goInvisible">Go invisible</button>
+            </div>
             <p class="lede" id="studioNote">The studio changes the outgoing picture: the clean feed, recordings, and the virtual camera.</p>
 
             <div class="group">

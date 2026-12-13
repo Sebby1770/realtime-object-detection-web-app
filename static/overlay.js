@@ -10,7 +10,7 @@ export { colorForLabel, alphaColor };
 
 export const ROI_COLORS = ["#ecd040", "#22a9c9", "#da6db1"];
 const PRIVACY_LABELS = new Set(["person"]);
-const LABEL_FONT = '600 12.5px "Saira", ui-sans-serif, system-ui, sans-serif';
+const LABEL_FONT = '650 13px system-ui, sans-serif';
 
 export function letterbox(containerWidth, containerHeight, contentWidth, contentHeight) {
   if (contentWidth <= 0 || contentHeight <= 0) {
@@ -186,12 +186,10 @@ export function placeTag(width, height, box, bounds, placed = []) {
 }
 
 function drawTag(context, text, x, y, color, bounds, placed) {
-  context.font = LABEL_FONT;
-  if ("fontStretch" in context) {
-    context.fontStretch = "semi-condensed";
-  }
-  const width = Math.ceil(context.measureText(text).width) + 12;
-  const height = 20;
+  const compact = bounds.width < 520;
+  context.font = compact ? "600 10px system-ui, sans-serif" : LABEL_FONT;
+  const width = Math.ceil(context.measureText(text).width) + (compact ? 10 : 16);
+  const height = compact ? 17 : 24;
   const spot = placeTag(width, height, { x, y }, bounds, placed);
   placed?.push(spot);
   const left = spot.x;
@@ -201,10 +199,7 @@ function drawTag(context, text, x, y, color, bounds, placed) {
   context.fill();
   context.fillStyle = inkFor(color);
   context.textBaseline = "middle";
-  context.fillText(text, left + 6, top + height / 2 + 0.5);
-  if ("fontStretch" in context) {
-    context.fontStretch = "normal";
-  }
+  context.fillText(text, left + (compact ? 5 : 8), top + height / 2);
 }
 
 // Keep redaction independent of class filters, fading and motion smoothing.
@@ -249,7 +244,9 @@ function drawDetection(context, detection, fitted, options, alpha, labelled) {
   }
 
   context.strokeStyle = color;
-  context.lineWidth = 2;
+  context.lineWidth = fitted.width < 520 ? 1.5 : 2;
+  context.shadowColor = "rgba(0,0,0,.3)";
+  context.shadowBlur = 2;
   if (options.cornerBoxes) {
     context.lineWidth = 2.5;
     drawCornerBox(context, mapped.x, mapped.y, mapped.width, mapped.height);
@@ -268,7 +265,8 @@ function drawLabel(context, detection, fitted, alpha, placed) {
     return;
   }
   const id = detection.track_id != null ? `${detection.track_id} ` : "";
-  const text = `${id}${detection.label} ${Math.round(detection.confidence * 100)}%`;
+  const label = detection.label.charAt(0).toUpperCase() + detection.label.slice(1);
+  const text = `${id}${label}  ${Math.round(detection.confidence * 100)}%`;
   context.save();
   context.globalAlpha = Math.max(0, Math.min(1, alpha));
   drawTag(context, text, mapped.x, mapped.y, colorForLabel(detection.label), fitted, placed);
@@ -331,13 +329,15 @@ export function drawOverlay({
   const zones = roiPreview ? [...rois, roiPreview] : rois;
   drawZones(context, fitted, zones, roiPreview ? rois.length : -1, zoneCounts);
 
-  if (options.ghostMode) {
+  if (options.ghostMode && options.showBoxes !== false) {
     for (const ghost of ghosts) {
       drawDetection(context, ghost, fitted, { ...options, privacyMode: false }, options.ghostOpacity ?? 0.28, false);
     }
   }
-  for (const item of items) {
-    drawDetection(context, item, fitted, options, item.alpha ?? 1, !item.leaving);
+  if (options.showBoxes !== false) {
+    for (const item of items) {
+      drawDetection(context, item, fitted, options, item.alpha ?? 1, !item.leaving);
+    }
   }
   if (options.showLabels) {
     // Most confident first, so the strongest labels win the clearest spots.

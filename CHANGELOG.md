@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Explore a street scene with saved detections before starting the camera or loading a model.
+- Select a result to highlight it, adjust confidence and switch boxes and labels independently.
+- Use the new dark theme, sample gallery, mobile navigation and review timeline. Existing theme choices are preserved.
+- Disable exports while a new sample loads so a previous frame cannot be saved by mistake.
+
 ## 4.0.0 — 2026-12-12
 
 - Open the prepared review with `python3 -m app --demo` or build a portable meeting kit.
