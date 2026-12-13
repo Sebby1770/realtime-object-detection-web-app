@@ -1,0 +1,64 @@
+{
+  "hardware": "Apple M4 Pro",
+  "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "python": "3.13.5",
+  "startup": {
+    "state": "ready",
+    "loaded": true,
+    "mock": false,
+    "error": null,
+    "warmup_ms": 8797.37,
+    "prediction_ms": 2766.26,
+    "name": "yolov8n.pt",
+    "ready": true
+  },
+  "imageSize": 640,
+  "confidence": 0.35,
+  "images": [
+    {
+      "sample": "desk",
+      "sha256": "cde1d8a064ac158a00405e96219c33ff7c5be669841b1e9cb258d5cce8c10a61",
+      "inference_ms": 89.72,
+      "counts": {
+        "mouse": 1,
+        "laptop": 1,
+        "cup": 1,
+        "potted plant": 1,
+        "keyboard": 1,
+        "book": 1,
+        "cell phone": 1,
+        "dining table": 1
+      }
+    },
+    {
+      "sample": "kitchen",
+      "sha256": "da743b71bf9e5d8f65c77b894fb5966e09b0c6b401b9f6c1c53d3f9e34397fa8",
+      "inference_ms": 103.03,
+      "counts": {
+        "fork": 1,
+        "cup": 1,
+        "chair": 1,
+        "bottle": 1,
+        "apple": 4,
+        "bowl": 1,
+        "dining table": 1,
+        "spoon": 1
+      }
+    },
+    {
+      "sample": "street",
+      "sha256": "9eb0a463696fd5ad2b6b89563ad9959038ae8db79c307656227b15ed0cc302a7",
+      "inference_ms": 66.55,
+      "counts": {
+        "fire hydrant": 1,
+        "bicycle": 1,
+        "car": 3,
+        "person": 1,
+        "traffic light": 4
+      }
+    }
+  ],
+  "version": "yolov8n.pt \u00b7 ultralytics 8.4.228",
+  "modelHash": "f59b3d833e2ff32e194b5bb8e08d211dc7c5bdf144b90d2c8412c47ccfc83b36",
+  "delegate": "cpu"
+}

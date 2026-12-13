@@ -1,0 +1,207 @@
+{
+  "chrome": "158.0.8127.108",
+  "detector": "scripted",
+  "cycles": [
+    {
+      "cycle": 1,
+      "targetSec": 2,
+      "previewTimeUs": 2000000,
+      "opens": 2,
+      "releases": 2,
+      "workerStarts": 1,
+      "workerStops": 1,
+      "disposed": 2
+    },
+    {
+      "cycle": 2,
+      "targetSec": 3,
+      "previewTimeUs": 3000000,
+      "opens": 4,
+      "releases": 4,
+      "workerStarts": 2,
+      "workerStops": 2,
+      "disposed": 2
+    },
+    {
+      "cycle": 3,
+      "targetSec": 4,
+      "previewTimeUs": 4000000,
+      "opens": 6,
+      "releases": 6,
+      "workerStarts": 3,
+      "workerStops": 3,
+      "disposed": 2
+    },
+    {
+      "cycle": 4,
+      "targetSec": 5,
+      "previewTimeUs": 5000000,
+      "opens": 8,
+      "releases": 8,
+      "workerStarts": 4,
+      "workerStops": 4,
+      "disposed": 2
+    },
+    {
+      "cycle": 5,
+      "targetSec": 6,
+      "previewTimeUs": 6000000,
+      "opens": 10,
+      "releases": 10,
+      "workerStarts": 5,
+      "workerStops": 5,
+      "disposed": 2
+    },
+    {
+      "cycle": 6,
+      "targetSec": 7,
+      "previewTimeUs": 7000000,
+      "opens": 12,
+      "releases": 12,
+      "workerStarts": 6,
+      "workerStops": 6,
+      "disposed": 2
+    },
+    {
+      "cycle": 7,
+      "targetSec": 8,
+      "previewTimeUs": 8000000,
+      "opens": 14,
+      "releases": 14,
+      "workerStarts": 7,
+      "workerStops": 7,
+      "disposed": 2
+    },
+    {
+      "cycle": 8,
+      "targetSec": 9,
+      "previewTimeUs": 9000000,
+      "opens": 16,
+      "releases": 16,
+      "workerStarts": 8,
+      "workerStops": 8,
+      "disposed": 2
+    },
+    {
+      "cycle": 9,
+      "targetSec": 10,
+      "previewTimeUs": 10000000,
+      "opens": 18,
+      "releases": 18,
+      "workerStarts": 9,
+      "workerStops": 9,
+      "disposed": 2
+    },
+    {
+      "cycle": 10,
+      "targetSec": 11,
+      "previewTimeUs": 11000000,
+      "opens": 20,
+      "releases": 20,
+      "workerStarts": 10,
+      "workerStops": 10,
+      "disposed": 2
+    },
+    {
+      "cycle": 11,
+      "targetSec": 12,
+      "previewTimeUs": 12000000,
+      "opens": 22,
+      "releases": 22,
+      "workerStarts": 11,
+      "workerStops": 11,
+      "disposed": 2
+    },
+    {
+      "cycle": 12,
+      "targetSec": 13,
+      "previewTimeUs": 13000000,
+      "opens": 24,
+      "releases": 24,
+      "workerStarts": 12,
+      "workerStops": 12,
+      "disposed": 2
+    },
+    {
+      "cycle": 13,
+      "targetSec": 14,
+      "previewTimeUs": 14000000,
+      "opens": 26,
+      "releases": 26,
+      "workerStarts": 13,
+      "workerStops": 13,
+      "disposed": 2
+    },
+    {
+      "cycle": 14,
+      "targetSec": 15,
+      "previewTimeUs": 15000000,
+      "opens": 28,
+      "releases": 28,
+      "workerStarts": 14,
+      "workerStops": 14,
+      "disposed": 2
+    },
+    {
+      "cycle": 15,
+      "targetSec": 16,
+      "previewTimeUs": 16000000,
+      "opens": 30,
+      "releases": 30,
+      "workerStarts": 15,
+      "workerStops": 15,
+      "disposed": 2
+    },
+    {
+      "cycle": 16,
+      "targetSec": 1,
+      "previewTimeUs": 1000000,
+      "opens": 32,
+      "releases": 32,
+      "workerStarts": 16,
+      "workerStops": 16,
+      "disposed": 2
+    },
+    {
+      "cycle": 17,
+      "targetSec": 2,
+      "previewTimeUs": 2000000,
+      "opens": 34,
+      "releases": 34,
+      "workerStarts": 17,
+      "workerStops": 17,
+      "disposed": 2
+    },
+    {
+      "cycle": 18,
+      "targetSec": 3,
+      "previewTimeUs": 3000000,
+      "opens": 36,
+      "releases": 36,
+      "workerStarts": 18,
+      "workerStops": 18,
+      "disposed": 2
+    },
+    {
+      "cycle": 19,
+      "targetSec": 4,
+      "previewTimeUs": 4000000,
+      "opens": 38,
+      "releases": 38,
+      "workerStarts": 19,
+      "workerStops": 19,
+      "disposed": 2
+    },
+    {
+      "cycle": 20,
+      "targetSec": 5,
+      "previewTimeUs": 5000000,
+      "opens": 40,
+      "releases": 40,
+      "workerStarts": 20,
+      "workerStops": 20,
+      "disposed": 2
+    }
+  ],
+  "errors": []
+}

@@ -1,7 +1,7 @@
 [project]
 name = "realtime-object-detection-web-app"
-version = "2.1.0"
-description = "Dual-runtime realtime object detection: FastAPI + YOLOv8 or in-browser coco-ssd."
+version = "4.0.0"
+description = "Review local recordings and live object detections with browser inference or optional FastAPI and YOLOv8."
 readme = "README.md"
 license = { text = "MIT" }
 authors = [{ name = "Sebastian Forbes" }]
@@ -10,3 +10,10 @@ requires-python = ">=3.11"
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

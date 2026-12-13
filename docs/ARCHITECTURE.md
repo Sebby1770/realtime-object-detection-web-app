@@ -1,39 +1,24 @@
-# Real-Time Object Detection — Structural Upgrade Plan (v2.0)
+# Architecture (v4.0)
 
-Written against local `codex/security-hardening` (v1.6.0). GitHub `main` is still the original v1.0 commit. v2.0 lands **on `main`**.
-
-## 1. What this product is
-
-A live object detector: webcam (or demo feed) in the browser, boxes on a canvas, class counts, ROI alerts, privacy cloak, snapshots. The v1.x stack is FastAPI + WebSocket JPEGs + YOLOv8n + OpenCV. That is the high-accuracy self-host path.
-
-GitHub Pages cannot run Python, OpenCV, Ultralytics, or WebSockets. A Pages “website” that only shows a dead UI is a lie. v2.0 therefore has **two inference runtimes** that speak the same detection JSON.
-
-## 2. Current architecture (v1.6)
+Realtime Detection is one page that runs in two places. GitHub Pages serves it as static files and detection runs in the tab. The local FastAPI server serves the same `index.html` and adds YOLOv8, the virtual camera bridge, and the copilot. There is no build step: the browser loads ES modules from `static/` directly.
 
 ```
-getUserMedia → JPEG frames ──WS /ws/detect──► OpenCV decode → YOLOv8 → SimpleTracker
-                                    ▲
-REST /api/detect[ /batch] ──────────┘
+                 ┌──────────────── browser tab ────────────────┐
+ camera / file  ─┤ capture canvas ─┬─► browser engine ──────────┤─► detection JSON ─► monitor, zones, session, diary
+ synthetic feed  │                 │   (MediaPipe / TF.js)      │
+                 │                 └─► WebSocket ───────────────┼──► FastAPI /ws/detect ─► YOLOv8 + tracker
+                 │ studio canvas ◄── person mask / box mask     │
+                 │      │                                       │
+                 │      ├─► clean-feed window (BroadcastChannel)│
+                 │      ├─► MediaRecorder (WebM / MP4)          │
+                 │      └─► POST /api/virtualcam/frame ─────────┼──► pyvirtualcam / MJPEG
+                 │ copilot panel ── POST /api/copilot/stream ───┼──► xAI / OpenAI / Anthropic (SSE relay)
+                 └──────────────────────────────────────────────┘
 ```
 
-Frontend is a 1,366-line `static/app.js` plus a sidebar that dumps ~25 controls above the video on mobile. Known defects:
+## The detection JSON
 
-- ROI draw handlers sit on `#overlay { pointer-events: none }` and the heatmap canvas is stacked above it — **ROI drawing does not work**.
-- WebSocket `config_ack` is treated as a detections payload and **clears live boxes**.
-- Privacy cloak blurs the overlay only; JPEGs still leave the machine.
-- ROI alerts fire every in-zone frame (sound/filmstrip spam).
-- `config_ack` / `JSON.parse` unguarded; REST uploads unbounded.
-- README describes v1.0. No CI, no LICENSE, no Pages.
-
-## 3. Target architecture (v2.0)
-
-```
-                    ┌── server  → FastAPI /ws/detect + YOLOv8n     (local)
-UI ── runtime ──────┤
-                    └── browser → TF.js coco-ssd + JS tracker      (GitHub Pages)
-```
-
-Both runtimes emit:
+Every engine produces the same payload, so nothing downstream knows or cares which one ran.
 
 ```json
 {
@@ -41,144 +26,151 @@ Both runtimes emit:
   "frame_width": 640,
   "frame_height": 360,
   "confidence_threshold": 0.35,
-  "class_counts": { "person": 1 },
+  "class_counts": { "person": 1, "cup": 1 },
   "detections": [
     {
       "label": "person",
       "confidence": 0.91,
-      "box": { "x": 10, "y": 20, "width": 80, "height": 200 },
+      "box": { "x": 104.5, "y": 28.8, "width": 83.2, "height": 201.6 },
       "track_id": 1,
-      "trail": [{ "x": 50, "y": 120 }]
+      "trail": [{ "x": 146.1, "y": 129.6 }],
+      "velocity": { "x": 1.5, "y": 0 },
+      "hits": 4
     }
   ],
-  "latency_ms": 42.1,
-  "session": { "frames_processed": 1, "detections_total": 1, "classes_seen": ["person"], "roi_alerts": 0, "average_latency_ms": 42.1 }
+  "latency_ms": 12.4,
+  "inference_ms": 9.8,
+  "frame_id": 41,
+  "session": { "frames_processed": 41, "detections_total": 96, "classes_seen": ["cup", "person"], "roi_alerts": 0, "average_latency_ms": 11.9 }
 }
 ```
 
-The overlay, heatmap, radar, ROI, sonification, filmstrip, and history **do not care** which runtime produced the boxes.
+`frame_id` is only sent by the server. The browser adds `rtt_ms`, the round trip it measured, to server payloads.
 
-### 3.1 Runtime selection
+## Frontend modules (`static/`)
 
-1. On boot, `GET /health` (relative). If it returns `{ status: "ok" }`, default to **server** (YOLOv8).
-2. Otherwise default to **browser** (coco-ssd). GitHub Pages always takes this path.
-3. A visible mode badge: `YOLOv8 · server` or `COCO-SSD · in-browser`. User can switch.
-4. In browser mode, frames **never leave the tab**. Privacy cloak is then actually private. Copy must say so.
-5. In server mode, privacy cloak is labeled “overlay only — frames are still sent to the local model.” Optionally (P1) blur people on the capture canvas **before** JPEG encode when cloak is on.
-
-### 3.2 Module split
-
-| File | Responsibility |
+| Module | Job |
 |---|---|
-| `index.html` | Shell, moved to **repo root** so Pages and FastAPI share one document with relative `static/` URLs |
-| `static/app.js` | Orchestrator: camera, loop, settings, wiring |
-| `static/runtime-server.js` | WebSocket client, origin/reconnect backoff, config messages |
-| `static/runtime-browser.js` | Lazy-load TF.js + coco-ssd from jsDelivr, map bbox → detection JSON |
-| `static/tracker.js` | JS port of `SimpleTracker` + short TTL so IDs survive one missed frame |
-| `static/overlay.js` | Boxes, trails, ghosts, heatmap, radar, density, ROI geometry |
-| `static/audio.js` | **One** AudioContext, master gain, spatial pings, sonify chords |
-| `static/styles.css` | Video-first layout, collapsible control groups, complete light theme |
+| `app.js` | Orchestrator: sources, the detection loop, the render loop, zones, studio wiring, session views, commands and shortcuts |
+| `review/workspace.js` | Recording review, live events, decisions and evidence previews |
+| `review/indexer.js`, `review/inference-worker.js` | Source fingerprint, sample timing, bounded worker inference, cancellation and profiling |
+| `review/rules.js`, `review/evidence.js` | Derive visits and gaps from observations, compare revisions and validate evidence |
+| `review/clip.js` | Silent, bounded media excerpts with preview, explicit save and resource cleanup |
+| `review/storage.js` | Optional local IndexedDB checkpoints, expiry, deletion and resume |
+| `offline.js`, `offline-assets.js`, `../sw.js` | Verified, opt-in offline package, update and removal |
+| `local-video.js` | Loads a playable local clip and releases its object URL when the source closes |
+| `ui/preview.js` | Pairs each gallery image with saved predictions and checks the source request before displaying either. Prepared scenes stay out of session history. |
+| `ui/objects.js`, `ui/tour.js` | Map still-image boxes to clipped source pixels, resolve overlapping hits and animate the tour from the current photo. |
+| `ui/collection.js` | Retain up to 12 downscaled crops in tab memory. Export individual PNGs and a contact sheet without filenames. Clear pixels on privacy activation or page exit. |
+| `ui/compare.js` | Apply a CSS divider to the visual overlay. Exports retain the full overlay. Switching sources, drawing zones or enabling privacy removes the clip. |
+| `image-review.js`, `ui/image-review.js` | Serial image queue, cancellation, per-file results, thumbnail selection and JSON export |
+| `core/dom.js` | `h()` element builder (text nodes only, never `innerHTML`), downloads, time stamps |
+| `core/settings.js` | Validated, versioned settings store. Migrates 2.x settings. Pure, with injected storage |
+| `engines/registry.js` | The engine list, browser default (EfficientDet-Lite0), and fallback (COCO-SSD Lite) |
+| `engines/mediapipe.js` | MediaPipe Tasks Vision: EfficientDet detectors and the selfie segmenter. GPU, then CPU. Band coverage for mask trust |
+| `engines/cocossd.js` | TensorFlow.js COCO-SSD Lite |
+| `runtime-browser.js` | Runs a browser engine and returns detection JSON, with the JS tracker and session numbers |
+| `runtime-server.js` | WebSocket client: reconnect with backoff, a reply watchdog, and quiet handling of `throttled` |
+| `tracker.js` | IoU tracker with constant-velocity prediction and global greedy matching, the same algorithm as `app/tracker.py` |
+| `glide.js` | Eases boxes between detections and fades out boxes that leave. Pure |
+| `overlay.js` | Monitor drawing: frame lines, zones, boxes, trails, collision-free label tags, the heatmap, and the Session charts |
+| `colors.js` | ColorChecker class palette and contrast-checked label ink. Pure |
+| `studio.js` | Effects through a mask compositor (person mask or box mask), room-fill inpainting, plate learning, photo strip, and app guides |
+| `copilot.js`, `sse.js`, `markdown.js` | Copilot panel, SSE reader, and safe Markdown (parsed to an AST and built with text nodes) |
+| `ui/tabs.js`, `ui/palette.js`, `ui/toast.js` | ARIA tabs, command palette and shortcut sheet, and toasts |
+| `scene-diary.js`, `audio.js` | Arrival and departure lines; one shared AudioContext for chimes, panning, and notes |
+| `studio.html`, `clean-feed.js`, `clean-feed.css` | The clean-feed window |
 
-No Lucide CDN. Inline SVG in buttons.
+### Recording review
 
-### 3.3 Path rules
+The indexer reads a local recording through a temporary object URL. Each slot stores a requested time, a presentation timestamp when available, a status and any detections. Only one inference request is active at a time. MediaPipe runs in a worker where supported, with a main-thread fallback. Server analysis uses the explicitly selected relay. A failed local detector never initiates a server upload.
 
-`index.html` at repo root:
+The rule evaluator consumes stored observations. Changing the rule reuses the existing index. Gaps, failed samples and occlusion are explicit so a reviewer can distinguish them from a covered sample with no matching objects. Evidence can be checked against a relinked source fingerprint. Opt-in checkpoints store the index in IndexedDB for seven days by default. See the [benchmark](BENCHMARK.md) for the fixture, scoring method and limitations.
 
-```html
-<link rel="stylesheet" href="static/styles.css" />
-<script type="module" src="static/app.js"></script>
-```
+Each observation is associated with a source generation and run. The indexed overlay reads one slot at a time and snaps to its recorded boxes. It clears accumulated heat when seeking in the index. The person-mask input is taken before the display filter. Filtered labels and detection JSON describe only the selected objects. An unsupported canvas blur uses an opaque fill. Neither option can cover a person the detector missed.
 
-FastAPI `GET /` serves that file; `/static` remains `StaticFiles`. GitHub Pages publishes the repo (or `index.html` + `static/`). Relative URLs work at `/` and at `/realtime-object-detection-web-app/`.
+For a file of at most 8 MiB the source fingerprint is a plain SHA-256 digest. For larger files the `sha256-tree-8m:` digest covers the UTF-8 header `sha256-tree-8m:<byte length>:` followed by the raw SHA-256 digest of each consecutive 8 MiB chunk. This bounds memory usage and ties checkpoints to the whole file. The fingerprint is a content check, without an author signature.
 
-## 4. Product structure
+A transaction writes the run manifest and new IndexedDB chunks together. Checkpoints are spaced 25 observations apart. The report schema `realtime-detection/review@1` stores observations, rules and reviewer changes separately. A portable rule uses `realtime-detection/rule@1`. Imports discard supplied derived events and rebuild the result. Decisions must match the visit and rule revision to apply. [Review guide](REVIEW.md) explains export limits and retention.
 
-Video is the product. Controls are grouped, collapsed by default except Capture + Model.
+### Live loops
 
-```
-┌──────────────────────────────────────────┬──────────────────┐
-│ Stage (video + overlay + heatmap)        │ Capture          │
-│ Demo-feed badge when fallback is active  │ Model / classes  │
-│ Mode badge                               │ Overlay          │
-│                                          │ Zones            │
-│                                          │ Privacy / audio  │
-│                                          │ Session          │
-└──────────────────────────────────────────┴──────────────────┘
-```
+- **Detection loop** (`tick`): runs at the chosen detections per second. It draws the source into the capture canvas at the processing width, then either runs the browser engine or sends a JPEG over the WebSocket (one frame in flight at a time). Stills run once per change. A paused video runs once after a seek or an inference setting change. Reading independent photos leaves live tracks and session counters intact.
+- **Render loop** (`renderFrame`): runs on `requestAnimationFrame` while a source is attached. It composites the studio picture, steps the glide, draws the overlay and heatmap, and updates the tally. While an output (clean feed, recording, or virtual camera) is running, a 40 ms timer takes over if animation frames stop, which browsers do for covered windows.
 
-Mobile: stage first, accordion controls below — never `order: -1` dumping the sidebar on top.
+### Studio masks
 
-Class filter: searchable chip list, not an 80-row `<select multiple>`.
+`renderStudio` picks a mask each frame:
 
-`object-fit: contain` + letterbox box mapping (no stretched webcams).
+1. **Person mask**, when the effect targets people, the segmenter is ready, and every person box scores at least 0.18 coverage in each of three horizontal bands (mean at least 0.3). The selfie model is built for people near the camera; the band test catches far-off or side-on people whose head or back it misses.
+2. **Box mask** otherwise: feathered rounded rectangles at quarter resolution.
 
-## 5. Key decisions
+Both go through the same compositor. Invisible fills the person region from the learned plate where the room has been seen, and elsewhere from a push-pull fill of the room's colours. The plate learns only outside the mask and the target boxes, and only after the current source has detections, so it never learns what the person looks like.
 
-| Decision | Rationale |
+## Server (`app/`)
+
+| Module | Job |
 |---|---|
-| Dual runtime, same JSON | Pages must be a working detector. Server YOLO stays for local accuracy. |
-| coco-ssd not in-browser YOLOv8 | coco-ssd is the reliable CDN path (lite_mobilenet_v2, COCO 80). Exporting ONNX YOLOv8 is a follow-up. |
-| Merge `codex/security-hardening` into `main` | GitHub currently shows a 1-commit toy. |
-| Overlay hit-testing fix | ROI is advertised and broken. |
-| Ignore non-`detections` WS messages | `config_ack` wiping boxes is a live bug. |
-| Edge-triggered ROI alerts | Enter/exit + cooldown, not per-frame. |
-| One AudioContext | Per-event contexts click, leak, and hit browser limits. |
-| Do not commit `*.pt` | Ultralytics downloads weights on first local run. |
-| Browser mode = no network of frames | Makes the Pages demo privacy-honest. |
+| `main.py` | Routes, lifespan warm-up, `TrustedHostMiddleware`, a pure-ASGI security-header middleware (it never buffers SSE or MJPEG), the WebSocket protocol, and copilot request limits |
+| `detector.py` | YOLOv8 loading (`ModelUnavailable` with a clear message), `MockModel`, `model_status()`, `warmup()`, and `inference_ms` |
+| `tracker.py` | The tracker, line for line with `static/tracker.js`. `tests/fixtures/tracker_cases.json` holds them to the same IDs |
+| `copilot.py` | Provider-neutral raw HTTP: request shapes, image parts, model validation, SSE parsing for Chat Completions, Responses, and Messages, error mapping, and redaction |
+| `virtualcam.py` | Latest-frame bridge for pyvirtualcam and the MJPEG feed |
+| `__main__.py` | `python -m app [--host] [--port] [--reload] [--mock]` |
 
-## 6. Workstreams
+### Model readiness
 
-### W1 — Correctness (keep v1.6 features actually working)
+`GET /health` reports service availability independently from `model.ready`. A metadata lookup can establish `loaded`. Startup decodes the bundled desk photograph and runs YOLO at the configured input size. Only a successful timed prediction qualifies a real model. The simulated detector reports `mock: true` and `ready: false`. With `YOLO_WARMUP=0`, the first detection can qualify the model.
 
-- Overlay `pointer-events: auto` while drawing; heatmap under overlay.
-- Branch WS on `type`; never apply `config_ack` as boxes; try/catch `JSON.parse`.
-- Clamp confidence `[0.05, 0.95]`.
-- Debounce ROI alerts; call `record_roi_alert` and include in session JSON.
-- Upload size/type limits on `/api/detect*`.
-- Explicit “Demo feed” badge; camera permission timeout 8s, not silent 2.5s.
-- Tracker TTL (~8 missed frames) in Python and JS.
+`model.state` distinguishes `idle`, `loading`, `loaded`, `warming`, `ready`, `mock`, `failed`, and `timeout`. `prediction_ms` measures the prediction call. `warmup_ms` includes startup decoding and loading. The default job deadline is 30 seconds, adjustable with `YOLO_TIMEOUT_SECONDS`. A timed-out native call keeps its single execution slot until it exits. Its late result cannot qualify YOLO or mutate the tracker. Restart the process if the native call never returns.
 
-### W2 — Browser runtime + Pages
+The [qualification run](yolo-qualification.json) records one real CPU startup on an Apple M4 Pro with local YOLOv8n weights and one subsequent prediction per bundled photograph. Reproduce it with `python scripts/qualify_yolo.py` after installing the server dependencies. Ultralytics may download its default weights on first use. To use local weights, set `YOLO_MODEL` to the checkpoint path. Each detection response reports the runtime version, delegate and checkpoint SHA-256 when the weights are readable. Mock results identify themselves in both the version and delegate fields. These timings describe a single run and do not estimate steady-state throughput.
 
-- `static/runtime-browser.js` lazy-loads TF.js 4.22 and coco-ssd 2.2.3 from jsDelivr.
-- JS tracker + session stats.
-- Image upload in browser mode runs coco-ssd on an `Image` / canvas (no REST).
-- `.github/workflows/pages.yml` + CI pytest with mocked YOLO.
-- MIT LICENSE, rewritten README.
+### WebSocket protocol
 
-### W3 — UI
+An optional `{"type":"frame_meta","id":42}` immediately preceding a binary JPEG assigns its reply a client-selected `frame_id`. IDs are nonnegative safe integers. A rejection also consumes the ID. Other clients continue to receive server sequence numbers. The client also sends configuration messages, zone alerts and `{"type":"reset_tracks"}`. Resetting the tracker after a seek preserves the open connection’s filters and session totals.
 
-- Collapsible groups, video-first, contain-fit, searchable classes.
-- Keyboard: `Space` pause, `S` snapshot, `Esc` stop drawing.
-- Light theme tokens cover body/charts/radar.
-- Reduced-motion: skip sonify and ghost trails.
+Server replies include `detections`, `config_ack`, `roi_alert_ack`, `throttled`, `dropped`, and `error`. A failed model reports `code: "model_unavailable"`.
 
-### W4 — Tests
+### Copilot stream
 
-- Existing detector tests updated to version `2.0.0`.
-- WS `config` does not emit a detections-shaped payload.
-- Tracker TTL: ID survives one unmatched frame.
-- REST reject empty / oversized.
-- Optional: tiny JS tests for tracker IoU if Node can import `static/tracker.js`.
+`POST /api/copilot/stream` takes `{provider, apiKey, model?, messages, image?}`. It validates everything first, returning JSON 4xx on failure, then streams:
 
-## 7. Out of scope
+```
+event: delta
+data: {"text": "On the desk I can see "}
 
-- GPU / TensorRT
-- ByteTrack
-- Auth
-- Recording to WebM
-- Hosted YOLO API (would need a server; Pages cannot be that server)
+event: done
+data: {"provider": "anthropic", "model": "claude-opus-5-5", "label": "Claude", "stop_reason": "end_turn"}
+```
 
-## 8. Verification
+A stream always ends with exactly one `done` or one `error` (`{"status", "message"}`). Provider HTTP errors arrive as `error` events with the mapped status.
 
-- `pytest` green with mocked YOLO (no network, no weight download in CI).
-- Local: `uvicorn app.main:app` → camera or demo → boxes, ROI draw, pause, snapshot.
-- With backend down / on Pages: coco-ssd loads, camera works, boxes render, frames stay local.
-- GitHub `main` contains v2.0, not v1.0.
+## Offline installation
 
-## 9. Version
+To refresh the four saved scene files, run `python3 scripts/build_preview.py` with Python Playwright, installed Chrome and network access. The generator runs EfficientDet-Lite0 on each source JPEG, checks the downloaded model hash and records both hashes in the adjacent JSON file. Use `--scenes desk street` to regenerate a subset. The staged Pages test checks the saved data against the image and pinned model.
 
-- Application **2.0.0**
-- Default local model still `yolov8n.pt`
-- Default Pages model `coco-ssd lite_mobilenet_v2`
+Run `node scripts/offline-manifest.mjs` after changing the shell and commit the updated manifest. Pages runs the same command with `--check` before publishing. The manifest lists the size and SHA-256 of each local asset. Its revision also includes the service worker. `static/offline-assets.js` pins the Lite0 model and MediaPipe runtime, including SIMD, non-SIMD and module builds. Update the version and all corresponding hashes together when upgrading the runtime.
+
+**Install offline** downloads the shell and runtime into a new cache under the deployment scope. A Web Lock serializes updates across tabs. The installer checks each file before storing it, then swaps one active-cache pointer. Cancelling or failing verification preserves the last complete generation. The next install removes any abandoned staging caches. **Remove** unregisters the worker and deletes the deployment’s caches. Browser storage eviction or manually clearing site data can remove offline access.
+
+The service worker serves the pinned runtime from the installed cache. Online navigation loads current site files so the user can see available updates. Disconnected navigation restores the installed shell. The worker never caches recordings, API responses or copilot payloads. Other detectors and the studio segmenter need separate downloads.
+
+## Security model
+
+- **Content-Security-Policy** in `index.html` and `studio.html`. Scripts load from `'self'` and jsDelivr. `'unsafe-eval'` is there for TensorFlow.js, which builds functions from strings, and `'wasm-unsafe-eval'` for MediaPipe. Connections go to `'self'`, jsDelivr, and `storage.googleapis.com`, which carries the model files; that also blocks MediaPipe's usage logging. No inline scripts, `object-src 'none'`, and `form-action 'none'`.
+- **Local server**: a `Host` allowlist (DNS rebinding), the origin allowlist on the WebSocket, `nosniff`, `no-referrer`, `X-Frame-Options: DENY`, a Permissions-Policy, and COOP. JSON-only copilot endpoints (415) with a body cap (413) and two calls in flight (429).
+- **Copilot** removes old saved keys and standing attachment consent on startup. Keys and new messages remain in tab memory until reload. Previously saved text can be removed with Clear. The preview shows the relay host, provider, model, system instructions, current question and selected labels. Optional history starts unchecked for every send. A single captured JPEG is used for both preview and transport. Cancelling also consumes the still selection. The workspace blocks still attachments while privacy mode is enabled. The relay uses the key to authenticate to the selected provider and redacts it from provider errors.
+- Model output is rendered with text nodes only. Links must be `http(s)` and open with `noopener noreferrer`.
+
+## Verification
+
+The [disconnected request trace](offline-requests.json) records three covered samples on the GPU worker. Its four external asset URLs were satisfied by the installed runtime while the browser context was offline. There were no upload or API requests. The opt-in command below requires Chrome, FFmpeg, Python Playwright, pytest and network access for the initial pinned assets. It runs against a temporary Pages subdirectory. It cancels a download, installs the package, upgrades an outdated revision, rejects an altered update, disconnects, reloads, analyzes a freshly encoded file and removes the package. The trace records browser request events including cached URL lookups. Copilot tests intercept every send with a synthetic relay.
+
+```sh
+TEST_OFFLINE=1 OFFLINE_TRACE=/tmp/offline-requests.json python -m pytest -q tests/test_privacy_browser.py
+```
+
+- `pytest`: API, WebSocket, detector, mock model, tracker fixtures, security headers, and copilot request shapes and SSE parsing. No network, no weights.
+- `npm run test:js`: syntax-checks every module, then Node tests for the tracker (sharing the Python fixture), glide, colours and contrast, settings migration, Markdown safety, the SSE parser, palette scoring, label placement, and studio mask logic.
+- `npm run test:e2e` runs browser and simulated server projects. The [extended checks](REVIEW.md#reproduce-the-checks) cover the staged release, real inference, offline recovery and resource cleanup. The phone-sized tests use emulation.

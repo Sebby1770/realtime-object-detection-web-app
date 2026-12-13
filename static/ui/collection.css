@@ -1,0 +1,132 @@
+/* The collection holds object crops only in the current document. */
+.pin-dialog[open] {
+  --pin-gap: clamp(14px, 3vw, 24px);
+  display: flex;
+  flex-direction: column;
+  width: min(910px, 100% - 24px);
+  max-width: none;
+  max-height: min(90dvh, 900px);
+  padding: var(--pin-gap);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.pin-dialog::backdrop {
+  background: rgb(6 9 10 / .66);
+  backdrop-filter: blur(6px);
+}
+
+.pin-heading, .pin-actions, .pin-tools, .pin-caption h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pin-heading h2 {
+  font-size: clamp(18px, 3vw, 24px);
+  line-height: 1.15;
+  letter-spacing: -.035em;
+}
+
+.pin-count {
+  color: var(--accent);
+  font: 600 12px var(--mono);
+  white-space: nowrap;
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  padding: 5px 8px;
+  border-radius: 6px;
+}
+
+.pin-heading .icon-button { margin-left: auto; flex: none; }
+.pin-info, .pin-empty p, .pin-caption p, .pin-note {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.pin-info { margin: 6px 0 var(--pin-gap); }
+.pin-empty {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 44px 16px;
+  background: var(--ground);
+  border-radius: 10px;
+  border: 1px dashed var(--line);
+  text-align: center;
+}
+
+.pin-empty svg { width: 32px; height: 32px; color: var(--accent); }
+.pin-empty p { max-width: 40ch; }
+.pin-empty h3 { font-size: 18px; }
+.pin-cards {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 232px), 1fr));
+  min-height: 120px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+@media (min-width: 571px) {
+  .pin-cards:has(> :only-child) { grid-template-columns: minmax(0, 420px); justify-content: center; }
+  .pin-cards:has(> :nth-child(2):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.pin-card {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.pin-image {
+  background: var(--ground) radial-gradient(var(--line-soft) 1px, transparent 1px) center / 12px 12px;
+  aspect-ratio: 16 / 10;
+  position: relative;
+}
+
+.pin-image canvas {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  object-fit: contain;
+}
+
+.pin-caption { padding: 14px; min-width: 0; }
+.pin-caption h3 { font-size: 16px; margin-bottom: 5px; }
+.pin-caption h3::before {
+  content: "";
+  background: var(--pin-color);
+  width: 9px;
+  height: 9px;
+  flex: none;
+  border-radius: 50%;
+}
+
+.pin-caption strong { margin-left: auto; font: 600 14px var(--mono); }
+.pin-caption h3 span, .pin-caption p { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.pin-tools { justify-content: space-between; margin-top: 12px; gap: 4px; }
+.pin-tools .button { font-size: 13px; padding-inline: 8px; }
+.pin-remove { color: var(--ink-2); background: transparent; }
+.pin-danger, .pin-remove:hover, .pin-danger:hover { color: var(--danger); }
+.pin-danger { background: color-mix(in srgb, var(--danger) 12%, transparent); }
+.pin-note { margin: var(--pin-gap) 0 12px; }
+.pin-actions { justify-content: space-between; border-top: 1px solid var(--line-soft); padding-top: 14px; }
+.pin-actions .button { height: 40px; }
+.pin-dialog button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+@media (max-width: 570px) {
+  .pin-dialog[open] { max-height: calc(100dvh - 24px); }
+  .pin-dialog .pin-cards { display: flex; flex-direction: column; justify-content: flex-start; gap: 10px; }
+  .pin-card { flex-shrink: 0; display: grid; grid-template-columns: 30% 1fr; }
+  .pin-image { aspect-ratio: auto; }
+  .pin-caption { padding: 10px; }
+  .pin-caption h3 { font-size: 14px; }
+  .pin-tools .button, .pin-actions .button { font-size: 12px; padding-inline: 7px; min-height: 38px; }
+  .pin-tools .button svg { display: none; }
+  .pin-actions { flex-wrap: wrap-reverse; gap: 8px; }
+}
+
+@media (max-width: 365px) {
+  .pin-actions .button { flex: 1 0 100%; }
+  .pin-tools .button { padding-inline: 4px; }
+  .pin-heading { gap: 5px; }
+}
