@@ -11,7 +11,7 @@
       name="description"
       content="Index a video, measure time inside a zone and review uncertain events with on-device object detection."
     />
-    <meta name="theme-color" content="#101113" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#0c0e10" media="(prefers-color-scheme: dark)" />
     <meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme: light)" />
     <meta name="color-scheme" content="dark light" />
     <meta property="og:type" content="website" />
@@ -30,6 +30,10 @@
     <link rel="stylesheet" href="static/image-review.css?v=4.0.0" />
     <link rel="stylesheet" href="static/review/workspace.css?v=4.0.0" />
     <link rel="stylesheet" href="static/privacy.css?v=4.0.0" />
+    <link rel="stylesheet" href="static/ui/objects.css" />
+    <link rel="stylesheet" href="static/ui/compare.css" />
+    <link rel="stylesheet" href="static/ui/tour.css" />
+    <link rel="stylesheet" href="static/ui/collection.css" />
     <script type="module" src="static/app.js?v=4.0.0"></script>
   </head>
   <body>
@@ -37,7 +41,7 @@
     <div class="app" id="app">
       <header class="masthead">
         <a class="brand" href="./" aria-label="Realtime Detection home">
-          <span class="brand-mark"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M4 13V7q0-3 3-3h6m10 0h6q3 0 3 3v6m0 10v6q0 3-3 3h-6m-10 0H7q-3 0-3-3v-6" stroke-width="3.4"/><path d="m18 9 8 4.5v9L18 27l-8-4.5v-9L18 9Z" class="fill"/></svg></span>
+          <span class="brand-mark"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M12 3H7a4 4 0 0 0-4 4v5m21-9h5a4 4 0 0 1 4 4v5M3 24v5a4 4 0 0 0 4 4h5m21-9v5a4 4 0 0 1-4 4h-5" stroke-width="3"/><path d="M6 18c7-12 17-12 24 0-7 12-17 12-24 0Z" class="fill"/><circle cx="18" cy="18" r="4.5" fill="#101312" stroke="none"/></svg></span>
           <span class="wordmark">Realtime <span>Detection</span></span>
         </a>
         <div class="tabs" role="tablist" aria-label="Panels">
@@ -50,6 +54,7 @@
         </div>
         <span class="runtime-indicator"><i aria-hidden="true"></i><span id="runtimeLocation">Browser engine</span></span>
         <div class="masthead-actions">
+          <button id="collectionButton" type="button" aria-haspopup="dialog" title="Object collection"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M7 3h10M3 10a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM10 13h4"/></svg><span>Collection</span><b id="collectionCount" class="num">0</b></button>
           <button class="icon-button" id="paletteButton" type="button" aria-keyshortcuts="Meta+K Control+K" title="Commands (⌘K)">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3z" /></svg>
             <span class="visually-hidden">Open commands</span>
@@ -68,7 +73,7 @@
       <main>
         <div class="workspace-heading">
           <div>
-            <h1 id="workspaceTitle">Detection workspace</h1>
+            <h1 id="workspaceTitle">Object detection</h1>
             <p class="visually-hidden" id="workspaceLead">Drop images or a video onto the monitor, or start your camera.</p>
           </div>
           <div class="source-actions" role="group" aria-label="Open a source">
@@ -114,9 +119,13 @@
               <div class="slate" id="emptyState">
                 <img id="previewImage" fetchpriority="high" src="static/samples/boulevard.jpg" alt="Generated street scene with an orange car, a pedestrian and a dog." width="1672" height="941" />
                 <canvas id="previewOverlay" aria-hidden="true"></canvas>
-                <span class="preview-id"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 15l6-6 6 6 3-3 3 3M16 9h.01"/></svg>Sample image</span>
-                <span class="preview-size">1672 × 941</span>
+                <span class="preview-id"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 15l6-6 6 6 3-3 3 3M16 9h.01"/></svg><span id="sampleName">Boulevard</span><span class="sample-type">Sample</span></span>
+                <span class="preview-size" id="sampleSize">1672 × 941</span>
               </div>
+              <button type="button" id="tourButton" aria-haspopup="dialog" title="Play a guided tour of the detected objects" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M6 4a1.2 1.2 0 0 1 1.8-1l14 8a1.2 1.2 0 0 1 0 2l-14 8A1.2 1.2 0 0 1 6 20Z"/></svg>Object tour
+              </button>
+              <button type="button" id="inspectJump" hidden></button>
               <div class="drop-hint" aria-hidden="true">Drop to analyze</div>
             </div>
             <div class="video-transport" id="videoTransport" role="group" aria-label="Video playback" hidden>
@@ -139,6 +148,7 @@
             <div class="transport-group">
               <button type="button" class="tool-switch" id="overlayButton" title="Bounding boxes" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V4h4m8 0h4v4M4 16v4h4m8 0h4v-4M8 8h8v8H8z"/></svg>Boxes</button>
               <button type="button" class="tool-switch" id="quickLabels" title="Detection labels" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h9l9 9-8 8-10-10ZM8 8h.01"/></svg>Labels</button>
+              <button type="button" class="tool-switch" id="compareButton" aria-label="Compare" title="Compare original and detections (C)" aria-keyshortcuts="C" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M9 5H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4M15 5h4a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-4M18 9l-3 3m3 1-3 3"/></svg>Compare</button>
               <button class="button" id="pauseButton" type="button" data-action="detect.pause" disabled aria-keyshortcuts="Space">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" /></svg>
                 <span id="pauseLabel">Pause</span>
@@ -188,8 +198,8 @@
             </div>
           </div>
           <section class="sample-library" aria-labelledby="sampleHeading">
-            <div class="gallery-head"><h2 id="sampleHeading">Sample scenes</h2>
-              <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 14v5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5"/></svg>Drop media on the monitor</span>
+            <div class="gallery-head"><h2 id="sampleHeading">Scene library</h2>
+              <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 14v5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5"/></svg>Drag &amp; drop your own media</span>
             </div>
             <div class="sample-grid">
               <button class="scene-option" type="button" data-sample="boulevard" aria-pressed="true">
@@ -310,6 +320,7 @@
                 <p class="now-diary" id="diaryLatest" hidden></p>
               </div>
               <ol class="detection-list" id="detectionList" aria-label="Objects ordered by confidence"></ol>
+              <div class="object-detail" id="objectDetail" hidden></div>
               <span class="note" id="lastUpdated"></span>
               <p class="note prepared-note" id="previewInfo">Saved sample detections · EfficientDet-Lite0</p>
             </div>
@@ -328,6 +339,7 @@
                 <div class="field">
                   <label for="confidenceRange">Confidence threshold</label>
                   <div class="range">
+                    <div id="scoreScale" aria-hidden="true"></div>
                     <input id="confidenceRange" type="range" min="0.05" max="0.95" step="0.05" value="0.35" />
                     <output id="confidenceValue" class="num" for="confidenceRange">35%</output>
                   </div>
@@ -624,6 +636,27 @@
       </div>
       </main>
     </div>
+
+    <dialog class="sheet tour" id="objectTour" aria-labelledby="tourTitle">
+      <div class="tour-screen">
+        <canvas id="tourFrame" aria-hidden="true"></canvas>
+        <div class="tour-header">
+          <h2 id="tourTitle">Object tour</h2>
+          <span id="tourPosition" class="num"></span>
+          <button class="icon-button" type="button" aria-label="Close tour" id="tourClose"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+        </div>
+        <div id="tourProgress" aria-hidden="true"></div>
+      </div>
+      <div class="tour-tools">
+        <div role="status"><strong id="tourLabel"></strong><span id="tourConfidence" class="num"></span><span id="tourDimensions"></span></div>
+        <div class="tour-steps">
+          <button id="tourPrev" type="button" class="icon-button" aria-label="Previous object" aria-keyshortcuts="ArrowLeft"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+          <button id="tourPlay" type="button" class="icon-button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button>
+          <button id="tourNext" type="button" class="icon-button" aria-label="Next object" aria-keyshortcuts="ArrowRight"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+        </div>
+        <button class="button" type="button" id="tourPin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4Z"/></svg><span>Pin object</span></button>
+      </div>
+    </dialog>
 
     <dialog class="sheet" id="rvClipPreview" aria-labelledby="rvClipTitle">
       <h2 id="rvClipTitle">Selected visit</h2>

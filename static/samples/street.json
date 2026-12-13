@@ -1,0 +1,409 @@
+{
+  "engine": "efficientdet-lite0",
+  "width": 1100,
+  "height": 720,
+  "modelHash": "4b59100025bea1235a84c1038879a6cccc9f6c49f5e41144e91e74d99e780993",
+  "detections": [
+    {
+      "label": "car",
+      "confidence": 0.853515625,
+      "box": {
+        "x": 680,
+        "y": 297,
+        "width": 309,
+        "height": 216
+      }
+    },
+    {
+      "label": "bicycle",
+      "confidence": 0.76220703125,
+      "box": {
+        "x": 243,
+        "y": 367,
+        "width": 208,
+        "height": 223
+      }
+    },
+    {
+      "label": "person",
+      "confidence": 0.673828125,
+      "box": {
+        "x": 292,
+        "y": 234,
+        "width": 148,
+        "height": 264
+      }
+    },
+    {
+      "label": "traffic light",
+      "confidence": 0.599609375,
+      "box": {
+        "x": 986,
+        "y": 10,
+        "width": 79,
+        "height": 150
+      }
+    },
+    {
+      "label": "fire hydrant",
+      "confidence": 0.51123046875,
+      "box": {
+        "x": 950,
+        "y": 455,
+        "width": 87,
+        "height": 187
+      }
+    },
+    {
+      "label": "traffic light",
+      "confidence": 0.5048828125,
+      "box": {
+        "x": 792,
+        "y": 71,
+        "width": 30,
+        "height": 58
+      }
+    },
+    {
+      "label": "car",
+      "confidence": 0.302978515625,
+      "box": {
+        "x": 1064,
+        "y": 300,
+        "width": 30,
+        "height": 27
+      }
+    },
+    {
+      "label": "car",
+      "confidence": 0.2486572265625,
+      "box": {
+        "x": 1068,
+        "y": 292,
+        "width": 26,
+        "height": 16
+      }
+    },
+    {
+      "label": "car",
+      "confidence": 0.239990234375,
+      "box": {
+        "x": 1013,
+        "y": 293,
+        "width": 33,
+        "height": 14
+      }
+    },
+    {
+      "label": "car",
+      "confidence": 0.2303466796875,
+      "box": {
+        "x": 1039,
+        "y": 292,
+        "width": 34,
+        "height": 14
+      }
+    },
+    {
+      "label": "traffic light",
+      "confidence": 0.2208251953125,
+      "box": {
+        "x": 1008,
+        "y": 5,
+        "width": 48,
+        "height": 53
+      }
+    },
+    {
+      "label": "traffic light",
+      "confidence": 0.208984375,
+      "box": {
+        "x": 410,
+        "y": 207,
+        "width": 26,
+        "height": 42
+      }
+    },
+    {
+      "label": "car",
+      "confidence": 0.1915283203125,
+      "box": {
+        "x": 1049,
+        "y": 303,
+        "width": 26,
+        "height": 22
+      }
+    },
+    {
+      "label": "car",
+      "confidence": 0.1845703125,
+      "box": {
+        "x": 995,
+        "y": 294,
+        "width": 24,
+        "height": 12
+      }
+    },
+    {
+      "label": "traffic light",
+      "confidence": 0.1785888671875,
+      "box": {
+        "x": 521,
+        "y": 249,
+        "width": 21,
+        "height": 25
+      }
+    },
+    {
+      "label": "car",
+      "confidence": 0.1766357421875,
+      "box": {
+        "x": 1023,
+        "y": 303,
+        "width": 26,
+        "height": 20
+      }
+    },
+    {
+      "label": "person",
+      "confidence": 0.1702880859375,
+      "box": {
+        "x": 464,
+        "y": 304,
+        "width": 25,
+        "height": 29
+      }
+    },
+    {
+      "label": "traffic light",
+      "confidence": 0.1571044921875,
+      "box": {
+        "x": 515,
+        "y": 251,
+        "width": 15,
+        "height": 22
+      }
+    },
+    {
+      "label": "car",
+      "confidence": 0.138916015625,
+      "box": {
+        "x": 947,
+        "y": 294,
+        "width": 21,
+        "height": 13
+      }
+    },
+    {
+      "label": "person",
+      "confidence": 0.1368408203125,
+      "box": {
+        "x": 645,
+        "y": 299,
+        "width": 16,
+        "height": 26
+      }
+    },
+    {
+      "label": "person",
+      "confidence": 0.1318359375,
+      "box": {
+        "x": 672,
+        "y": 304,
+        "width": 14,
+        "height": 20
+      }
+    },
+    {
+      "label": "person",
+      "confidence": 0.1153564453125,
+      "box": {
+        "x": 698,
+        "y": 305,
+        "width": 15,
+        "height": 19
+      }
+    },
+    {
+      "label": "bench",
+      "confidence": 0.10968017578125,
+      "box": {
+        "x": 3,
+        "y": 325,
+        "width": 64,
+        "height": 39
+      }
+    },
+    {
+      "label": "traffic light",
+      "confidence": 0.10833740234375,
+      "box": {
+        "x": 1079,
+        "y": 233,
+        "width": 13,
+        "height": 16
+      }
+    },
+    {
+      "label": "fire hydrant",
+      "confidence": 0.108154296875,
+      "box": {
+        "x": 974,
+        "y": 461,
+        "width": 54,
+        "height": 85
+      }
+    },
+    {
+      "label": "car",
+      "confidence": 0.102783203125,
+      "box": {
+        "x": 992,
+        "y": 307,
+        "width": 25,
+        "height": 13
+      }
+    },
+    {
+      "label": "traffic light",
+      "confidence": 0.1019287109375,
+      "box": {
+        "x": 1058,
+        "y": 235,
+        "width": 13,
+        "height": 17
+      }
+    },
+    {
+      "label": "traffic light",
+      "confidence": 0.0999755859375,
+      "box": {
+        "x": 798,
+        "y": 78,
+        "width": 23,
+        "height": 19
+      }
+    },
+    {
+      "label": "person",
+      "confidence": 0.0963134765625,
+      "box": {
+        "x": 744,
+        "y": 272,
+        "width": 22,
+        "height": 33
+      }
+    },
+    {
+      "label": "person",
+      "confidence": 0.09564208984375,
+      "box": {
+        "x": 191,
+        "y": 307,
+        "width": 28,
+        "height": 49
+      }
+    },
+    {
+      "label": "traffic light",
+      "confidence": 0.09466552734375,
+      "box": {
+        "x": 786,
+        "y": 71,
+        "width": 19,
+        "height": 41
+      }
+    },
+    {
+      "label": "traffic light",
+      "confidence": 0.0863037109375,
+      "box": {
+        "x": 1006,
+        "y": 111,
+        "width": 54,
+        "height": 45
+      }
+    },
+    {
+      "label": "car",
+      "confidence": 0.08489990234375,
+      "box": {
+        "x": 271,
+        "y": 309,
+        "width": 28,
+        "height": 16
+      }
+    },
+    {
+      "label": "handbag",
+      "confidence": 0.08251953125,
+      "box": {
+        "x": 281,
+        "y": 380,
+        "width": 61,
+        "height": 57
+      }
+    },
+    {
+      "label": "car",
+      "confidence": 0.08148193359375,
+      "box": {
+        "x": 931,
+        "y": 306,
+        "width": 31,
+        "height": 14
+      }
+    },
+    {
+      "label": "car",
+      "confidence": 0.0794677734375,
+      "box": {
+        "x": 1062,
+        "y": 283,
+        "width": 25,
+        "height": 17
+      }
+    },
+    {
+      "label": "person",
+      "confidence": 0.079345703125,
+      "box": {
+        "x": 728,
+        "y": 301,
+        "width": 17,
+        "height": 23
+      }
+    },
+    {
+      "label": "person",
+      "confidence": 0.07830810546875,
+      "box": {
+        "x": 620,
+        "y": 308,
+        "width": 15,
+        "height": 18
+      }
+    },
+    {
+      "label": "traffic light",
+      "confidence": 0.070556640625,
+      "box": {
+        "x": 553,
+        "y": 213,
+        "width": 27,
+        "height": 18
+      }
+    },
+    {
+      "label": "car",
+      "confidence": 0.0679931640625,
+      "box": {
+        "x": 1035,
+        "y": 300,
+        "width": 27,
+        "height": 32
+      }
+    }
+  ],
+  "sha256": "9eb0a463696fd5ad2b6b89563ad9959038ae8db79c307656227b15ed0cc302a7"
+}

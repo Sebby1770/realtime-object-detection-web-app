@@ -25,6 +25,8 @@ def test_browser_preview_cold_start() -> None:
 
             def fetch(path: str) -> int:
                 with urlopen(address + path, timeout=5) as response:
+                    if path == "/" or path.endswith((".js", ".css")):
+                        assert response.headers.get("Cache-Control") == "no-cache"
                     assert response.read()
                     return response.status
 

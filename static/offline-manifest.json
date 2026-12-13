@@ -1,15 +1,15 @@
 {
-  "version": "d1fe6efc236f449f",
+  "version": "332283b1f5d60e53",
   "assets": [
     {
       "url": "./",
-      "bytes": 45313,
-      "sha256": "49f807219232cdf43cb880ee4d110b3f81e0937ddede483a6f5b9c2b2f9d3b14"
+      "bytes": 48538,
+      "sha256": "7f06e068fc8e3c971e8a4e343bf2c5708618c91a687c48e6ed4fa4fd32a98624"
     },
     {
       "url": "favicon.svg",
-      "bytes": 370,
-      "sha256": "3d2315fda3e6951fff80efb15b9a4fcd575fbc2b4750b0d2ad3a31c3e8426be1"
+      "bytes": 368,
+      "sha256": "e7931025e28204fb75085f09fdc0f8164c3b18a5a289193431cac07d8905dcc4"
     },
     {
       "url": "static/analytics.js",
@@ -18,8 +18,8 @@
     },
     {
       "url": "static/app.js",
-      "bytes": 104392,
-      "sha256": "45861b3b674439bc4abf47d4d141ee793bce1587ee7b732349ca75cf9118b94e"
+      "bytes": 108413,
+      "sha256": "c914ba643ae3edd1f7eaf61a2c3bfede3ef2fa91514ca87cbdec9e9d78a31451"
     },
     {
       "url": "static/audio.js",
@@ -118,8 +118,8 @@
     },
     {
       "url": "static/overlay.js",
-      "bytes": 18710,
-      "sha256": "afd2b24c15375d05275a219868733f3f8845042052fab87971065277954b7be3"
+      "bytes": 18982,
+      "sha256": "b03d77f88d70512ef63bd9cd160ac82bb81a29252ef1fb24d5fc5074f57d5936"
     },
     {
       "url": "static/privacy.css",
@@ -163,8 +163,8 @@
     },
     {
       "url": "static/review/workspace.js",
-      "bytes": 33307,
-      "sha256": "50027076ccd12bf718c9a11e7fbf149bd3163aea09d71148c5be842eaabae33f"
+      "bytes": 33304,
+      "sha256": "64aa793fc514a80bdcd5c5a12968f9b30e58daa91aee5b4e82736716a2ca70d3"
     },
     {
       "url": "static/runtime-browser.js",
@@ -207,14 +207,29 @@
       "sha256": "cde1d8a064ac158a00405e96219c33ff7c5be669841b1e9cb258d5cce8c10a61"
     },
     {
+      "url": "static/samples/desk.json",
+      "bytes": 3589,
+      "sha256": "69a91c9bc3b61c6188e2ec66832f31abaf3fc7cccc2b98af1c927ee8e19f2a80"
+    },
+    {
       "url": "static/samples/kitchen.jpg",
       "bytes": 102753,
       "sha256": "da743b71bf9e5d8f65c77b894fb5966e09b0c6b401b9f6c1c53d3f9e34397fa8"
     },
     {
+      "url": "static/samples/kitchen.json",
+      "bytes": 4130,
+      "sha256": "2e5f90511682abc6dae0a01f9cd7784508d0cdf0fa9efc20d9e9682d0b403a56"
+    },
+    {
       "url": "static/samples/street.jpg",
       "bytes": 177032,
       "sha256": "9eb0a463696fd5ad2b6b89563ad9959038ae8db79c307656227b15ed0cc302a7"
+    },
+    {
+      "url": "static/samples/street.json",
+      "bytes": 7332,
+      "sha256": "11f399fdc09403a05464835aa8b8cf246c6e78e89b00b4eb1409aca724c6d673"
     },
     {
       "url": "static/scene-diary.js",
@@ -238,8 +253,8 @@
     },
     {
       "url": "static/styles.css",
-      "bytes": 49316,
-      "sha256": "1bcc5eb00c6e76b6d46e9bf50010fd076c059a6320fe7e381d7018b48ef7248c"
+      "bytes": 51081,
+      "sha256": "c4ec7dbbc10616f193b3be9483697e588b346c88474a9382a035d9d0d3929832"
     },
     {
       "url": "static/tracker.js",
@@ -247,9 +262,39 @@
       "sha256": "de0c2d07f6df92360103518cb857e2c95d5f725caa9deed6a5b59647c752daf0"
     },
     {
+      "url": "static/ui/collection.css",
+      "bytes": 3961,
+      "sha256": "638ed5cee85b5385623aa9463b1118b55a8a09588485d88c61b26be3820c57f1"
+    },
+    {
+      "url": "static/ui/collection.js",
+      "bytes": 8131,
+      "sha256": "11ae4489c484794eec4be8b10d26d52d005f6c25def904dfc743eb809e195100"
+    },
+    {
+      "url": "static/ui/compare.css",
+      "bytes": 2403,
+      "sha256": "e3800240757956f00339203a7f5c29de6f6bbaab7714b44d0c1eb6ad701566ca"
+    },
+    {
+      "url": "static/ui/compare.js",
+      "bytes": 2623,
+      "sha256": "d41c5b845cdb8fc0bff42c0bb293a21d1a7ba1ee8f1c0546e1b57c54172b983f"
+    },
+    {
       "url": "static/ui/image-review.js",
       "bytes": 3264,
       "sha256": "cf61a9478b295a74a72c36895ba188bf67467e91147180e50d52a4df692cd071"
+    },
+    {
+      "url": "static/ui/objects.css",
+      "bytes": 4921,
+      "sha256": "bec41b9871799a33dea0701834e3b270ba9bb2ad19fcac6a6410cab4db2bbd0a"
+    },
+    {
+      "url": "static/ui/objects.js",
+      "bytes": 9261,
+      "sha256": "8739a2b42fe57317760a2e1a00fb0e7b00ce299893b1a96e171a68fd9ec8c949"
     },
     {
       "url": "static/ui/palette.js",
@@ -258,18 +303,28 @@
     },
     {
       "url": "static/ui/preview.js",
-      "bytes": 6432,
-      "sha256": "1d12216cc8ba71278d18b07e9fd88a9774a37a9ac50661f556de3ea4a8dbb7ac"
+      "bytes": 3050,
+      "sha256": "cb1a901dc082cb059984895877cc6750f6516edcd25d632b458c63581e35b64f"
     },
     {
       "url": "static/ui/tabs.js",
-      "bytes": 2301,
-      "sha256": "4ced907e0ac6e210f1946e79d6bbc3e872aade307e2c0512b9e5e0dc1412f129"
+      "bytes": 2604,
+      "sha256": "28411e9c91e21b036b50ad6092425eca1c340e9937226f718162b7f465aaf938"
     },
     {
       "url": "static/ui/toast.js",
       "bytes": 1218,
       "sha256": "2e9596ab61f60eb17511c0a686d488e79a0eb6f6fe5667da886ac18e974c3740"
+    },
+    {
+      "url": "static/ui/tour.css",
+      "bytes": 3538,
+      "sha256": "2343eb0cd9e2fb29ba0f21ee004d512b7100837e527dc80a79b1be201ce80889"
+    },
+    {
+      "url": "static/ui/tour.js",
+      "bytes": 5920,
+      "sha256": "bf1c05d5f2475277b6b251ce1a193b456a3d0bfd0110fabec1cec3c56ec20136"
     },
     {
       "url": "static/zones.js",

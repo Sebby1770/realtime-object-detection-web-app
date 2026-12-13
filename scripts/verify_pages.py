@@ -5,6 +5,7 @@ import functools
 import hashlib
 import json
 import shutil
+import struct
 import tempfile
 import threading
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -23,22 +24,82 @@ class QuietHandler(SimpleHTTPRequestHandler):
         pass
 
 
+def verify_gallery(page):
+    model = page.evaluate('async () => (await import("./static/offline-assets.js")).LITE0_SHA256')
+    scenes = [
+        ("desk", "Workspace", 7),
+        ("street", "Cyclist", 6),
+        ("kitchen", "Kitchen", 6),
+        ("boulevard", "Boulevard", 3),
+    ]
+    for key, name, count in scenes:
+        photo = ROOT / f"static/samples/{key}.jpg"
+        preview = json.loads(photo.with_suffix(".json").read_bytes())
+        assert preview["sha256"] == hashlib.sha256(photo.read_bytes()).hexdigest()
+        assert preview["modelHash"] == model
+        page.locator(f'[data-sample="{key}"]').click()
+        expect(page.locator("#sampleName")).to_have_text(name)
+        expect(page.locator("#osdObjects")).to_have_text(str(count))
+
+
+def download_png(page, name):
+    with page.expect_download() as download:
+        page.get_by_role("button", name=name, exact=True).click()
+    png = download.value.path().read_bytes()
+    assert png.startswith(b"\x89PNG\r\n\x1a\n")
+    return struct.unpack_from(">II", png, 16)  # IHDR width and height
+
+
+def verify_crop(page):
+    car = page.locator("#detectionList .object-row").first
+    expect(car).to_contain_text("91%")
+    car.click()
+    expect(car).to_have_attribute("aria-pressed", "true")
+    expect(page.locator("#objectDetail")).to_contain_text("899 × 347 px")
+    assert download_png(page, "Save crop") == (899, 347)
+    page.get_by_role("button", name="Pin to collection", exact=True).click()
+    expect(page.locator("#collectionCount")).to_have_text("1")
+    car.press("Escape")
+    expect(car).to_have_attribute("aria-pressed", "false")
+    page.locator("#collectionButton").click()
+    expect(page.locator(".pin-card")).to_contain_text("Car")
+    download_png(page, "Download contact sheet")
+    page.get_by_role("button", name="Close collection").click()
+
+
+def verify_tour(page):
+    page.emulate_media(reduced_motion="reduce")
+    page.locator("#tourButton").click()
+    tour = page.locator("#objectTour")
+    expect(tour).to_be_visible()
+    expect(page.locator("#tourLabel")).to_have_text("car")
+    expect(page.locator("#tourPlay")).to_have_accessible_name("Play tour")
+    page.keyboard.press("ArrowLeft")
+    expect(page.locator("#tourLabel")).to_have_text("dog")
+    expect(page.locator("#tourDimensions")).to_have_text("233 × 145 px")
+    page.locator("#tourPin").click()
+    expect(page.locator("#collectionCount")).to_have_text("2")
+    page.keyboard.press("Escape")
+    expect(tour).to_be_hidden()
+    expect(page.locator("#tourButton")).to_be_focused()
+    page.emulate_media(reduced_motion="no-preference")
+
+
 def verify_preview(page, url):
     page.goto(url)
     expect(page.locator("#osdObjects")).to_have_text("3")
     expect(page.locator("#runtimeLocation")).to_have_text("Browser engine")
-    preview = json.loads((ROOT / "static/samples/boulevard.json").read_bytes())
-    digest = hashlib.sha256((ROOT / "static/samples/boulevard.jpg").read_bytes()).hexdigest()
-    assert preview["sha256"] == digest
-    assert preview["modelHash"] == page.evaluate(
-        'async () => (await import("./static/offline-assets.js")).LITE0_SHA256'
-    )
-    car = page.locator("#detectionList button").first
-    expect(car).to_contain_text("91%")
-    car.click()
-    expect(car).to_have_attribute("aria-pressed", "true")
-    car.press("Escape")
-    expect(car).to_have_attribute("aria-pressed", "false")
+    verify_gallery(page)
+    verify_crop(page)
+    verify_tour(page)
+    compare = page.locator("#compareButton")
+    overlay = page.locator("#previewOverlay")
+    compare.click()
+    slider = page.get_by_role("slider", name="Compare original and detections")
+    slider.press("Shift+ArrowRight")
+    assert "60%" in overlay.evaluate("canvas => canvas.style.clipPath")
+    slider.press("Escape")
+    expect(overlay).to_have_css("clip-path", "none")
     page.locator("#quickLabels").click()
     expect(page.locator("#labelToggle")).not_to_be_checked()
     page.locator("#quickLabels").click()
@@ -47,12 +108,22 @@ def verify_preview(page, url):
     with page.expect_download() as download:
         page.locator("#frameExport").click()
     result = json.loads(download.value.path().read_bytes())
+    digest = hashlib.sha256((ROOT / "static/samples/boulevard.jpg").read_bytes()).hexdigest()
     assert result["prepared"] and result["sha256"] == digest
     assert [row["label"] for row in result["detections"]] == ["car"]
     page.locator("#panel-detect summary").filter(has_text="Overlay").click()
+    page.locator("#detectionList .object-row").click()
+    expect(page.locator("#objectDetail canvas")).to_be_visible()
+    compare.click()
+    expect(slider).to_be_visible()
     page.locator("#privacyToggle").check(force=True)
+    expect(compare).to_be_disabled()
+    expect(page.locator("#tourButton")).to_be_hidden()
+    expect(overlay).to_have_css("clip-path", "none")
+    expect(page.locator("#collectionCount")).to_have_text("0")
+    expect(page.locator(".pin-object, #detectionList canvas, #objectDetail canvas, .pin-card canvas")).to_have_count(0)
     # The person is below the threshold now. Redaction still covers the centre of the box.
-    assert page.locator("#previewOverlay").evaluate("""canvas => {
+    assert overlay.evaluate("""canvas => {
       const ctx = canvas.getContext("2d");
       return ctx.getImageData(canvas.width * .13, canvas.height * .55, 1, 1).data[3] === 255;
     }""")

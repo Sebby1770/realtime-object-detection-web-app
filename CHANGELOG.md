@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Browse four prepared photos, play a guided object tour and drag a divider across the monitor to compare the original and annotated views.
+- Inspect still-image crops, pin up to 12 objects in memory and export a PNG contact sheet. Privacy mode clears the collection and disables crop tools.
+- Add desktop side navigation, mobile controls, image thumbnails and confidence markers. Revalidate browser modules on both Python servers after frontend updates.
 - Explore a street scene with saved detections before starting the camera or loading a model.
 - Select a result to highlight it, adjust confidence and switch boxes and labels independently.
 - Use the new dark theme, sample gallery, mobile navigation and review timeline. Existing theme choices are preserved.

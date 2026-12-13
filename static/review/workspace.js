@@ -52,7 +52,7 @@ export function createReview({ openVideo, detect, show, version, engine, mock, p
 
   function controls() {
     const current = rule();
-    document.getElementById("workspaceTitle").textContent = run ? "Bench review" : "Detection workspace";
+    document.getElementById("workspaceTitle").textContent = run ? "Bench review" : "Object detection";
     document.getElementById("workspaceLead").textContent = run ?
       "Inspect a visit or change the time limit to compare results." : "Drop images or a video onto the monitor, or start your camera.";
     write("Mode", mode());

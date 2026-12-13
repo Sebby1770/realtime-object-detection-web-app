@@ -112,8 +112,7 @@ function drawFrameLines(context, fitted) {
   context.restore();
 }
 
-function drawCornerBox(context, x, y, width, height) {
-  const arm = Math.max(6, Math.min(width, height) * 0.22);
+export function drawCornerBox(context, x, y, width, height, arm = Math.min(width, height) * 0.22) {
   context.beginPath();
   context.moveTo(x, y + arm);
   context.lineTo(x, y);
@@ -251,8 +250,14 @@ function drawDetection(context, detection, fitted, options, alpha, labelled) {
     context.lineWidth = 2.5;
     drawCornerBox(context, mapped.x, mapped.y, mapped.width, mapped.height);
   } else {
-    roundedRect(context, mapped.x, mapped.y, mapped.width, mapped.height, 3);
+    roundedRect(context, mapped.x, mapped.y, mapped.width, mapped.height, 2);
     context.stroke();
+    if (options.accentCorners && mapped.width > 28 && mapped.height > 28) {
+      context.lineWidth += 1.5;
+      context.shadowBlur = 0;
+      context.lineJoin = "round";
+      drawCornerBox(context, mapped.x, mapped.y, mapped.width, mapped.height, fitted.width < 520 ? 6 : 11);
+    }
   }
 
   context.restore();

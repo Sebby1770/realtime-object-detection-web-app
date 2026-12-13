@@ -1,10 +1,10 @@
 # Realtime Detection
 
-Explore object detections in your browser. Select a result to highlight it in the scene, compare confidence scores and try a different threshold. For video, scan once and change the rules without scanning again.
+Take a guided tour through a photo, compare the original with the detector’s predictions, then pin objects from different scenes to a single contact sheet. For video, scan a recording once and change the rules without scanning again.
 
-[Watch the 31-second walkthrough](docs/bench-review.mp4) · [See the mobile layout](docs/screenshots/mobile.jpg) · [View the report](docs/screenshots/report.jpg) · [Download the review JSON](docs/example-review.json) · [Read the benchmark](docs/BENCHMARK.md)
+[Watch the 43-second walkthrough](docs/bench-review.mp4) · [See the mobile layout](docs/screenshots/mobile.jpg) · [View the report](docs/screenshots/report.jpg) · [Download a review](docs/example-review.json) · [Read the benchmark](docs/BENCHMARK.md)
 
-[![The detection workspace shows a car, a person and a dog with matching boxes and confidence scores](docs/screenshots/idle.jpg)](docs/bench-review.mp4)
+[![Boulevard with a car, a person and a dog. Each box matches an object thumbnail and confidence score.](docs/screenshots/idle.jpg)](docs/bench-review.mp4)
 
 ## Try the workspace
 
@@ -16,7 +16,18 @@ cd realtime-object-detection-web-app
 python3 -m app --browser
 ```
 
-Open [the local workspace](http://127.0.0.1:8000/). **Boulevard** starts with saved EfficientDet-Lite0 predictions on an AI-generated street scene. You can inspect the boxes, toggle labels and filter classes without opening a camera or downloading a model. Move **Confidence threshold** to 80% to hide the dog, then to 90% to isolate the car. Choose **Run detection** to analyse the image again with the selected engine.
+Open [the local workspace](http://127.0.0.1:8000/). With the default browser engine, all four gallery photos start with saved EfficientDet-Lite0 results. You can explore them without a camera, API key or model download. **Boulevard** is an AI-generated scene. **Run detection** analyses the current photo again with your selected engine.
+
+1. Start **Object tour** on the photo. Use the arrows to step between detections and see their sizes in pixels. Reduced motion starts the tour paused and skips the animated zoom.
+2. Close the tour and press **C** to compare the original with the overlays. Drag the divider, then press **Escape**. Raise the confidence threshold to 90% to isolate the car, then return it to 35%.
+3. Select an object on the photo or in **Detections**. Save the crop as a PNG or use the bookmark to pin it. Choose **Workspace** in the scene library and pin the laptop too.
+4. Open **Collection** and choose **Download contact sheet**. The sheet includes the crops, labels, dimensions and scores. Source filenames stay out of the image.
+
+| [Guided object tour](docs/screenshots/tour.jpg) | [Before and after](docs/screenshots/compare.jpg) |
+|---|---|
+| ![Zoomed view of the dog with confidence and pixel size](docs/screenshots/tour.jpg) | ![Draggable divider between the original and the detections](docs/screenshots/compare.jpg) |
+| [**Inspect a crop**](docs/screenshots/detail.jpg) | [**Compare pins across scenes**](docs/screenshots/collection.jpg) |
+| ![Car crop and download controls](docs/screenshots/detail.jpg) | ![Object collection ready to export](docs/screenshots/collection.jpg) |
 
 If port 8000 is busy, use `--port 0` and open the printed address. The [public Pages site](https://sebby1770.github.io/realtime-object-detection-web-app/) follows `main`. This version is on [the review branch](https://github.com/Sebby1770/realtime-object-detection-web-app/pull/4).
 
@@ -127,12 +138,13 @@ MediaPipe tries the GPU first and can use the CPU. A failed browser engine canno
 
 | Path | Data that leaves the tab |
 |---|---|
+| Object collection | Up to 12 crops, each up to 1,280 pixels on its longest edge, stay in tab memory. Reloading, leaving the page, clearing the collection or enabling privacy discards the pins. Files already downloaded remain on your device. |
 | Browser detector | App, runtime and model requests. Image and video analysis stays in the browser. **Install offline** verifies the shell and Lite0 assets before activation. |
 | Server detector | After confirmation, the selected host receives still images or encoded frames. A remote host will receive those pixels. No URL flag or saved preference can grant upload consent. |
 | Copilot | The selected provider receives the previewed request through the local relay. History, labels and a still are optional. Each still requires fresh approval. Keys and new messages live in tab memory until cleared or reloaded. |
 | Review | Runs are temporary unless saved. Opt-in local checkpoints expire after seven days. JSON includes filenames, fingerprints, predictions, rule versions and notes. It excludes source pixels. Exporting a still or short silent clip requires a separate preview and save. |
 
-Blur covers detected people and can miss people between samples. Server video preview uses previous detections, and server still detection receives original pixels. Blur blocks server indexing, original review media exports and copilot stills. Check the source and output before sharing anything sensitive. Cameras require HTTPS or loopback. [See the data flow and offline tests](docs/ARCHITECTURE.md#offline-installation).
+Crops and the tour are available on still images. Privacy mode disables these tools and comparison. The same tools are unavailable while Studio transforms the source. Blur covers detected people and can miss people between samples. Server video preview uses previous detections, and server still detection receives original pixels. Blur blocks server indexing, original review media exports and copilot stills. Check the source and output before sharing anything sensitive. Cameras require HTTPS or loopback. [See the data flow and offline tests](docs/ARCHITECTURE.md#offline-installation).
 
 ## Keyboard
 
@@ -140,6 +152,9 @@ Blur covers detected people and can miss people between samples. Server video pr
 |---|---|
 | ⌘K / Ctrl+K | Command palette |
 | Space | Pause or resume detection |
+| C | Toggle comparison. Use the left and right arrows to move by 1%, or hold Shift to move by 10%. |
+| ← / → in Object tour | Step between objects and pause playback |
+| Esc | Close the tour, comparison or selected object |
 | S | Save a snapshot |
 | F | Fullscreen monitor |
 | Z | Draw a zone (Esc cancels) |

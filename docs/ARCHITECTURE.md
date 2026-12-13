@@ -59,7 +59,10 @@ Every engine produces the same payload, so nothing downstream knows or cares whi
 | `review/storage.js` | Optional local IndexedDB checkpoints, expiry, deletion and resume |
 | `offline.js`, `offline-assets.js`, `../sw.js` | Verified, opt-in offline package, update and removal |
 | `local-video.js` | Loads a playable local clip and releases its object URL when the source closes |
-| `ui/preview.js` | Loads the Boulevard image and saved predictions while idle. Applies display filters, selection and export without writing to session history. |
+| `ui/preview.js` | Pairs each gallery image with saved predictions and checks the source request before displaying either. Prepared scenes stay out of session history. |
+| `ui/objects.js`, `ui/tour.js` | Map still-image boxes to clipped source pixels, resolve overlapping hits and animate the tour from the current photo. |
+| `ui/collection.js` | Retain up to 12 downscaled crops in tab memory. Export individual PNGs and a contact sheet without filenames. Clear pixels on privacy activation or page exit. |
+| `ui/compare.js` | Apply a CSS divider to the visual overlay. Exports retain the full overlay. Switching sources, drawing zones or enabling privacy removes the clip. |
 | `image-review.js`, `ui/image-review.js` | Serial image queue, cancellation, per-file results, thumbnail selection and JSON export |
 | `core/dom.js` | `h()` element builder (text nodes only, never `innerHTML`), downloads, time stamps |
 | `core/settings.js` | Validated, versioned settings store. Migrates 2.x settings. Pure, with injected storage |
@@ -145,7 +148,7 @@ A stream always ends with exactly one `done` or one `error` (`{"status", "messag
 
 ## Offline installation
 
-To refresh the predictions for the AI-generated Boulevard scene, run `python3 scripts/build_preview.py` with Python Playwright, installed Chrome and network access. The generator runs EfficientDet-Lite0 on the source JPEG, checks the downloaded model hash and records both hashes in `static/samples/boulevard.json`. The staged Pages test checks the saved data against the image and pinned model.
+To refresh the four saved scene files, run `python3 scripts/build_preview.py` with Python Playwright, installed Chrome and network access. The generator runs EfficientDet-Lite0 on each source JPEG, checks the downloaded model hash and records both hashes in the adjacent JSON file. Use `--scenes desk street` to regenerate a subset. The staged Pages test checks the saved data against the image and pinned model.
 
 Run `node scripts/offline-manifest.mjs` after changing the shell and commit the updated manifest. Pages runs the same command with `--check` before publishing. The manifest lists the size and SHA-256 of each local asset. Its revision also includes the service worker. `static/offline-assets.js` pins the Lite0 model and MediaPipe runtime, including SIMD, non-SIMD and module builds. Update the version and all corresponding hashes together when upgrading the runtime.
 

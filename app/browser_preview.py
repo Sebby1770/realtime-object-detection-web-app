@@ -14,6 +14,14 @@ class PublicFiles(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(ROOT), **kwargs)
 
+    def end_headers(self):
+        # Module URLs are stable across updates. Let the browser reuse validated
+        # responses, but never mix an old import with a new application shell.
+        path = urlsplit(self.path).path
+        if path == "/" or path.endswith((".html", ".css", ".js", ".json")):
+            self.send_header("Cache-Control", "no-cache")
+        super().end_headers()
+
     def send_head(self):
         if urlsplit(self.path).path == "/health":
             # No inference backend is attached in browser-only mode.

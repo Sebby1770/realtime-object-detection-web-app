@@ -122,7 +122,10 @@ class SecurityHeadersMiddleware:
         if scope["type"] != "http":
             await self.app(scope, receive, send)
             return
-        is_index = scope.get("method") == "GET" and scope.get("path") == "/"
+        path = scope.get("path", "")
+        revalidate = scope.get("method") in {"GET", "HEAD"} and (
+            path == "/" or (path.startswith("/static/") and path.endswith((".html", ".css", ".js", ".json")))
+        )
 
         async def send_with_headers(message: Message) -> None:
             if message["type"] == "http.response.start":
@@ -130,10 +133,10 @@ class SecurityHeadersMiddleware:
                     (name, value)
                     for name, value in message.get("headers", [])
                     if name.lower() not in {key for key, _ in SECURITY_HEADERS}
-                    and not (is_index and name.lower() == b"cache-control")
+                    and not (revalidate and name.lower() == b"cache-control")
                 ]
                 headers.extend(SECURITY_HEADERS)
-                if is_index:
+                if revalidate:
                     headers.append((b"cache-control", b"no-cache"))
                 message = {**message, "headers": headers}
             await send(message)
