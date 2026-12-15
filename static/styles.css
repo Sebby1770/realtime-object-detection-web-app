@@ -1984,7 +1984,7 @@ kbd {
 .gallery-head h2 { font-size: 17px; font-weight: 610; letter-spacing: -.025em; }
 .gallery-head span { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--ink-3); }
 .gallery-head svg { width: 15px; height: 15px; }
-.sample-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.sample-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
 .scene-option {
   position: relative;
   isolation: isolate;

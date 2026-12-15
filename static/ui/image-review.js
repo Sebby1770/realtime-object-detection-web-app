@@ -4,12 +4,13 @@ export function createImageReviewView(container, { select, retry, save, clear })
   const summary = h("p", { class: "image-review-summary", role: "status" });
   const list = h("ol", { class: "image-review-list", "aria-label": "Images in this review" });
   const retryButton = h("button", { type: "button", class: "button", onClick: retry }, "Retry failed");
+  const findButton = h("button", {type:"button", class:"button", "data-search":true, "aria-haspopup":"dialog"}, "Search photos");
   const saveButton = h("button", { type: "button", class: "button", onClick: save }, "Save batch JSON");
   const clearButton = h("button", { type: "button", class: "button button-quiet", onClick: clear }, "Clear");
   container.append(
     h("div", { class: "image-review-heading" },
       h("div", {}, h("h2", { id: "imageReviewTitle" }, "Image review"), summary),
-      h("div", { class: "image-review-actions" }, retryButton, saveButton, clearButton),
+      h("div", { class: "image-review-actions" }, retryButton, findButton, saveButton, clearButton),
     ),
     list,
   );

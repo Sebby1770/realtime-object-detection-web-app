@@ -1,3 +1,4 @@
+import { createSearch } from "./search/workspace.js";
 /**
  * Realtime Detection — orchestrates sources, engines, the detection loop,
  * the monitor, the studio, and the inspector panels.
@@ -27,7 +28,7 @@ import { loadSettings, loadTheme, nextTheme, saveSettings, saveTheme } from "./c
 import { createPersonSegmenter } from "./engines/mediapipe.js";
 import { ENGINES, FALLBACK_ENGINE_ID, SERVER_ENGINE, defaultEngineId, engineById, engineFromUrl } from "./engines/registry.js";
 import { createGlide } from "./glide.js";
-import { createImageQueue, imageReviewReport } from "./image-review.js";
+import { createImageIndex, createImageQueue, imageReviewReport } from "./image-review.js";
 import { createImageReviewView } from "./ui/image-review.js";
 import { clipClock, clipDuration, loadLocalVideo } from "./local-video.js";
 import {
@@ -68,7 +69,7 @@ import { createCommandPalette, renderShortcutSheet } from "./ui/palette.js";
 import { createTabs } from "./ui/tabs.js";
 import { createToaster } from "./ui/toast.js";
 
-const VERSION = "4.0.0";
+const VERSION = "4.1.0";
 const CAMERA_TIMEOUT_MS = 8000;
 const ROI_COOLDOWN_MS = 1200;
 const MAX_ROIS = 3;
@@ -76,6 +77,7 @@ const MAX_IMAGE_BYTES = 1_500_000;
 const REVIEW_MAX_EDGE = 2048;
 
 const SAMPLE_SCENES = {
+  coast: { src:"static/samples/coast.jpg", label:"Coast sample", name:"Coast", alt:"Generated coastal road with a yellow camper van, a dog and a cyclist." },
   boulevard: { src: "static/samples/boulevard.jpg", label: "Boulevard sample", name:"Boulevard", alt:"Generated street scene with an orange car, a pedestrian and a dog." },
   desk: { src: "static/samples/desk.jpg", label: "Desk sample", name:"Workspace", alt:"A laptop, keyboard, coffee cup and plant on a desk." },
   kitchen: { src: "static/samples/kitchen.jpg", label: "Kitchen sample", name:"Kitchen", alt:"A kitchen table with a bottle, a bowl of apples and a cup." },
@@ -220,6 +222,7 @@ function persist() {
 function update(patch) {
   const wasSafe = pixelsAvailable();
   settings = { ...settings, ...patch };
+  $("#imageReview").classList.toggle("hide-previews", settings.privacyMode);
   if (patch.privacyMode) {
     collection.clear();
     toast.show("Privacy on. Object crops cleared and pinning disabled.");
@@ -998,8 +1001,10 @@ async function loadSample(id) {
 // Keep files and tiny thumbnails in the queue. Only the monitor and the current
 // inference need decoded pixels, even for a long selection of phone photos.
 let selectedImage = null;
-const imageQueue = createImageQueue(analyzeReviewEntry, (changed) => {
+const imageIndex = createImageIndex(analyzeReviewEntry, (payload, all) => privacyBoxes.set(payload, all));
+const imageQueue = createImageQueue(imageIndex.analyze, (changed) => {
   renderImageReview(imageQueue.entries, selectedImage, changed);
+  search.refreshBatch();
   if (changed && state.source?.reviewEntry === changed) {
     if (changed.status === "ready") applyDetections(changed.result.payload, { replay: true });
     if (changed.status === "error") els.nowEmpty.textContent = changed.error;
@@ -1064,10 +1069,10 @@ async function analyzeReviewEntry(entry, options, signal) {
   const image = await fileToImage(entry.file);
   signal.throwIfAborted();
   const canvas = imageCanvas(image, REVIEW_MAX_EDGE);
-  if (!entry.thumbnail) entry.thumbnail = imageCanvas(canvas, 128).toDataURL("image/jpeg", 0.75);
+  if (!entry.thumbnail) entry.thumbnail = imageCanvas(canvas, 384).toDataURL("image/jpeg", 0.8);
   if (!selectedImage) showReviewImage(entry, canvas);
   else renderImageReview(imageQueue.entries, selectedImage, entry);
-  return analyzeStill(canvas, options, signal);
+  return inferStill(canvas, options, signal);
 }
 
 function recheckImages() {
@@ -2277,6 +2282,7 @@ function applyPreset(name) {
 }
 
 function syncControls() {
+  $("#imageReview").classList.toggle("hide-previews", settings.privacyMode);
   els.confidenceRange.value = String(settings.confidence);
   els.confidenceValue.textContent = `${Math.round(settings.confidence * 100)}%`;
   els.fpsRange.value = String(settings.targetFps);
@@ -2616,6 +2622,7 @@ function commandList() {
     { id: "source.open", group: "Source", title: "Open image files" },
     { id: "source.video", group: "Source", title: "Open a video file" },
     { id: "view.compare", group: "Detect", title: "Compare original and detections", keys:["C"], enabled:() => !$("#compareButton").disabled, run:() => $("#compareButton").click() },
+    { id: "view.search", group: "Detect", title: "Search objects in photos or video", keys:["/"], run:search.open },
     { id: "view.collection", group: "Detect", title: "Open object collection", run:collection.open },
     { id: "detect.pause", group: "Detect", title: "Pause or resume detection", keys: ["Space"], enabled: isLive },
     { id: "frame.export", group: "Detect", title: "Save frame detections as JSON", enabled: () => state.source ? Boolean(state.frameReport) : preview.ready },
@@ -2671,6 +2678,7 @@ function toggleMirror() {
 
 function openHelp() {
   renderShortcutSheet(els.shortcutList, [
+    { keys: ["/"], title: "Search objects" },
     { keys: ["C"], title: "Compare original and detections" },
     { keys: ["⌘", "K"], title: "Command palette" },
     { keys: ["Space"], title: "Pause or resume detection" },
@@ -2722,6 +2730,7 @@ function wireKeys() {
       return;
     }
     const key = event.key;
+    if (key === "/") { event.preventDefault(); search.open(); return; }
     const tabKeys = { 1: "detect", 2: "studio", 3: "zones", 4: "session", 5: "copilot", 6: "review" };
     if (key === " " && event.target.closest?.("button, [role=tab], a, summary, label")) {
       return;
@@ -2798,6 +2807,54 @@ const review = createReview({
     if (!detector.ready) await detector.load(() => {});
     signal.throwIfAborted();
     return detector.detect(canvas, {confidence});
+  },
+});
+
+const search = createSearch({
+  pixelsAvailable,
+  getSource() {
+    const {source} = state;
+    if (imageQueue.entries.length) {
+      const {entries, options} = imageQueue;
+      const photos = entries.filter(e => e.status === "ready").map(entry => ({
+        ...imageIndex.raw(entry, options).payload, entry, src:entry.thumbnail, name:entry.file.name,
+      }));
+      return {kind:"batch", identity:entries, photos, total:entries.length,
+        failed:entries.filter(e => e.status === "error").length, floor:0.05};
+    }
+    if (!source) return {kind:"gallery", identity:SAMPLE_SCENES, scenes:SAMPLE_SCENES};
+    if (source.kind === "video") return review.searchSource;
+    if (source.kind === "still" && state.frameReport) {
+      return {kind:"still", identity:source, floor:state.frameReport.confidence_threshold,
+        photos:[{...state.frameReport, name:source.label, canvas:source.element}]};
+    }
+    return {kind:"live"};
+  },
+  async openPhoto(photo, hit) {
+    if (photo.id && !state.source) {
+      beginSourceRequest();
+      await showPreview(photo.id);
+    } else if (photo.entry && imageQueue.entries.includes(photo.entry)) {
+      await selectReviewImage(photo.entry);
+    }
+    tabs.select("detect");
+    if (hit.items.some(d => d.confidence < settings.confidence ||
+      (settings.selectedClasses.length && !settings.selectedClasses.includes(d.label)))) {
+      toast.show("Some matches are hidden by the current detection settings.");
+    }
+    $("#monitor").scrollIntoView({block:"nearest"});
+  },
+  demo:review.demo,
+  openVideoHit(run, results, query, index) {
+    review.openHit(run, results, query, index);
+    $("#monitor").scrollIntoView({block:"nearest"});
+    $("#rvPlayHits").focus({preventScroll:true});
+  },
+  goToIndex() {
+    tabs.select("review");
+    $("#rvScanOptions").open = true;
+    $("#rvScan").focus();
+    $("#rvScanOptions").scrollIntoView({block:"nearest"});
   },
 });
 
@@ -2896,8 +2953,20 @@ async function boot() {
   updateEngineUi();
   copilot.renderThread();
 
-  // ?sample=boulevard|desk|kitchen|street opens a sample straight away (shareable demo links).
-  if (!state.sourceRequest && new URLSearchParams(location.search).get("demo") === "bench") return review.demo();
+  // A link with a new fragment can navigate within the existing document.
+  // Never replace a personal source or initiate a scan from a shared link.
+  window.addEventListener("hashchange", () => {
+    if (location.hash.startsWith("#find=") && (!state.source || review.searchSource.run?.fixture)) {
+      search.open(true);
+    }
+  });
+  const shared = location.hash.startsWith("#find=");
+  if (!state.sourceRequest && new URLSearchParams(location.search).get("demo") === "bench") {
+    await review.demo();
+    if (shared && review.searchSource.run?.fixture) search.open(true);
+    return;
+  }
+  if (!state.sourceRequest && shared) return search.open(true);
   const sample = new URLSearchParams(location.search).get("sample");
   if (!state.sourceRequest && sample && SAMPLE_SCENES[sample]) {
     loadSample(sample);

@@ -1,3 +1,33 @@
+import { countLabels } from "./scene-diary.js";
+
+// The queue owns each key. Replacing the batch releases its detections, and
+// changing the engine invalidates an entry even if its file is the same.
+export function createImageIndex(infer, protect) {
+  const cache = new WeakMap();
+  function raw(entry, options) {
+    const value = cache.get(entry);
+    return value?.engineId === options.engineId ? value.result : null;
+  }
+
+  async function analyze(entry, options, signal) {
+    let result = raw(entry, options);
+    if (!result) {
+      cache.delete(entry);
+      options.scan ??= {engineId:options.engineId, confidence:0.05, classes:[]};
+      result = await infer(entry, options.scan, signal);
+      signal.throwIfAborted();
+      cache.set(entry, {engineId:options.engineId, result});
+    }
+    const all = result.payload.detections;
+    const wanted = new Set(options.classes);
+    const detections = all.filter(item => item.confidence >= options.confidence && (!wanted.size || wanted.has(item.label)));
+    const payload = {...result.payload, detections, class_counts:countLabels(detections), confidence_threshold:options.confidence};
+    protect(payload, all);
+    return {...result, payload};
+  }
+  return {raw, analyze};
+}
+
 /** Process one file at a time, including across retries and replacement selections. */
 export function createImageQueue(analyze, onUpdate) {
   let entries = [];

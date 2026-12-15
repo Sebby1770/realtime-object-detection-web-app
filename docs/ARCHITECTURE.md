@@ -1,4 +1,4 @@
-# Architecture (v4.0)
+# Architecture (v4.1)
 
 Realtime Detection is one page that runs in two places. GitHub Pages serves it as static files and detection runs in the tab. The local FastAPI server serves the same `index.html` and adds YOLOv8, the virtual camera bridge, and the copilot. There is no build step: the browser loads ES modules from `static/` directly.
 
@@ -81,6 +81,14 @@ Every engine produces the same payload, so nothing downstream knows or cares whi
 | `scene-diary.js`, `audio.js` | Arrival and departure lines; one shared AudioContext for chimes, panning, and notes |
 | `studio.html`, `clean-feed.js`, `clean-feed.css` | The clean-feed window |
 
+### Object search
+
+The prepared scene JSON, photo queue and video observations feed the same label matcher in `search/query.js`. Counts refer to instances of each requested label in one photo or frame. A single qualifying exclusion discards that entire frame. A gap, cut, failed sample or obstruction ends the current interval. Intervals start on the sample grid and end just before the next nonmatching slot. The first highest-scoring frame represents a tie.
+
+The photo index in `image-review.js` keeps detections from 5% confidence in memory per queue entry and engine. The monitor and batch report use the current filters. Search can use a different threshold. Privacy masking has access to the unfiltered detections. Replacing the batch releases its cache keys.
+
+`search/workspace.js` renders nine results per page. `search/thumbnails.js` queues seeks on one separate decoder and releases its object URL on close. `search/playback.js` uses the media clock to skip unmatched intervals without changing the dwell rule or its decisions. CSV and WebVTT exports cover the full result set. Shared links use a fragment with recognized labels and bounded numeric filters for the built-in examples.
+
 ### Recording review
 
 The indexer reads a local recording through a temporary object URL. Each slot stores a requested time, a presentation timestamp when available, a status and any detections. Only one inference request is active at a time. MediaPipe runs in a worker where supported, with a main-thread fallback. Server analysis uses the explicitly selected relay. A failed local detector never initiates a server upload.
@@ -148,7 +156,7 @@ A stream always ends with exactly one `done` or one `error` (`{"status", "messag
 
 ## Offline installation
 
-To refresh the four saved scene files, run `python3 scripts/build_preview.py` with Python Playwright, installed Chrome and network access. The generator runs EfficientDet-Lite0 on each source JPEG, checks the downloaded model hash and records both hashes in the adjacent JSON file. Use `--scenes desk street` to regenerate a subset. The staged Pages test checks the saved data against the image and pinned model.
+To refresh the five saved scene files, run `python3 scripts/build_preview.py` with Python Playwright, installed Chrome and network access. The generator runs EfficientDet-Lite0 on each source JPEG, checks the downloaded model hash and records both hashes in the adjacent JSON file. Use `--scenes desk street` to regenerate a subset. The staged Pages test checks the saved data against the image and pinned model.
 
 Run `node scripts/offline-manifest.mjs` after changing the shell and commit the updated manifest. Pages runs the same command with `--check` before publishing. The manifest lists the size and SHA-256 of each local asset. Its revision also includes the service worker. `static/offline-assets.js` pins the Lite0 model and MediaPipe runtime, including SIMD, non-SIMD and module builds. Update the version and all corresponding hashes together when upgrading the runtime.
 

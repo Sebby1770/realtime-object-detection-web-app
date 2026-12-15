@@ -1,10 +1,10 @@
 {
-  "version": "332283b1f5d60e53",
+  "version": "1861d32b13142f51",
   "assets": [
     {
       "url": "./",
-      "bytes": 48538,
-      "sha256": "7f06e068fc8e3c971e8a4e343bf2c5708618c91a687c48e6ed4fa4fd32a98624"
+      "bytes": 53049,
+      "sha256": "469181a687430fe9960b97649e8d0f6f9c431cc6eef9f09f0c19d94ade1e09d7"
     },
     {
       "url": "favicon.svg",
@@ -18,8 +18,8 @@
     },
     {
       "url": "static/app.js",
-      "bytes": 108413,
-      "sha256": "c914ba643ae3edd1f7eaf61a2c3bfede3ef2fa91514ca87cbdec9e9d78a31451"
+      "bytes": 111534,
+      "sha256": "77dde694b5fcdef03b1c1ab2a1d0c0c91d251d52282d5052a45e4ab0c3e5b229"
     },
     {
       "url": "static/audio.js",
@@ -88,13 +88,13 @@
     },
     {
       "url": "static/image-review.css",
-      "bytes": 1800,
-      "sha256": "b44dcbbd9c453f90f118a7222723d5c24aba226d4937f666f4274d91dec47fec"
+      "bytes": 1868,
+      "sha256": "2dacad6395dfc1c47b908f30c2f841074788655f547b59072826bc8ee8856d95"
     },
     {
       "url": "static/image-review.js",
-      "bytes": 2460,
-      "sha256": "e5bfa76a79da2838316b0831d8ce514e95114367d33b454b7e748c766cc23a38"
+      "bytes": 3696,
+      "sha256": "7e023b587f3888da11a306b74d467c08d58e03715158b39bf23e59abe25ae674"
     },
     {
       "url": "static/local-video.js",
@@ -163,8 +163,8 @@
     },
     {
       "url": "static/review/workspace.js",
-      "bytes": 33304,
-      "sha256": "64aa793fc514a80bdcd5c5a12968f9b30e58daa91aee5b4e82736716a2ca70d3"
+      "bytes": 35048,
+      "sha256": "f8bfce7825dcfd833abb26586b925656e87ba75c5278305b0d085764ac779f6e"
     },
     {
       "url": "static/runtime-browser.js",
@@ -202,6 +202,16 @@
       "sha256": "0c614b86d44214a339e62a650041acf5cea8e1b8b2e95c0e11c4ff1b9c172f03"
     },
     {
+      "url": "static/samples/coast.jpg",
+      "bytes": 629418,
+      "sha256": "719615f758b829a0a3e4b4ce3f910090600337819c33a44e27332a46d0513fc7"
+    },
+    {
+      "url": "static/samples/coast.json",
+      "bytes": 7273,
+      "sha256": "0e0e1e27b28ca98608d662d460e68027c590e2efdf14ca830cdc3cd141e63f1a"
+    },
+    {
       "url": "static/samples/desk.jpg",
       "bytes": 96251,
       "sha256": "cde1d8a064ac158a00405e96219c33ff7c5be669841b1e9cb258d5cce8c10a61"
@@ -237,6 +247,41 @@
       "sha256": "f275d3d4893275b36d265987b5f3de4be7628261eae660f56178dd3066120047"
     },
     {
+      "url": "static/search/export.js",
+      "bytes": 2893,
+      "sha256": "b8de5c21dd1e0cea3def6ecefa630ae98c7c7ddd277bcd184c7f2ea13af32ce7"
+    },
+    {
+      "url": "static/search/links.js",
+      "bytes": 1670,
+      "sha256": "4895903b5b03d545761e738e8fd4ad12ef96bfda0989b0ce39604a73fb2ced77"
+    },
+    {
+      "url": "static/search/playback.js",
+      "bytes": 3185,
+      "sha256": "c25faa0f319ee526b2e9f962db25c5b04a216c978607ff4addbb546f263b6414"
+    },
+    {
+      "url": "static/search/query.js",
+      "bytes": 4107,
+      "sha256": "61523b927a5a600e4e4101aadb48fba903e5aa78f7d94cb3efc303d0632cb252"
+    },
+    {
+      "url": "static/search/thumbnails.js",
+      "bytes": 3622,
+      "sha256": "43d3c6a395ba2e2980bd6566456cbaeb7f3d4d81d9ba21868d4f3ff52da2bc25"
+    },
+    {
+      "url": "static/search/workspace.css",
+      "bytes": 9436,
+      "sha256": "1a3ebf8aa746932eaf5b91b117afe2cec224e3991b1b7530a351fbeb50d034c2"
+    },
+    {
+      "url": "static/search/workspace.js",
+      "bytes": 15654,
+      "sha256": "efe84e560bed2a8fdaa96d518a2cc737935e3d206e4276c7b3d1b0bb9f23ab62"
+    },
+    {
       "url": "static/sse.js",
       "bytes": 2143,
       "sha256": "596851a4c4025c57274a4ab3d4eeaf1e6293dcf062ff4075ea2b6ade49ae94cc"
@@ -254,7 +299,7 @@
     {
       "url": "static/styles.css",
       "bytes": 51081,
-      "sha256": "c4ec7dbbc10616f193b3be9483697e588b346c88474a9382a035d9d0d3929832"
+      "sha256": "cf21f0852813d83ffb348b03a45b5139515748d52fecd8fb05517f76c17e09f0"
     },
     {
       "url": "static/tracker.js",
@@ -283,8 +328,8 @@
     },
     {
       "url": "static/ui/image-review.js",
-      "bytes": 3264,
-      "sha256": "cf61a9478b295a74a72c36895ba188bf67467e91147180e50d52a4df692cd071"
+      "bytes": 3406,
+      "sha256": "461590de3077398fc9d44396da86dc95878ea90d4983fca17b53b371550a68da"
     },
     {
       "url": "static/ui/objects.css",
@@ -303,8 +348,8 @@
     },
     {
       "url": "static/ui/preview.js",
-      "bytes": 3050,
-      "sha256": "cb1a901dc082cb059984895877cc6750f6516edcd25d632b458c63581e35b64f"
+      "bytes": 3046,
+      "sha256": "da03adcc6e1de5f5a114819fa7f291545cdf17bc2525171eff3c47e4ca34c3ff"
     },
     {
       "url": "static/ui/tabs.js",

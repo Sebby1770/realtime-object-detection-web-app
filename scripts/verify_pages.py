@@ -1,6 +1,7 @@
 """Exercise the exact static release layout on a throwaway loopback port."""
 
 import argparse
+import csv
 import functools
 import hashlib
 import json
@@ -27,6 +28,7 @@ class QuietHandler(SimpleHTTPRequestHandler):
 def verify_gallery(page):
     model = page.evaluate('async () => (await import("./static/offline-assets.js")).LITE0_SHA256')
     scenes = [
+        ("coast", "Coast", 4),
         ("desk", "Workspace", 7),
         ("street", "Cyclist", 6),
         ("kitchen", "Kitchen", 6),
@@ -40,6 +42,75 @@ def verify_gallery(page):
         page.locator(f'[data-sample="{key}"]').click()
         expect(page.locator("#sampleName")).to_have_text(name)
         expect(page.locator("#osdObjects")).to_have_text(str(count))
+
+
+def verify_gallery_search(page):
+    page.locator("#openSearch").click()
+    expect(page.locator("#searchDialog")).to_be_visible()
+    cards = page.locator("#findCards > button")
+    expect(cards).to_have_count(5)
+    expect(cards.first).to_contain_text("Coast")
+    page.locator('[aria-label="Include bicycle"]').click()
+    expect(cards).to_have_count(2)
+    page.locator('[aria-label="Exclude dog"]').click()
+    expect(cards).to_have_count(1)
+    expect(cards).to_contain_text("Cyclist")
+    page.locator("#findReset").click()
+    expect(cards).to_have_count(5)
+    page.locator("#findCount").select_option("2")
+    # Two keyboards in Workspace and two traffic lights in Cyclist.
+    expect(cards).to_have_count(2)
+    expect(cards.filter(has_text="Workspace")).to_have_count(1)
+    cards.filter(has_text="Cyclist").click()
+    expect(page.locator("#searchDialog")).to_be_hidden()
+    expect(page.locator("#sampleName")).to_have_text("Cyclist")
+    expect(page.locator("#osdObjects")).to_have_text("6")
+
+
+def download_search(page, selector):
+    with page.expect_download() as download:
+        page.locator(selector).click()
+    return download.value.path().read_text(encoding="utf-8-sig")
+
+
+def verify_video_search(page):
+    page.locator("#openSearch").click()
+    expect(page.locator("#searchDialog")).to_be_visible()
+    term = page.locator("#findTerm")
+    term.fill("bottle")
+    term.press("Enter")
+    cards = page.locator("#findCards > button")
+    expect(cards).to_have_count(2)
+
+    # Neither export should bridge the obscured portion of the Bench example.
+    rows = list(csv.DictReader(download_search(page, "#findCSV").splitlines()))
+    assert [(row["include"], row["best_sample"], row["samples"]) for row in rows] == [
+        ("bottle", "86", "97"), ("bottle", "144", "87")
+    ]
+    captions = download_search(page, "#findVTT")
+    assert captions.startswith("WEBVTT\n\n")
+    assert captions.count("× bottle") == 2
+    assert [line for line in captions.splitlines() if "-->" in line] == [
+        "00:00:00.000 --> 00:00:19.400", "00:00:24.600 --> 00:00:42.000"
+    ]
+
+    cards.first.click()
+    expect(page.locator("#searchDialog")).to_be_hidden()
+    expect(page.locator("#rvMatches")).to_be_visible()
+    expect(page.locator("#rvHitNumber")).to_have_text("1 / 2")
+    expect(page.locator("#rvSeek")).to_have_value("85")
+    page.locator("#rvNextHit").click()
+    expect(page.locator("#rvHitNumber")).to_have_text("2 / 2")
+    expect(page.locator("#rvSeek")).to_have_value("143")
+    page.locator("#rvPlayHits").click()
+    expect(page.locator("#rvPlayHits")).to_have_text("Pause matches")
+    # Playback starts at the beginning of the interval, before the best sample.
+    page.wait_for_function("""() => {
+      const seq = +document.querySelector('#rvSeek').value;
+      return seq > 123 && seq < 143;
+    }""")
+    page.locator("#rvClearHits").click()
+    expect(page.locator("#rvMatches")).to_be_hidden()
 
 
 def download_png(page, name):
@@ -87,8 +158,10 @@ def verify_tour(page):
 
 def verify_preview(page, url):
     page.goto(url)
-    expect(page.locator("#osdObjects")).to_have_text("3")
+    expect(page.locator("#sampleName")).to_have_text("Coast")
+    expect(page.locator("#osdObjects")).to_have_text("4")
     expect(page.locator("#runtimeLocation")).to_have_text("Browser engine")
+    verify_gallery_search(page)
     verify_gallery(page)
     verify_crop(page)
     verify_tour(page)
@@ -150,6 +223,7 @@ def verify(browser, url):
     verify_preview(page, url)
     page.goto(url + "?demo=bench")
     page.wait_for_selector("#rvEvents .rv-match")
+    verify_video_search(page)
     result = page.evaluate("""async () => {
       const manifest = await (await fetch("./static/offline-manifest.json")).json();
       for (const entry of manifest.assets) {

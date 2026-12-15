@@ -54,3 +54,5 @@
 .image-review-details { display: grid; min-width: 0; gap: 2px; }
 .image-review-details strong { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: .9rem; }
 .image-review-result { line-height: 1.25; overflow-wrap: anywhere; }
+
+.image-review.hide-previews .image-review-thumb { display: none; }

@@ -1,0 +1,409 @@
+{
+  "engine": "efficientdet-lite0",
+  "width": 1672,
+  "height": 941,
+  "modelHash": "4b59100025bea1235a84c1038879a6cccc9f6c49f5e41144e91e74d99e780993",
+  "detections": [
+    {
+      "label": "bicycle",
+      "confidence": 0.78125,
+      "box": {
+        "x": 1192,
+        "y": 557,
+        "width": 420,
+        "height": 201
+      }
+    },
+    {
+      "label": "dog",
+      "confidence": 0.72900390625,
+      "box": {
+        "x": 824,
+        "y": 595,
+        "width": 292,
+        "height": 162
+      }
+    },
+    {
+      "label": "person",
+      "confidence": 0.69775390625,
+      "box": {
+        "x": 1313,
+        "y": 392,
+        "width": 215,
+        "height": 308
+      }
+    },
+    {
+      "label": "truck",
+      "confidence": 0.400634765625,
+      "box": {
+        "x": 43,
+        "y": 361,
+        "width": 739,
+        "height": 375
+      }
+    },
+    {
+      "label": "person",
+      "confidence": 0.2232666015625,
+      "box": {
+        "x": 333,
+        "y": 461,
+        "width": 65,
+        "height": 51
+      }
+    },
+    {
+      "label": "potted plant",
+      "confidence": 0.2039794921875,
+      "box": {
+        "x": 0,
+        "y": 0,
+        "width": 455,
+        "height": 517
+      }
+    },
+    {
+      "label": "boat",
+      "confidence": 0.1923828125,
+      "box": {
+        "x": 1039,
+        "y": 540,
+        "width": 51,
+        "height": 22
+      }
+    },
+    {
+      "label": "person",
+      "confidence": 0.1600341796875,
+      "box": {
+        "x": 386,
+        "y": 460,
+        "width": 95,
+        "height": 54
+      }
+    },
+    {
+      "label": "person",
+      "confidence": 0.157470703125,
+      "box": {
+        "x": 509,
+        "y": 460,
+        "width": 54,
+        "height": 51
+      }
+    },
+    {
+      "label": "boat",
+      "confidence": 0.150634765625,
+      "box": {
+        "x": 872,
+        "y": 392,
+        "width": 47,
+        "height": 10
+      }
+    },
+    {
+      "label": "person",
+      "confidence": 0.1400146484375,
+      "box": {
+        "x": 595,
+        "y": 472,
+        "width": 36,
+        "height": 28
+      }
+    },
+    {
+      "label": "boat",
+      "confidence": 0.13916015625,
+      "box": {
+        "x": 1045,
+        "y": 535,
+        "width": 126,
+        "height": 33
+      }
+    },
+    {
+      "label": "surfboard",
+      "confidence": 0.13818359375,
+      "box": {
+        "x": 235,
+        "y": 349,
+        "width": 316,
+        "height": 41
+      }
+    },
+    {
+      "label": "person",
+      "confidence": 0.13720703125,
+      "box": {
+        "x": 579,
+        "y": 488,
+        "width": 47,
+        "height": 26
+      }
+    },
+    {
+      "label": "person",
+      "confidence": 0.131103515625,
+      "box": {
+        "x": 256,
+        "y": 462,
+        "width": 60,
+        "height": 49
+      }
+    },
+    {
+      "label": "boat",
+      "confidence": 0.130615234375,
+      "box": {
+        "x": 813,
+        "y": 385,
+        "width": 112,
+        "height": 15
+      }
+    },
+    {
+      "label": "person",
+      "confidence": 0.12225341796875,
+      "box": {
+        "x": 558,
+        "y": 465,
+        "width": 50,
+        "height": 48
+      }
+    },
+    {
+      "label": "person",
+      "confidence": 0.11981201171875,
+      "box": {
+        "x": 366,
+        "y": 472,
+        "width": 50,
+        "height": 31
+      }
+    },
+    {
+      "label": "boat",
+      "confidence": 0.11456298828125,
+      "box": {
+        "x": 849,
+        "y": 389,
+        "width": 34,
+        "height": 12
+      }
+    },
+    {
+      "label": "person",
+      "confidence": 0.11297607421875,
+      "box": {
+        "x": 535,
+        "y": 487,
+        "width": 48,
+        "height": 28
+      }
+    },
+    {
+      "label": "person",
+      "confidence": 0.11181640625,
+      "box": {
+        "x": 548,
+        "y": 472,
+        "width": 33,
+        "height": 28
+      }
+    },
+    {
+      "label": "person",
+      "confidence": 0.11138916015625,
+      "box": {
+        "x": 478,
+        "y": 462,
+        "width": 51,
+        "height": 51
+      }
+    },
+    {
+      "label": "surfboard",
+      "confidence": 0.108154296875,
+      "box": {
+        "x": 96,
+        "y": 358,
+        "width": 614,
+        "height": 84
+      }
+    },
+    {
+      "label": "person",
+      "confidence": 0.099609375,
+      "box": {
+        "x": 223,
+        "y": 461,
+        "width": 54,
+        "height": 49
+      }
+    },
+    {
+      "label": "person",
+      "confidence": 0.09600830078125,
+      "box": {
+        "x": 627,
+        "y": 489,
+        "width": 40,
+        "height": 25
+      }
+    },
+    {
+      "label": "boat",
+      "confidence": 0.095458984375,
+      "box": {
+        "x": 1146,
+        "y": 533,
+        "width": 140,
+        "height": 47
+      }
+    },
+    {
+      "label": "person",
+      "confidence": 0.0916748046875,
+      "box": {
+        "x": 762,
+        "y": 400,
+        "width": 40,
+        "height": 17
+      }
+    },
+    {
+      "label": "person",
+      "confidence": 0.090087890625,
+      "box": {
+        "x": 401,
+        "y": 487,
+        "width": 57,
+        "height": 25
+      }
+    },
+    {
+      "label": "person",
+      "confidence": 0.08990478515625,
+      "box": {
+        "x": 443,
+        "y": 486,
+        "width": 50,
+        "height": 25
+      }
+    },
+    {
+      "label": "person",
+      "confidence": 0.08538818359375,
+      "box": {
+        "x": 722,
+        "y": 402,
+        "width": 37,
+        "height": 19
+      }
+    },
+    {
+      "label": "person",
+      "confidence": 0.08538818359375,
+      "box": {
+        "x": 626,
+        "y": 471,
+        "width": 38,
+        "height": 29
+      }
+    },
+    {
+      "label": "boat",
+      "confidence": 0.08355712890625,
+      "box": {
+        "x": 745,
+        "y": 401,
+        "width": 152,
+        "height": 17
+      }
+    },
+    {
+      "label": "boat",
+      "confidence": 0.083251953125,
+      "box": {
+        "x": 895,
+        "y": 461,
+        "width": 26,
+        "height": 10
+      }
+    },
+    {
+      "label": "person",
+      "confidence": 0.083251953125,
+      "box": {
+        "x": 288,
+        "y": 455,
+        "width": 62,
+        "height": 62
+      }
+    },
+    {
+      "label": "person",
+      "confidence": 0.08251953125,
+      "box": {
+        "x": 805,
+        "y": 387,
+        "width": 32,
+        "height": 14
+      }
+    },
+    {
+      "label": "boat",
+      "confidence": 0.07958984375,
+      "box": {
+        "x": 686,
+        "y": 407,
+        "width": 133,
+        "height": 18
+      }
+    },
+    {
+      "label": "boat",
+      "confidence": 0.0794677734375,
+      "box": {
+        "x": 1138,
+        "y": 536,
+        "width": 35,
+        "height": 29
+      }
+    },
+    {
+      "label": "boat",
+      "confidence": 0.0794677734375,
+      "box": {
+        "x": 1018,
+        "y": 538,
+        "width": 34,
+        "height": 12
+      }
+    },
+    {
+      "label": "surfboard",
+      "confidence": 0.077880859375,
+      "box": {
+        "x": 469,
+        "y": 372,
+        "width": 184,
+        "height": 33
+      }
+    },
+    {
+      "label": "boat",
+      "confidence": 0.07525634765625,
+      "box": {
+        "x": 1091,
+        "y": 544,
+        "width": 45,
+        "height": 19
+      }
+    }
+  ],
+  "sha256": "719615f758b829a0a3e4b4ce3f910090600337819c33a44e27332a46d0513fc7"
+}

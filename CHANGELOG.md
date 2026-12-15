@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.1.0 — 2026-12-15
+
+- Search five sample scenes, an image batch or an indexed video by label, exclusion, minimum count and confidence. Press **/** to open search.
+- Jump to the strongest sampled frame in a match, step between moments or play the matching intervals. Gaps and obscured samples split results.
+- Download matches as CSV or export timed WebVTT captions. Preview frames use a separate local decoder and stay out of storage.
+- Reuse detection results across photo filter changes. Changing the engine starts a fresh analysis.
+- Open the new Coast scene with predictions from EfficientDet-Lite0 and share filtered searches of the built-in examples.
+
 ## GitHub Pages update — 2026-12-13
 
 - Browse four prepared photos, play a guided object tour and drag a divider across the monitor to compare the original and annotated views.

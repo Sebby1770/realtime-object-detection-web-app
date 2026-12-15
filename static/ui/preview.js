@@ -6,7 +6,7 @@ import { drawOverlay, letterbox, snapshotComposite } from "../overlay.js";
 export function createPreview({ stage, image, overlay, count, note, title, size, objects,
   scenes, getSettings, getBoxes, isIdle }) {
   let data;
-  let id = "boulevard";
+  let id = "coast";
   let items = [];
 
   function paint() {

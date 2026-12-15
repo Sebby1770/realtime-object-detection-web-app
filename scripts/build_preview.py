@@ -16,7 +16,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 SAMPLES = ROOT / "static" / "samples"
-SCENES = ("boulevard", "desk", "kitchen", "street")
+SCENES = ("coast", "boulevard", "desk", "kitchen", "street")
 
 
 def detect(url, scenes):

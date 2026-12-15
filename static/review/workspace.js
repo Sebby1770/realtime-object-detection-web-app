@@ -1,3 +1,4 @@
+import { createPlayback } from "../search/playback.js";
 import { h, downloadBlob, downloadUrl } from "../core/dom.js";
 import { createClipPreview, recordingFormat } from "./clip.js";
 import { COCO_CLASSES } from "../runtime-browser.js";
@@ -103,6 +104,7 @@ export function createReview({ openVideo, detect, show, version, engine, mock, p
       clickable("r" + r.revision + " · " + r.label + " > " + r.thresholdSec + " s · " + percent(r.confidence),
         guarded(() => updateRule(r)))));
     section.hidden = !run;
+    el("Find").hidden = !file() || Boolean(scan || matches.current);
     el("Results").hidden = !run;
     el("Seek").disabled = !file();
     el("Context").hidden = !file();
@@ -121,7 +123,28 @@ export function createReview({ openVideo, detect, show, version, engine, mock, p
     });
   }
 
+  const matches = createPlayback({
+    seek: seq => seek(seq, true),
+    changed(snapshot) {
+      lastFrame = null;
+      el("Matches").hidden = !snapshot;
+      el("Find").hidden = Boolean(snapshot) || !file() || Boolean(scan);
+      if (!snapshot) return;
+      const {query, results, index, playing} = snapshot;
+      const labels = query.include.join(query.mode === "all" ? " + " : " or ") || "All objects";
+      write("SearchLabels", labels + (query.exclude.length ? " − " + query.exclude.join(", ") : ""));
+      write("HitNumber", (index + 1) + " / " + results.length);
+      write("PlayHits", playing ? "Pause matches" : "Play matches");
+      el("PrevHit").disabled = el("NextHit").disabled = results.length === 1;
+    },
+  });
+  on("PrevHit", () => matches.step(-1));
+  on("NextHit", () => matches.step(1));
+  on("PlayHits", () => matches.toggle(source.element));
+  on("ClearHits", () => { matches.clear(); el("Find").focus(); });
+
   function attach(next, prepared) {
+    matches.clear();
     generation++;
     clips.close();
     if (el("Preview").open) el("Preview").close("cancel");
@@ -149,6 +172,7 @@ export function createReview({ openVideo, detect, show, version, engine, mock, p
   }
 
   function initialSelection() {
+    if (matches.current) return;
     choose(events.find(e => e.status === "match") || events[0]);
   }
 
@@ -167,6 +191,7 @@ export function createReview({ openVideo, detect, show, version, engine, mock, p
   }
 
   function updateRule(value) {
+    matches.clear();
     const previous = events;
     const start = performance.now();
     const next = recipe({ ...rule(), ...value }, run?.floor ?? 0.05);
@@ -256,7 +281,8 @@ export function createReview({ openVideo, detect, show, version, engine, mock, p
     control.focus({preventScroll:true});
     document.getElementById("monitor").scrollIntoView({block:"start"});
   }
-  function seek(seq) {
+  function seek(seq, fromSearch = false) {
+    if (!fromSearch) matches.clear();
     if (!file() || !run) return;
     const row = run.observations[seq];
     contextEnd = null;
@@ -268,13 +294,14 @@ export function createReview({ openVideo, detect, show, version, engine, mock, p
 
   function playback(video, apply) {
     if (!run || !file() || video.seeking || video.readyState < 2) return;
+    if (matches.tick(video)) return;
     if (contextEnd && video.currentTime >= contextEnd) { video.pause(); contextEnd = null; }
     const seq = Math.min(run.total - 1, Math.floor(video.currentTime * run.fps + 0.00001));
     const row = run.observations[seq];
     el("Cursor").style.left = percentPrecise(video.currentTime * 1e6);
     if (lastFrame === seq) return;
     lastFrame = seq;
-    const detections = (row?.detections || []).filter(d => d.label === rule().label && d.confidence >= rule().confidence);
+    const detections = matches.filter(row) ?? (row?.detections || []).filter(d => d.label === rule().label && d.confidence >= rule().confidence);
     const label = !row ? "unprocessed" : row.occluded ? "obstructed" : row.status !== "ok" ? row.status :
       detections.length ? detections.map(d => d.label + " " + percent(d.confidence)).join(", ") : "no qualifying objects";
     const text = timestamp(row?.timeUs ?? seq * 1e6 / run.fps) + " · sample " + (seq + 1) + " · " + label;
@@ -283,8 +310,8 @@ export function createReview({ openVideo, detect, show, version, engine, mock, p
     // The focused slider already announces seeks. Keep continuous playback quiet.
     el("Point").setAttribute("aria-live", video.paused && document.activeElement !== el("Seek") ? "polite" : "off");
     write("Point", text);
-    apply({ type:"detections", detections, frame_width:run.width, frame_height:run.height, confidence_threshold:rule().confidence,
-      sampled:{runId:run.id, seq, timeUs:row?.timeUs, requestedUs:row?.requestedUs, status:row?.status || "unprocessed",
+    apply({ type:"detections", detections, frame_width:run.width, frame_height:run.height, confidence_threshold:matches.current?.query.confidence ?? rule().confidence,
+      sampled:{search:matches.current?.query, runId:run.id, seq, timeUs:row?.timeUs, requestedUs:row?.requestedUs, status:row?.status || "unprocessed",
         fingerprint: run.source.fingerprint, engine:run.simulated && run.engineId === "server" ? "server-mock" : run.engineId, revision:rule().revision} }, { replay:true, privacyItems:row?.detections || [] });
   }
 
@@ -297,6 +324,7 @@ export function createReview({ openVideo, detect, show, version, engine, mock, p
     }
     if (engineId === "server" && privacy()) throw new Error("Server indexing sends original frames. Use a browser engine while privacy blur is on.");
     if (run && !resume && !confirm("Start a new index? Export any unsaved decisions first. This replaces the in-memory review.")) return;
+    matches.clear();
     const persist = el("Persist").checked;
     const job = scan = new AbortController();
     const video = source.element;
@@ -632,6 +660,7 @@ export function createReview({ openVideo, detect, show, version, engine, mock, p
   on("End", () => { seek(selected.lastSeq); revealMonitor(el("Seek")); });
   on("Play", guarded(async () => {
     const video = source.element;
+    matches.clear();
     video.currentTime = Math.max(0, selected.startUs / 1e6 - 2);
     contextEnd = selected.endUs / 1e6 + 2;
     revealMonitor(document.getElementById("pauseButton"));
@@ -653,7 +682,14 @@ export function createReview({ openVideo, detect, show, version, engine, mock, p
     finish() { if (live) startLive(); else controls(); },
     get indexed() { return Boolean((run || scan) && file()); },
     get active() { return Boolean(live); },
-    get zone() { return (isCamera() || file()) && !el("Rule").hidden ? rule().zone : null; },
+    get searchSource() {
+      if (!run || scan || !file()) return {kind:"unindexed", busy:Boolean(scan)};
+      return {kind:"video", run, file:file(), identity:run, floor:run.floor, name:file().name};
+    },
+    openHit(indexed, results, query, index) {
+      if (file() && indexed === run && !scan) matches.activate(results, query, index);
+    },
+    get zone() { return !matches.current && (isCamera() || file()) && !el("Rule").hidden ? rule().zone : null; },
     get drawing() { return drawing; },
     drawZone() { drawing = true; draw(); },
     setZone(zone) { drawing = false; if (zone) updateRule({zone}); },

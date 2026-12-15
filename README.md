@@ -2,18 +2,32 @@
 
 **[Open the live app](https://sebby1770.github.io/realtime-object-detection-web-app/)** · [Try the video review](https://sebby1770.github.io/realtime-object-detection-web-app/?demo=bench) · [Watch the 43-second walkthrough](docs/bench-review.mp4)
 
-Take a guided tour through a photo, compare the original with the detector’s predictions, then pin objects from different scenes to a single contact sheet. For video, scan a recording once and change the rules without scanning again.
+Find a cyclist without a dog in the frame. Jump to every moment a bottle appears. Search five prepared photos or a 42-second video in your browser without a camera, account or model download. For your own media, open a batch of photos or index a recording once.
 
 [See the mobile layout](docs/screenshots/mobile.jpg) · [View the report](docs/screenshots/report.jpg) · [Download a review](docs/example-review.json) · [Read the benchmark](docs/BENCHMARK.md)
 
-[![Boulevard with a car, a person and a dog. Each box matches an object thumbnail and confidence score.](docs/screenshots/idle.jpg)](https://sebby1770.github.io/realtime-object-detection-web-app/)
+[![Coast with a yellow camper, a dog and a cyclist. Each prediction has a thumbnail and confidence score.](docs/screenshots/idle.jpg)](https://sebby1770.github.io/realtime-object-detection-web-app/)
+
+## Search objects
+
+| [Find a bicycle without a dog](https://sebby1770.github.io/realtime-object-detection-web-app/#find=bicycle&without=dog) | [Play both bottle sightings](https://sebby1770.github.io/realtime-object-detection-web-app/?demo=bench#find=bottle) |
+|---|---|
+| ![Five sample photos and their matching labels](docs/screenshots/search.jpg) | ![Bottle search with two matching intervals and playback controls](docs/screenshots/matches.jpg) |
+
+Press **/** or select **Search objects**. Choose a label or type it and press **Enter**. Pick **All** to require every selected label or **Any** for alternatives. The minus button excludes a label. Set **Per label** to **2+** to find two instances of the same object in a photo or sampled frame.
+
+In the video example, **bottle** at 35% matches 184 of 210 sampled frames. The view is blocked from 19.4 to 24.6 seconds, so the app returns two intervals. Select a result to inspect its strongest frame. **Play matches** starts at the beginning of the selected interval and skips to the next match. The timeline underneath still shows the separate zone and dwell-time review.
+
+- **CSV** exports every result, including those on other pages. **Captions** downloads a WebVTT track for the matching intervals. Each cue describes the representative frame. Boundaries follow the sampling rate.
+- **Copy link** shares the filters for a built-in example. It is unavailable for your own media.
+- **Reset** clears the search filters. Opening a photo restores the full monitor view with your existing detection settings.
 
 ## Try the workspace
 
-Open [Realtime Detection](https://sebby1770.github.io/realtime-object-detection-web-app/) in your browser. With the default browser engine, all four gallery photos start with saved EfficientDet-Lite0 results. You can explore them without a camera, API key or model download. **Boulevard** is an AI-generated scene. **Run detection** analyses the current photo again with your selected engine.
+Open [Realtime Detection](https://sebby1770.github.io/realtime-object-detection-web-app/) in your browser. With the default browser engine, all five gallery photos start with saved EfficientDet-Lite0 results. You can explore them without a camera, API key or model download. **Coast** and **Boulevard** are AI-generated scenes. The predictions come from the detector. On Coast, the model calls the camper a truck at 40% confidence. **Run detection** analyses the current photo again with your selected engine.
 
 1. Start **Object tour** on the photo. Use the arrows to step between detections and see their sizes in pixels. Reduced motion starts the tour paused and skips the animated zoom.
-2. Close the tour and press **C** to compare the original with the overlays. Drag the divider, then press **Escape**. Raise the confidence threshold to 90% to isolate the car, then return it to 35%.
+2. Close the tour and press **C** to compare the original with the overlays. Drag the divider, then press **Escape**. On Coast, raise confidence to 50% to hide the truck prediction. Return it to 35% or select **Boulevard** and try 90% to isolate the car.
 3. Select an object on the photo or in **Detections**. Save the crop as a PNG or use the bookmark to pin it. Choose **Workspace** in the scene library and pin the laptop too.
 4. Open **Collection** and choose **Download contact sheet**. The sheet includes the crops, labels, dimensions and scores. Source filenames stay out of the image.
 
@@ -69,7 +83,7 @@ Run `python3 scripts/package_demo.py demo.zip` to bundle the browser-only exampl
 ## Review local media
 
 - **Video.** Drop a clip on the monitor or choose **Open video**. The first frame stays paused while the engine loads. Press **Play**, drag the playhead to inspect a particular moment, or select **Replay** at the end. Video support depends on the codecs your browser can decode.
-- **Images.** Choose **Open images** or drop several image files together. Select a thumbnail to see its bounding boxes and confidence scores. Changing engines, classes or the confidence threshold checks the batch again. **Retry failed** checks the files that encountered an error.
+- **Images.** Choose **Open images** or drop several image files together. Select a thumbnail to see its bounding boxes and confidence scores. Class and confidence changes reuse the current engine’s results. Changing engines checks the batch again. **Retry failed** checks the files that encountered an error.
 - **Export.** **Save frame JSON** downloads the current detection result. **Save batch JSON** in **Image review** downloads the whole batch in input order, including any errors. Each result gives the pixel dimensions its boxes refer to. Uploaded photos are scaled to a maximum long edge of 2048 pixels for analysis.
 
 ## Run it locally
@@ -135,6 +149,7 @@ MediaPipe tries the GPU first and can use the CPU. A failed browser engine canno
 
 | Path | Data that leaves the tab |
 |---|---|
+| Object search | Filtering and thumbnail generation run locally. Private files have no share link. CSV downloads include source names. Enabling privacy hides search thumbnails. |
 | Object collection | Up to 12 crops, each up to 1,280 pixels on its longest edge, stay in tab memory. Reloading, leaving the page, clearing the collection or enabling privacy discards the pins. Files already downloaded remain on your device. |
 | Browser detector | App, runtime and model requests. Image and video analysis stays in the browser. **Install offline** verifies the shell and Lite0 assets before activation. |
 | Server detector | After confirmation, the selected host receives still images or encoded frames. A remote host will receive those pixels. No URL flag or saved preference can grant upload consent. |
@@ -147,6 +162,7 @@ Crops and the tour are available on still images. Privacy mode disables these to
 
 | Key | Action |
 |---|---|
+| / | Search objects in the current photos or indexed video |
 | ⌘K / Ctrl+K | Command palette |
 | Space | Pause or resume detection |
 | C | Toggle comparison. Use the left and right arrows to move by 1%, or hold Shift to move by 10%. |
