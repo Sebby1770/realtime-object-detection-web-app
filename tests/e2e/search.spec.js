@@ -128,3 +128,16 @@ test("the example switches search scope and decodes previews without moving the 
   await page.locator("#findClose").click();
   await expect(page.locator("#rvHitNumber")).toHaveText("2 / 2");
 });
+
+test("mobile header controls stay on screen with wider fallback fonts", async ({page}) => {
+  await page.addStyleTag({content:":root { --font: Verdana, sans-serif !important; }"});
+  for (const width of [320, 355, 375, 381, 390, 414, 440, 441, 480]) {
+    await page.setViewportSize({width, height:844});
+    const layout = await page.evaluate(() => ({
+      width:document.documentElement.scrollWidth,
+      right:document.querySelector(".masthead-actions").getBoundingClientRect().right,
+    }));
+    expect(layout.width, "document at " + width).toBeLessThanOrEqual(width);
+    expect(layout.right, "header controls at " + width).toBeLessThanOrEqual(width);
+  }
+});
