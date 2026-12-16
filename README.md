@@ -1,12 +1,30 @@
 # Realtime Detection
 
-**[Open the live app](https://sebby1770.github.io/realtime-object-detection-web-app/)** · [Try the video review](https://sebby1770.github.io/realtime-object-detection-web-app/?demo=bench) · [Watch the 43-second walkthrough](docs/bench-review.mp4)
+**[Open the live app](https://sebby1770.github.io/realtime-object-detection-web-app/)** · **[Try Annotation studio](https://sebby1770.github.io/realtime-object-detection-web-app/?annotate=coast)** · [Watch the label editor](docs/annotation-studio.mp4) · [Review a video](https://sebby1770.github.io/realtime-object-detection-web-app/?demo=bench)
 
-Find a cyclist without a dog in the frame. Jump to every moment a bottle appears. Search five prepared photos or a 42-second video in your browser without a camera, account or model download. For your own media, open a batch of photos or index a recording once.
+The detector thinks the yellow camper is a truck. Fix its label, see how that changes the scorecard, then download the reviewed boxes for training. The five sample photos and 42-second video work without a camera, account or model download.
 
-[See the mobile layout](docs/screenshots/mobile.jpg) · [View the report](docs/screenshots/report.jpg) · [Download a review](docs/example-review.json) · [Read the benchmark](docs/BENCHMARK.md)
+[![Annotation studio showing a yellow camper, a cyclist and a dog. The selected truck prediction is ready to edit.](docs/screenshots/annotate.jpg)](https://sebby1770.github.io/realtime-object-detection-web-app/?annotate=coast)
 
-[![Coast with a yellow camper, a dog and a cyclist. Each prediction has a thumbnail and confidence score.](docs/screenshots/idle.jpg)](https://sebby1770.github.io/realtime-object-detection-web-app/)
+## Review labels and export a dataset
+
+1. Open [Coast](https://sebby1770.github.io/realtime-object-detection-web-app/?annotate=coast). At the default threshold, the editor selects **truck** with 40% confidence. Enter **camper** under **Class name** and press Enter.
+2. Drag a box or its handles to refine the location. Use **Draw box** to add a missing object. Press **O** to check the initial predictions, then press **O** again to resume editing.
+3. Check the other boxes and choose **Mark reviewed**. Open **Scorecard** to compare your labels with the original detector output. Three of four predictions agree on both class and location. At 45% confidence the erroneous truck drops out, while the missing camper still counts against recall.
+4. Choose **Export**. The ZIP contains only reviewed images’ labels in COCO JSON and YOLO text format, plus the class mapping. Image files are opt-in. A reviewed image with no boxes is a valid negative example.
+
+| [Inspect the scorecard](docs/screenshots/scorecard.jpg) | [Start from the review queue](docs/screenshots/idle.jpg) |
+|---|---|
+| ![Precision, recall and F1 across confidence thresholds after correcting the camper label](docs/screenshots/scorecard.jpg) | ![The detection monitor and review queue ordered by the weakest suggestion in each photo](docs/screenshots/idle.jpg) |
+
+The scorecard measures agreement with your reviewed boxes. Accepting suggestions unchanged can inflate results. Use independently labelled test data to measure model accuracy. The **Try** button explores the best F1 on the reviewed examples only. It leaves detector settings unchanged.
+
+- **Photos** — Open one or more photos, wait for analysis, then press **A**. The queue puts unreviewed images first and orders them by their lowest-confidence suggestion. It shows up to five images. Use the editor’s image strip or arrows to reach the rest.
+- **Video** — [Search for bottles](https://sebby1770.github.io/realtime-object-detection-web-app/?demo=bench#find=bottle), then choose **Label frames**. Each matching interval supplies its highest-scoring sample. Longer result sets use **Label this page** for up to nine images at once.
+- **Resume** — Use **Export → Save project** before reloading or replacing media. Reopen the same files and choose **Restore project**. Photos can be in a different order. The project holds edited labels, coordinates, review status and source fingerprints. Keep your originals.
+- **Output sizes** — Uploaded photos use the analysed resolution, up to 2,048 pixels on the long edge. Video frames use the index resolution. Choose **Include unblurred JPEG images** to get matching source images with numbered filenames. ZIP downloads are limited to 256 MiB. Use **Download annotated PNG** for a single image with visible labels.
+
+[Mobile editor](docs/screenshots/annotate-mobile.jpg) · [Mobile detector](docs/screenshots/mobile.jpg) · [Video walkthrough](docs/bench-review.mp4) · [Review report](docs/screenshots/report.jpg) · [Benchmark](docs/BENCHMARK.md)
 
 ## Search objects
 
@@ -149,6 +167,7 @@ MediaPipe tries the GPU first and can use the CPU. A failed browser engine canno
 
 | Path | Data that leaves the tab |
 |---|---|
+| Annotation studio | Edits and scores stay in the tab. Saving a project includes fingerprints and labels. Dataset downloads omit photos by default. PNGs and optional JPEGs contain original image content. Privacy mode disables the editor and hides the queue. |
 | Object search | Filtering and thumbnail generation run locally. Private files have no share link. CSV downloads include source names. Enabling privacy hides search thumbnails. |
 | Object collection | Up to 12 crops, each up to 1,280 pixels on its longest edge, stay in tab memory. Reloading, leaving the page, clearing the collection or enabling privacy discards the pins. Files already downloaded remain on your device. |
 | Browser detector | App, runtime and model requests. Image and video analysis stays in the browser. **Install offline** verifies the shell and Lite0 assets before activation. |
@@ -162,6 +181,12 @@ Crops and the tour are available on still images. Privacy mode disables these to
 
 | Key | Action |
 |---|---|
+| A | Open Annotation studio for a photo or batch |
+| B / V / H in the editor | Draw a box, select objects or pan |
+| Arrow keys in the editor | Move a selected box by one pixel, or ten with Shift |
+| O / L in the editor | Compare original suggestions or toggle label captions |
+| [ / ] in the editor | Previous or next image |
+| ⌘Z / Ctrl+Z in the editor | Undo an edit. Add Shift to redo. |
 | / | Search objects in the current photos or indexed video |
 | ⌘K / Ctrl+K | Command palette |
 | Space | Pause or resume detection |

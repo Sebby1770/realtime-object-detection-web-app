@@ -1,3 +1,5 @@
+import { createQueue } from "./labels/queue.js";
+import { createLabelStudio } from "./labels/workspace.js";
 import { createSearch } from "./search/workspace.js";
 /**
  * Realtime Detection — orchestrates sources, engines, the detection loop,
@@ -69,7 +71,7 @@ import { createCommandPalette, renderShortcutSheet } from "./ui/palette.js";
 import { createTabs } from "./ui/tabs.js";
 import { createToaster } from "./ui/toast.js";
 
-const VERSION = "4.1.0";
+const VERSION = "4.2.0";
 const CAMERA_TIMEOUT_MS = 8000;
 const ROI_COOLDOWN_MS = 1200;
 const MAX_ROIS = 3;
@@ -224,6 +226,7 @@ function update(patch) {
   settings = { ...settings, ...patch };
   $("#imageReview").classList.toggle("hide-previews", settings.privacyMode);
   if (patch.privacyMode) {
+    labelStudio.close();
     collection.clear();
     toast.show("Privacy on. Object crops cleared and pinning disabled.");
   }
@@ -233,7 +236,7 @@ function update(patch) {
     else if (state.source.kind === "still") renderDetectionList();
   }
   persist();
-  if (!state.source && ("confidence" in patch || "selectedClasses" in patch)) preview.refresh();
+  if (!state.source && ("confidence" in patch || "selectedClasses" in patch)) { preview.refresh(); syncLabels(); }
   if ("showLabels" in patch) $("#quickLabels").setAttribute("aria-pressed", String(settings.showLabels));
   if (!state.source && ("showLabels" in patch || "cornerBoxes" in patch || "privacyMode" in patch || "privacyBlur" in patch)) {
     preview.paint();
@@ -630,6 +633,7 @@ function pixelsAvailable() {
 }
 
 function syncCompare() {
+  syncLabels();
   compare.setAvailable(pixelsAvailable() && !state.roiDrawing && (showBoxes || settings.showLabels) &&
     (state.source ? state.detectionsReady : preview.ready));
 }
@@ -923,11 +927,24 @@ async function openVideo(file, prepared) {
   else {
     serverRuntime?.disconnect();
     setLoading("");
-    // WebKit needs the attached player to be laid out before its first
-    // programmatic seek. A seeked event also paints paused or hidden tabs.
-    requestAnimationFrame(() => {
-      if (state.source?.element === video && state.sourceRequest === request) review.initialSelection();
-    });
+    // Give WebKit a paint with the player attached. Shared searches must
+    // not start decoding thumbnails while the initial seek is still pending.
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    if (state.source?.element !== video || state.sourceRequest !== request) return;
+    review.initialSelection();
+    if (video.seeking) {
+      await new Promise(resolve => {
+        const events = new AbortController();
+        const timer = setTimeout(finish, 5000);
+        function finish() {
+          clearTimeout(timer);
+          events.abort();
+          resolve();
+        }
+        clip.events.addEventListener("abort", finish, { signal: events.signal });
+        video.addEventListener("seeked", finish, { signal: events.signal });
+      });
+    }
   }
 }
 
@@ -1005,6 +1022,7 @@ const imageIndex = createImageIndex(analyzeReviewEntry, (payload, all) => privac
 const imageQueue = createImageQueue(imageIndex.analyze, (changed) => {
   renderImageReview(imageQueue.entries, selectedImage, changed);
   search.refreshBatch();
+  syncLabels();
   if (changed && state.source?.reviewEntry === changed) {
     if (changed.status === "ready") applyDetections(changed.result.payload, { replay: true });
     if (changed.status === "error") els.nowEmpty.textContent = changed.error;
@@ -1237,17 +1255,9 @@ async function detectOnce() {
   }
 }
 
-async function analyzeStill(still, options, signal) {
-  const result = await inferStill(still, options, signal);
-  if (options.classes.length) {
-    const { payload } = result;
-    const wanted = new Set(options.classes);
-    privacyBoxes.set(payload, payload.detections);
-    payload.detections = payload.detections.filter(item => wanted.has(item.label));
-    payload.class_counts = countLabels(payload.detections);
-  }
-  return result;
-}
+// Keep the same unfiltered candidate set for the single-image and batch
+// editors. Display filters must not discard predictions from a score sweep.
+const stillIndex = createImageIndex(inferStill, (payload, all) => privacyBoxes.set(payload, all));
 
 async function inferStill(still, options, signal) {
   if (options.engineId !== "server") {
@@ -1284,8 +1294,10 @@ async function runStill() {
   glide.reset();
   els.uploadDetectStatus.textContent = "";
   try {
-    const { payload } = await analyzeStill(source.element, stillOptions());
+    const options = stillOptions();
+    const { payload } = await stillIndex.analyze(source.element, options, pendingSource.signal);
     if (current()) {
+      source.candidates = stillIndex.raw(source.element, options);
       applyDetections(payload, { replay: rechecking });
       els.uploadDetectStatus.textContent = `${source.label} · ${plural(payload.detections.length, "object")}`;
     }
@@ -1336,6 +1348,7 @@ function applyDetections(payload, { replay = false, privacyItems } = {}) {
     class_counts: payload.class_counts || countLabels(state.detections),
   };
   els.frameExport.disabled = false;
+  if (state.source.kind === "still") syncLabels();
   state.classCounts = payload.class_counts || countLabels(state.detections);
   state.frameSize = { width: payload.frame_width || 1, height: payload.frame_height || 1 };
   glide.update(state.detections, state.frameSize, now);
@@ -2053,6 +2066,7 @@ function updateTally() {
 // ------------------------------------------------------------- transport ---
 
 function syncTransport() {
+  syncLabels();
   const hasSource = Boolean(state.source);
   const camera = state.source?.kind === "camera";
   for (const button of $$("[data-sample]")) {
@@ -2622,6 +2636,7 @@ function commandList() {
     { id: "source.open", group: "Source", title: "Open image files" },
     { id: "source.video", group: "Source", title: "Open a video file" },
     { id: "view.compare", group: "Detect", title: "Compare original and detections", keys:["C"], enabled:() => !$("#compareButton").disabled, run:() => $("#compareButton").click() },
+    { id: "view.annotate", group:"Detect", title:"Open annotation studio", keys:["A"], enabled:() => !$("#openLabels").disabled, run:annotate },
     { id: "view.search", group: "Detect", title: "Search objects in photos or video", keys:["/"], run:search.open },
     { id: "view.collection", group: "Detect", title: "Open object collection", run:collection.open },
     { id: "detect.pause", group: "Detect", title: "Pause or resume detection", keys: ["Space"], enabled: isLive },
@@ -2679,6 +2694,7 @@ function toggleMirror() {
 function openHelp() {
   renderShortcutSheet(els.shortcutList, [
     { keys: ["/"], title: "Search objects" },
+    { keys: ["A"], title: "Annotate images" },
     { keys: ["C"], title: "Compare original and detections" },
     { keys: ["⌘", "K"], title: "Command palette" },
     { keys: ["Space"], title: "Pause or resume detection" },
@@ -2730,6 +2746,7 @@ function wireKeys() {
       return;
     }
     const key = event.key;
+    if (key.toLowerCase() === "a" && !event.repeat) { annotate(); return; }
     if (key === "/") { event.preventDefault(); search.open(); return; }
     const tabKeys = { 1: "detect", 2: "studio", 3: "zones", 4: "session", 5: "copilot", 6: "review" };
     if (key === " " && event.target.closest?.("button, [role=tab], a, summary, label")) {
@@ -2801,7 +2818,7 @@ const review = createReview({
     if (engineId !== state.engineId) throw new Error("Engine changed. Start a fresh scan.");
     if (engineId === "server") {
       if (settings.privacyMode) throw new Error("Server indexing paused for privacy.");
-      return (await analyzeStill(canvas, {engineId, confidence, classes:[]}, signal)).payload;
+      return (await inferStill(canvas, {engineId, confidence, classes:[]}, signal)).payload;
     }
     const detector = engineById(engineId);
     if (!detector.ready) await detector.load(() => {});
@@ -2810,28 +2827,61 @@ const review = createReview({
   },
 });
 
+function mediaSource() {
+  const {source} = state;
+  if (imageQueue.entries.length) {
+    const {entries, options} = imageQueue;
+    const photos = entries.flatMap((entry, i) => entry.status !== "ready" ? [] : [{
+      ...imageIndex.raw(entry, options).payload, engine:entry.result.engine, entry, src:entry.thumbnail,
+      id:"image" + i, name:entry.file.name,
+    }]);
+    return {kind:"batch", identity:entries, photos, total:entries.length,
+      failed:entries.filter(e => e.status === "error").length, floor:0.05};
+  }
+  if (!source) return {kind:"gallery", identity:SAMPLE_SCENES, scenes:SAMPLE_SCENES};
+  if (source.kind === "video") return review.searchSource;
+  if (source.kind === "still" && state.frameReport) {
+    const raw = source.candidates?.payload || state.frameReport;
+    return {kind:"still", identity:source, floor:raw.confidence_threshold,
+      photos:[{...raw, engine:source.candidates?.engine || state.frameReport.engine, name:source.label, canvas:source.element}]};
+  }
+  return {kind:"live"};
+}
+
+const labelStudio = createLabelStudio(syncLabels);
+const syncLabelQueue = createQueue(labelStudio, mediaSource, () => settings.confidence);
+function syncLabels() {
+  const button = $("#openLabels");
+  button.hidden = Boolean(state.source && state.source.kind !== "still" && !imageQueue.entries.length);
+  const busy = imageQueue.entries.some(e => e.status === "queued" || e.status === "checking");
+  button.disabled = !pixelsAvailable() || busy || button.hidden ||
+    (imageQueue.entries.length ? !imageQueue.entries.some(e => e.status === "ready") :
+      state.source ? !state.frameReport : !preview.ready);
+  syncLabelQueue(!button.disabled && (!state.source || !!imageQueue.entries.length));
+  button.title = !pixelsAvailable() ? "Disable privacy and Studio effects to annotate" :
+    busy ? "Waiting for image analysis" : "Edit boxes and review labels (A)";
+}
+
+function annotate() {
+  if ($("#openLabels").disabled || !pixelsAvailable()) return;
+  const source = mediaSource();
+  if (source.kind === "gallery") source.start = preview.id;
+  if (source.kind === "batch") {
+    source.start = source.photos.find(photo => photo.entry === selectedImage)?.id;
+  }
+  if (["gallery", "batch", "still"].includes(source.kind)) labelStudio.open(source, settings.confidence);
+}
+$("#openLabels").onclick = annotate;
+
 const search = createSearch({
-  pixelsAvailable,
-  getSource() {
-    const {source} = state;
-    if (imageQueue.entries.length) {
-      const {entries, options} = imageQueue;
-      const photos = entries.filter(e => e.status === "ready").map(entry => ({
-        ...imageIndex.raw(entry, options).payload, entry, src:entry.thumbnail, name:entry.file.name,
-      }));
-      return {kind:"batch", identity:entries, photos, total:entries.length,
-        failed:entries.filter(e => e.status === "error").length, floor:0.05};
-    }
-    if (!source) return {kind:"gallery", identity:SAMPLE_SCENES, scenes:SAMPLE_SCENES};
-    if (source.kind === "video") return review.searchSource;
-    if (source.kind === "still" && state.frameReport) {
-      return {kind:"still", identity:source, floor:state.frameReport.confidence_threshold,
-        photos:[{...state.frameReport, name:source.label, canvas:source.element}]};
-    }
-    return {kind:"live"};
+  pixelsAvailable, getSource:mediaSource,
+  annotate(source, threshold) {
+    if (!pixelsAvailable() || review.searchSource.run !== source.run) return;
+    state.source.element.pause();
+    labelStudio.open(source, threshold);
   },
   async openPhoto(photo, hit) {
-    if (photo.id && !state.source) {
+    if (photo.id && !photo.entry && !state.source) {
       beginSourceRequest();
       await showPreview(photo.id);
     } else if (photo.entry && imageQueue.entries.includes(photo.entry)) {
@@ -2917,7 +2967,9 @@ async function boot() {
     window.__rtd = { state, segmenter, glide, get settings() { return settings; } };
   }
   applyTheme(loadTheme(storage));
-  showPreview();
+  const requestedScene = new URLSearchParams(location.search).get("annotate");
+  const openEditor = Object.hasOwn(SAMPLE_SCENES, requestedScene);
+  const prepared = showPreview(openEditor ? requestedScene : undefined);
   els.videoAppSelect.replaceChildren(...VIDEO_APPS.map((app) => h("option", { value: app.id }, app.name)));
   syncControls();
   renderClassPicker();
@@ -2967,6 +3019,11 @@ async function boot() {
     return;
   }
   if (!state.sourceRequest && shared) return search.open(true);
+  if (!state.sourceRequest && openEditor) {
+    await prepared;
+    if (!state.sourceRequest && preview.id === requestedScene) annotate();
+    return;
+  }
   const sample = new URLSearchParams(location.search).get("sample");
   if (!state.sourceRequest && sample && SAMPLE_SCENES[sample]) {
     loadSample(sample);

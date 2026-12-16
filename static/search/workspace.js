@@ -15,13 +15,13 @@ const action = (text, onClick) => h("button", {class:"find-action", onClick}, te
 const dot = label => h("i", {style:{"--swatch":colorForLabel(label)}});
 const interval = hit => timestamp(hit.startUs) + " – " + timestamp(hit.endUs);
 
-async function loadGallery(scenes) {
+export async function loadGallery(scenes) {
   const photos = await Promise.allSettled(Object.entries(scenes).map(async ([id, scene]) => {
     const response = await fetch(scene.src.replace(/\.jpg$/, ".json"));
     if (!response.ok) throw new Error("Sample unavailable");
-    const {detections, width, height} = await response.json();
+    const {detections, width, height, sha256, engine} = await response.json();
     if (!Array.isArray(detections)) throw new Error("Sample data unavailable");
-    return {id, ...scene, detections, width, height};
+    return {id, ...scene, detections, width, height, sha256, engine};
   }));
   return photos.filter(p => p.status === "fulfilled").map(p => p.value);
 }
@@ -43,7 +43,7 @@ function mark(canvas, hit, run) {
   }
 }
 
-export function createSearch({getSource, pixelsAvailable, openPhoto, openVideoHit, demo, goToIndex}) {
+export function createSearch({getSource, pixelsAvailable, openPhoto, openVideoHit, demo, goToIndex, annotate}) {
   const dialog = $("#searchDialog");
   const saved = new WeakMap();
   let source, thumbs, labels, query, results, page, token = 0;
@@ -104,6 +104,7 @@ export function createSearch({getSource, pixelsAvailable, openPhoto, openVideoHi
     el("Body").hidden = false;
     el("Demo").hidden = source.kind !== "gallery";
     el("VTT").hidden = !video();
+    el("Annotate").hidden = !video() || !pixelsAvailable();
     el("Units").textContent = video() ? "Frames per label" : "Photos per label";
     el("Scope").textContent = video() ? source.name : source.kind === "gallery" ? "Scene library" : "My photos";
     el("Score").min = Math.max(5, Math.round((source.floor || 0) * 100));
@@ -193,7 +194,8 @@ export function createSearch({getSource, pixelsAvailable, openPhoto, openVideoHi
     }
     el("Info").textContent = info.join("  ·  ");
     el("Summary").textContent = plural(results.length, video() ? "moment" : "photo");
-    el("CSV").disabled = el("VTT").disabled = !results.length;
+    el("CSV").disabled = el("VTT").disabled = el("Annotate").disabled = !results.length;
+    el("Annotate").textContent = results.length > perPage ? "Label this page" : "Label frames";
     el("Strip").hidden = !video() || !results.length;
     if (video() && results.length) renderStrip();
     showPage();
@@ -322,6 +324,12 @@ export function createSearch({getSource, pixelsAvailable, openPhoto, openVideoHi
       el("URL").hidden = false;
       el("URL").select();
     }
+  };
+  el("Annotate").onclick = () => {
+    if (!active() || !pixelsAvailable() || !video()) return close();
+    const segment = {...source, hits:results.slice(page * perPage, (page + 1) * perPage)};
+    close();
+    annotate(segment, query.confidence);
   };
   el("CSV").onclick = () => download(false);
   el("VTT").onclick = () => download(true);

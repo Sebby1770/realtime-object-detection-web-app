@@ -1,10 +1,10 @@
 {
-  "version": "e40c0bc299ba8f93",
+  "version": "f48251d72a0f8535",
   "assets": [
     {
       "url": "./",
-      "bytes": 53115,
-      "sha256": "3bc45a0850efd15db1fdee6007e817c0c2b2ce5f9f4935cd8fce129a45242ddb"
+      "bytes": 62887,
+      "sha256": "7db453bf59a8f6e5f649d11d91211744396f1ed1b334dc79f88de3f05290841f"
     },
     {
       "url": "favicon.svg",
@@ -18,8 +18,8 @@
     },
     {
       "url": "static/app.js",
-      "bytes": 111534,
-      "sha256": "77dde694b5fcdef03b1c1ab2a1d0c0c91d251d52282d5052a45e4ab0c3e5b229"
+      "bytes": 114524,
+      "sha256": "49aebd2322a9b75c8c38701a5bab98e52a0594d587861672effae8f170c8a413"
     },
     {
       "url": "static/audio.js",
@@ -95,6 +95,66 @@
       "url": "static/image-review.js",
       "bytes": 3696,
       "sha256": "7e023b587f3888da11a306b74d467c08d58e03715158b39bf23e59abe25ae674"
+    },
+    {
+      "url": "static/labels/canvas.js",
+      "bytes": 13122,
+      "sha256": "6f5238e0f2607159df915c80ae065929f0b3d20e3d732abfa9f5559b26f179e7"
+    },
+    {
+      "url": "static/labels/dataset.js",
+      "bytes": 7294,
+      "sha256": "3b2930cc408c0c88cb2ba6d00445fc5edf72204997114727d0143b79ba945225"
+    },
+    {
+      "url": "static/labels/downloads.js",
+      "bytes": 3617,
+      "sha256": "f59c18575861957034fa199c38b2a5a4b3c0b4dd59d517dd4a67f8785c042f25"
+    },
+    {
+      "url": "static/labels/geometry.js",
+      "bytes": 3705,
+      "sha256": "82d1a173e03a5b93d8c6c44133be29d4337a5c194a2a4cdb13efca4ffeb2cd3f"
+    },
+    {
+      "url": "static/labels/media.js",
+      "bytes": 4841,
+      "sha256": "74bb57639fae216d586d6178dab06682e0243bf21a3ace59ac7881491c213523"
+    },
+    {
+      "url": "static/labels/metrics.js",
+      "bytes": 4564,
+      "sha256": "844bf07dd7fe4316ce2f6eaf6a60dec90b65f8056c6dc677664f95e17294bbbe"
+    },
+    {
+      "url": "static/labels/project.js",
+      "bytes": 5821,
+      "sha256": "1164f528a3ee1aaf04290cfab25782e8b8c5e74cfd84264f15e2c9e1078b054f"
+    },
+    {
+      "url": "static/labels/queue.js",
+      "bytes": 3991,
+      "sha256": "f3be4e4d43a802c68744436fa20e6b4be54bed5f39d5eaa6a93670c51a8250e8"
+    },
+    {
+      "url": "static/labels/scorecard.css",
+      "bytes": 7760,
+      "sha256": "a09b640c7e4a795be6acf9f7515c351c05e128843a6c164c67bfc947f8df4701"
+    },
+    {
+      "url": "static/labels/scorecard.js",
+      "bytes": 11885,
+      "sha256": "2b29742593d327be1c17ead4873c166440084bee4d39c939d472cf6e6f181b9d"
+    },
+    {
+      "url": "static/labels/workspace.css",
+      "bytes": 14102,
+      "sha256": "0c806402b97a685cd282fa1ac8cc21bd5e430d80a3b1cfa73c7f065d0bcf96a3"
+    },
+    {
+      "url": "static/labels/workspace.js",
+      "bytes": 19112,
+      "sha256": "05c928ff410d3e084cd5fd5c29521b3be4e6af839da4dc5e417696d3199aa617"
     },
     {
       "url": "static/local-video.js",
@@ -278,8 +338,8 @@
     },
     {
       "url": "static/search/workspace.js",
-      "bytes": 15654,
-      "sha256": "efe84e560bed2a8fdaa96d518a2cc737935e3d206e4276c7b3d1b0bb9f23ab62"
+      "bytes": 16139,
+      "sha256": "648fc7ca0f3e92af6eacdb0b67098f8a45d02b2ec1cb1cb65c3db3a9e4ed5256"
     },
     {
       "url": "static/sse.js",

@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.2.0 — 2026-12-16
+
+- Annotate photos and representative video frames. Draw, resize, relabel or remove boxes, then mark each image reviewed.
+- Compare original suggestions with your reviewed boxes at different confidence and overlap thresholds.
+- Export reviewed COCO and YOLO datasets, save an annotated PNG or restore a label project against its source files.
+
 ## 4.1.0 — 2026-12-15
 
 - Search five sample scenes, an image batch or an indexed video by label, exclusion, minimum count and confidence. Press **/** to open search.

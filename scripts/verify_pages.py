@@ -9,6 +9,7 @@ import shutil
 import struct
 import tempfile
 import threading
+import zipfile
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -121,6 +122,42 @@ def download_png(page, name):
     return struct.unpack_from(">II", png, 16)  # IHDR width and height
 
 
+def verify_labels(page):
+    queue = page.locator("#labelSuggestions button")
+    expect(queue).to_have_count(5)
+    expect(queue.first).to_contain_text("truck")
+    queue.first.click()
+    expect(page.locator("#labName")).to_have_text("Coast")
+    expect(page.locator("#labLabel")).to_have_value("truck")
+    page.locator("#labLabel").fill("camper")
+    page.locator("#labLabel").press("Enter")
+    page.locator("#labReview").click()
+    page.locator("#labExport").click()
+    assert download_png(page, "Download annotated PNG") == (1672, 941)
+    page.locator("#labPixels").check()
+    with page.expect_download() as download:
+        page.locator("#labZip").click()
+    with zipfile.ZipFile(download.value.path()) as bundle:
+        assert bundle.testzip() is None
+        data = json.loads(bundle.read("annotations/instances.json"))
+        assert len(data["images"]) == 1
+        assert bundle.read(data["images"][0]["file_name"]).startswith(b"\xff\xd8")
+        assert len(bundle.read("labels/image-0001.txt").splitlines()) == 4
+        names = [c["name"] for c in data["categories"]]
+        assert "camper" in names and "truck" not in names
+    page.locator("#labDismiss").click()
+    page.locator("#labClose").click()
+    expect(page.locator("#labelSummary")).to_contain_text("1 / 5")
+    expect(queue.last).to_contain_text("camper")
+    page.locator("#labelSummary").click()
+    expect(page.locator("#labScorecard")).to_be_visible()
+    report = json.loads(download_search(page, "#qaExport"))
+    assert (report["reviewed"], report["tp"], report["fp"], report["fn"]) == (1, 3, 1, 1)
+    page.locator("#labClose").click()
+    # Human annotations have no effect on the detector or its search results.
+    expect(page.locator("#detectionList")).to_contain_text("truck")
+
+
 def verify_crop(page):
     car = page.locator("#detectionList .object-row").first
     expect(car).to_contain_text("91%")
@@ -161,6 +198,7 @@ def verify_preview(page, url):
     expect(page.locator("#sampleName")).to_have_text("Coast")
     expect(page.locator("#osdObjects")).to_have_text("4")
     expect(page.locator("#runtimeLocation")).to_have_text("Browser engine")
+    verify_labels(page)
     verify_gallery_search(page)
     verify_gallery(page)
     verify_crop(page)

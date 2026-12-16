@@ -26,16 +26,18 @@
     <title>Realtime Detection</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="preload" href="static/fonts/saira-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="static/styles.css?v=4.1.0" />
-    <link rel="stylesheet" href="static/image-review.css?v=4.1.0" />
-    <link rel="stylesheet" href="static/review/workspace.css?v=4.1.0" />
-    <link rel="stylesheet" href="static/privacy.css?v=4.1.0" />
+    <link rel="stylesheet" href="static/styles.css?v=4.2.0" />
+    <link rel="stylesheet" href="static/image-review.css?v=4.2.0" />
+    <link rel="stylesheet" href="static/review/workspace.css?v=4.2.0" />
+    <link rel="stylesheet" href="static/privacy.css?v=4.2.0" />
     <link rel="stylesheet" href="static/ui/objects.css" />
     <link rel="stylesheet" href="static/ui/compare.css" />
     <link rel="stylesheet" href="static/ui/tour.css" />
     <link rel="stylesheet" href="static/ui/collection.css" />
     <link rel="stylesheet" href="static/search/workspace.css" />
-    <script type="module" src="static/app.js?v=4.1.0"></script>
+    <link rel="stylesheet" href="static/labels/workspace.css" />
+    <link rel="stylesheet" href="static/labels/scorecard.css" />
+    <script type="module" src="static/app.js?v=4.2.0"></script>
   </head>
   <body>
     <a class="skip-link" href="#inspector">Skip to controls</a>
@@ -244,6 +246,14 @@
               </button>
             </div>
           </section>
+          <section id="labelQueue" aria-labelledby="labelQueueHeading" hidden>
+            <div class="gallery-head">
+              <h2 id="labelQueueHeading">Label review</h2>
+              <span>Lowest confidence first</span>
+              <button class="text-button" id="labelSummary" aria-haspopup="dialog"></button>
+            </div>
+            <div id="labelSuggestions"></div>
+          </section>
           <p class="note source-note" id="uploadDetectStatus" role="status"></p>
         </section>
 
@@ -327,6 +337,7 @@
             <div class="group results-group">
               <div class="group-head">
                 <h3 class="group-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 8v9l9 5 9-5V8l-9-5ZM3 8l9 5 9-5M12 13v9M8 5l9 5"/></svg>Detections <span class="object-total num" id="osdObjects">0</span></h3>
+                <button type="button" id="openLabels" aria-haspopup="dialog" aria-keyshortcuts="A" title="Edit boxes and review labels (A)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l5-1L21 7l-4-4L4 16zM14 6l4 4M4 16l4 4"/></svg>Annotate</button>
                 <button class="text-button" type="button" data-action="frame.export" id="frameExport" disabled title="Save frame JSON" aria-label="Save frame JSON"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg></button>
               </div>
               <div class="now-strip">
@@ -652,6 +663,105 @@
       </main>
     </div>
 
+    <dialog id="labelStudio" aria-labelledby="labTitle">
+      <header class="lab-head">
+        <h2 id="labTitle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8M4 8v8m16-8v8M8 20h8M2 2h4v4H2zM18 2h4v4h-4zM2 18h4v4H2zM18 18h4v4h-4z"/></svg><span>Annotation studio</span></h2>
+        <nav aria-label="Annotation workspace">
+          <button id="labEdit" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l5-1L21 7l-4-4L4 16zM14 6l4 4M4 16l4 4"/></svg>Edit labels</button>
+          <button id="labScores" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M8 16v-4m5 4V6m5 10V9"/></svg>Scorecard</button>
+        </nav>
+        <div class="lab-actions">
+          <button id="labExport" class="lab-primary" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Export</button>
+          <button type="button" id="labClose" aria-label="Close annotation studio" title="Close annotation studio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg></button>
+        </div>
+      </header>
+      <div id="labStatus" role="status">Opening images…</div>
+      <div id="labEditor" hidden>
+        <div class="lab-work">
+          <div class="lab-tools" role="group" aria-label="Box editing tools">
+            <button type="button" id="labSelect" aria-label="Select and move (V)" title="Select and move (V)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3l5 17 3-7 7-3zM13 13l7 7"/></svg></button>
+            <button id="labDraw" aria-label="Draw box" title="Draw a new box (B)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8M4 8v8m16-8v8M8 20h8M2 2h4v4H2zM18 2h4v4h-4zM2 18h4v4H2zM18 18h4v4h-4z"/></svg><span>Draw box</span></button>
+            <button type="button" id="labPan" aria-label="Pan (H)" title="Pan (H)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 11V5a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-5a1.5 1.5 0 0 1 3 0v6-3a1.5 1.5 0 0 1 3 0v7a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-3L3 12a1.8 1.8 0 0 1 3-2l2 2"/></svg></button>
+            <span class="lab-rule"></span>
+            <button type="button" id="labUndo" aria-label="Undo (Ctrl or Cmd + Z)" title="Undo (Ctrl or Cmd + Z)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4l-5 5 5 5M3 9h11a6 6 0 0 1 0 12"/></svg></button><button type="button" id="labRedo" aria-label="Redo" title="Redo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4l5 5-5 5M21 9H10a6 6 0 0 0 0 12"/></svg></button>
+            <span class="lab-rule"></span>
+            <button type="button" id="labCaptions" aria-label="Show class names (L)" title="Show class names (L)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h8l9 9-9 9-9-9V3zM8 8h.01"/></svg></button>
+            <button id="labOriginal" title="Compare original predictions (O)" aria-pressed="false" aria-label="Original predictions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12-4 22 12Q12 28 2 12M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg><span>Original</span></button>
+            <div class="lab-zoom"><button type="button" id="labOut" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button id="labScale" title="Reset zoom">100%</button><button type="button" id="labIn" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button><button type="button" id="labFit" aria-label="Fit image (0)" title="Fit image (0)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+          </div>
+          <div id="labViewport">
+            <canvas id="labCanvas" tabindex="0" aria-label="Box editor. Select an object to edit its label. Use the arrow keys to move it, or use the position fields."></canvas>
+            <div id="labFlag" hidden></div>
+          </div>
+          <div class="lab-under">
+            <span id="labNumber"></span><strong id="labName"></strong><span id="labSize"></span>
+            <span id="labHint"></span>
+          </div>
+          <div class="lab-strip">
+            <button type="button" id="labPrev" aria-label="Previous image" title="Previous image"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div id="labFrames" aria-label="Images in project"></div><button type="button" id="labNext" aria-label="Next image" title="Next image"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+          </div>
+        </div>
+        <aside class="lab-panel" aria-label="Image labels">
+          <div class="lab-panel-head">
+            <div class="lab-line"><strong id="labSource"></strong><span id="labProgress"></span></div>
+            <progress max="1" value="0" id="labMeter" aria-label="Images reviewed"></progress>
+          </div>
+          <div class="lab-line lab-title"><h3>Objects <span id="labCount"></span></h3>
+            <button id="labReset" title="Restore the original boxes on this image">Reset image</button>
+          </div>
+          <div id="labObjects" role="group" aria-label="Select a box"></div>
+          <div class="lab-properties">
+            <div class="lab-line"><label for="labLabel" id="labLabelTitle">Class name</label>
+              <button id="labDelete" title="Remove box (Delete)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 3h6M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg>Remove</button></div>
+            <form id="labRename">
+              <input id="labLabel" aria-label="Class name" required maxlength="64" autocomplete="off" list="labClasses" placeholder="Type a class name" />
+              <datalist id="labClasses"></datalist>
+              <button id="labApply" type="submit" aria-label="Apply class" title="Apply class (Enter)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg></button>
+            </form>
+            <div id="labPrompt"></div>
+            <details id="labBounds">
+              <summary>Position &amp; size <span id="labExtent"></span></summary>
+              <div class="lab-coords">
+                <label>X<input type="number" step="any" min="0" id="labX" /></label>
+                <label>Y<input type="number" step="any" min="0" id="labY" /></label>
+                <label>Width<input type="number" step="any" min="1" id="labW" /></label>
+                <label>Height<input type="number" step="any" min="1" id="labH" /></label>
+              </div>
+            </details>
+            <button type="button" id="labInsert"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>Add centered box</button>
+          </div>
+          <div class="lab-footer">
+            <button id="labReview" class="lab-primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg><span>Mark reviewed</span></button>
+            <button id="labPending" hidden>Next unreviewed <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+            <p id="labDraft"></p>
+          </div>
+        </aside>
+      </div>
+      <section id="labScorecard" aria-label="Scorecard" hidden></section>
+      <div id="labToast" role="status" hidden></div>
+    </dialog>
+    <dialog id="labDownloads" class="sheet" aria-labelledby="labDownloadsTitle">
+      <header class="lab-line"><h2 id="labDownloadsTitle">Export &amp; resume</h2><button type="button" id="labDismiss" aria-label="Close exports" title="Close exports"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg></button></header>
+      <div class="lab-output">
+        <h3>Reviewed dataset</h3>
+        <p id="labReady"></p>
+        <label><input id="labPixels" type="checkbox" /> Include unblurred JPEG images</label>
+        <button class="lab-primary" id="labZip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Download dataset ZIP</button>
+      </div>
+      <div class="lab-output">
+        <h3>Current image</h3>
+        <p>Export the full image with your edited boxes and class names.</p>
+        <button id="labPNG">Download annotated PNG</button>
+      </div>
+      <div class="lab-output">
+        <h3>Label project</h3>
+        <p>Save all edits and review status without images. Reopen the same files to restore this project. Restoring replaces the current boxes and can be undone per image.</p>
+        <div class="lab-line"><button id="labSave">Save project</button><button id="labLoad">Restore project</button></div>
+        <input type="file" accept=".json,application/json" id="labFile" hidden />
+      </div>
+      <div role="status" id="labMessage"></div>
+    </dialog>
+
     <dialog class="sheet finder" id="searchDialog" aria-labelledby="findTitle">
       <header class="find-head">
         <h2 id="findTitle"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.9"/><path d="m15 15 6 6"/></svg>Object search</h2>
@@ -676,6 +786,7 @@
             <strong id="findSummary" aria-live="polite"></strong>
             <button id="findDemo" class="find-action">Try example video ↗</button>
             <button id="findShare" class="find-action" title="Copy a link to this example and its filters">Copy link</button>
+            <button id="findAnnotate" class="find-action" title="Edit one representative frame per matching interval on this page" hidden>Label frames</button>
             <button id="findCSV" class="find-action" title="Export all matches as CSV">↓ CSV</button>
             <button id="findVTT" class="find-action" title="Export WebVTT captions">↓ Captions</button>
           </div>

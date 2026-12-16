@@ -1,4 +1,4 @@
-# Architecture (v4.1)
+# Architecture (v4.2)
 
 Realtime Detection is one page that runs in two places. GitHub Pages serves it as static files and detection runs in the tab. The local FastAPI server serves the same `index.html` and adds YOLOv8, the virtual camera bridge, and the copilot. There is no build step: the browser loads ES modules from `static/` directly.
 
@@ -80,6 +80,18 @@ Every engine produces the same payload, so nothing downstream knows or cares whi
 | `ui/tabs.js`, `ui/palette.js`, `ui/toast.js` | ARIA tabs, command palette and shortcut sheet, and toasts |
 | `scene-diary.js`, `audio.js` | Arrival and departure lines; one shared AudioContext for chimes, panning, and notes |
 | `studio.html`, `clean-feed.js`, `clean-feed.css` | The clean-feed window |
+
+### Annotation studio
+
+`labels/media.js` adapts saved scenes, the current image queue and representative video samples to a common image coordinate system. Each image carries separate predictions and editable items. The editor starts from the confidence threshold at first open. It includes all available classes. Source detections, search results and review decisions remain unchanged. The queue ranks up to five images by their weakest suggestion, with reviewed images last.
+
+`labels/project.js` maintains up to 60 undo steps per image, including approval. Editing a box clears approval. Drafts are scoped to the open source through a weak map. The optional JSON project omits image pixels and filenames. Restore checks source fingerprints and dimensions and validates every rectangle before changing any frame. Repeated files match in occurrence order. The limit is 500 boxes per image and 32 MiB per project file.
+
+`labels/canvas.js` handles drag, resize, pan, wheel and touch interactions. `labels/geometry.js` maps pointer coordinates back to the image and clamps edits to its bounds. Each completed drag produces one history entry. The full-size working image is released on navigation. Video frames come from a separate local decoder.
+
+`labels/metrics.js` processes only reviewed images. For each image, predictions at or above the confidence cutoff are matched by decreasing confidence to the highest-overlap unused box of the same class. The default minimum intersection over union is 0.5. Each box can match once. Precision, recall and F1 use aggregate counts. A 19-point sweep compares thresholds from 5% to 95%. The scorecard measures agreement with the reviewed examples, which may include the detector’s own suggestions.
+
+`labels/dataset.js` writes a ZIP with CRC32 checksums and no external library. COCO category IDs start at one and YOLO class IDs at zero. Source names are replaced with sequential IDs. Optional JPEGs are encoded one at a time in the annotation coordinate system. The archive is limited to 256 MiB and 100,000 annotations. The default archive contains no image bytes.
 
 ### Object search
 
