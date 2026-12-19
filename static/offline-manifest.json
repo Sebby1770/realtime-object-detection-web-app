@@ -1,10 +1,10 @@
 {
-  "version": "f48251d72a0f8535",
+  "version": "4f5f57abb32f0c3b",
   "assets": [
     {
       "url": "./",
-      "bytes": 62887,
-      "sha256": "7db453bf59a8f6e5f649d11d91211744396f1ed1b334dc79f88de3f05290841f"
+      "bytes": 74106,
+      "sha256": "20a1bdc8814af5d0aa196e62504cbd71599ce8b427f6c1cd1e8a06e918d5bbb1"
     },
     {
       "url": "favicon.svg",
@@ -18,8 +18,8 @@
     },
     {
       "url": "static/app.js",
-      "bytes": 114524,
-      "sha256": "49aebd2322a9b75c8c38701a5bab98e52a0594d587861672effae8f170c8a413"
+      "bytes": 115480,
+      "sha256": "35c168ade7ef7d8b2a46b179db9526804e615fb6117c1e13a8fa6143de0a0e56"
     },
     {
       "url": "static/audio.js",
@@ -165,6 +165,56 @@
       "url": "static/markdown.js",
       "bytes": 5349,
       "sha256": "cf6d294cc8bf9ed1f13e3bd0b18143664deff0f7d58b342fda0b630e64d2e695"
+    },
+    {
+      "url": "static/motion/analysis.js",
+      "bytes": 7565,
+      "sha256": "1db11de06afd934e9e3b24323d2150bec0f211948cc40eeaaca8c63ddbc609d7"
+    },
+    {
+      "url": "static/motion/gate.js",
+      "bytes": 3603,
+      "sha256": "9c5e1578ad796e4eabad6c7bc19f61ab0c179470b5964bc926ffb2452b7cdfc7"
+    },
+    {
+      "url": "static/motion/junction.js",
+      "bytes": 20551,
+      "sha256": "4c7101ecf98b03abe8f6678bbf3c09048f7ebd924c6ef66032213fa721e3d9df"
+    },
+    {
+      "url": "static/motion/lab.css",
+      "bytes": 14555,
+      "sha256": "2250d6f6b282bb90eed631fc330732ff08f1d9cb8c5813f355d123c1074e54a3"
+    },
+    {
+      "url": "static/motion/media.js",
+      "bytes": 1994,
+      "sha256": "c9ca34df6cb15cfe12d98309ad5f0e955731e8e6c309a351e32177cd412c9173"
+    },
+    {
+      "url": "static/motion/player.js",
+      "bytes": 6033,
+      "sha256": "49928ec1af7d14e2ab3f854a535ca41a0ad1668ea44ebd6642251e6338592577"
+    },
+    {
+      "url": "static/motion/report.js",
+      "bytes": 20899,
+      "sha256": "93184a6408fffa0261d248d7fb3196e51770e0b6798d9b01129f306287466f3c"
+    },
+    {
+      "url": "static/motion/settings.js",
+      "bytes": 3490,
+      "sha256": "78bcae1ca504808fb67d1ee0dd31aac99c6c3a19cb05c066f80de9d5fa01a441"
+    },
+    {
+      "url": "static/motion/visuals.js",
+      "bytes": 10755,
+      "sha256": "11b754a0c7f9bfc3aede3216f976a24b02493c8a9814c510b27dfc7921828aec"
+    },
+    {
+      "url": "static/motion/workspace.js",
+      "bytes": 15422,
+      "sha256": "e20cd896df0f1982133518ef9f47436ee1ded549ed38ae9cbdc78922c2a4d8c6"
     },
     {
       "url": "static/offline-assets.js",

@@ -1,5 +1,12 @@
 # Changelog
 
+## 4.3.0 — 2026-12-20
+
+- Draw a counting line in Motion Lab, then inspect directional crossings, paths and a density map. Press **G** to open the lab.
+- Explore a 30-second simulated avenue, a camera pan with recorded detections, or your own video scanned locally. Reuse completed Review indexes.
+- Inspect each crossing with a short replay, adjust the time window and share links to configured examples.
+- Download annotated frames, a printable report, CSV or JSON. Reports include coverage and distinguish simulated motion from camera footage.
+
 ## 4.2.0 — 2026-12-16
 
 - Annotate photos and representative video frames. Draw, resize, relabel or remove boxes, then mark each image reviewed.

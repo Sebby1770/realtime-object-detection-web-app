@@ -245,6 +245,88 @@ def verify_preview(page, url):
     page.set_viewport_size({"width": 1280, "height": 900})
 
 
+def verify_motion(page, url):
+    """Validate the released player, real exports and example navigation without a model download."""
+    loc = page.locator
+    page.goto(url + "?motion=junction#frame=60")
+    expect(loc("#flowTotal")).to_have_text("40")
+    expect(loc("#flowA")).to_have_text("20")
+    expect(loc("#flowB")).to_have_text("20")
+    expect(loc("#flowSeek")).to_have_value("60")
+    expect(loc("#flowPlay")).to_be_focused()
+    page.keyboard.press("ArrowRight")
+    expect(loc("#flowSeek")).to_have_value("61")
+
+    # Shorten the line to the four road lanes so walkers no longer count.
+    loc("#flowDraw").click()
+    box = loc("#flowSurface").bounding_box()
+    for fraction in (0.25, 0.75):
+        page.mouse.click(box["x"] + box["width"] / 2, box["y"] + box["height"] * fraction)
+    expect(loc("#flowTotal")).to_have_text("32")
+    loc("#flowExport").click()
+    report = json.loads(download_search(page, "#flowJSON"))
+    assert report["simulated"] and report["totals"]["crossings"] == 32
+    assert report["coverage"]["usable"] == 300
+    rows = list(csv.DictReader(download_search(page, "#flowCSV").splitlines()))
+    assert len(rows) == 32 and all(row["label"] != "person" for row in rows)
+    html = download_search(page, "#flowReport")
+    assert "<svg" in html and "<script" not in html and "Junction" in html
+    loc("#flowDismiss").click()
+    loc("#flowReset").click()
+    loc("#flowLabel").select_option("bus")
+    expect(loc("#flowTotal")).to_have_text("2")
+    loc("#flowDirection").select_option("A")
+    expect(loc("#flowList button")).to_have_count(1)
+    loc("#flowList button").first.click()
+    seq = loc("#flowSeek").input_value()
+    loc("#flowSpeed").select_option("4")
+    loc("#flowReplay").click()
+    expect(loc("#flowPlay")).to_have_attribute("aria-label", "Play")
+    expect(loc("#flowSeek")).to_have_value(seq)
+    loc("#flowOut").click()
+    expect(loc("#flowWindow")).to_have_text("Selection")
+    loc("#flowClear").click()
+    for mode in ["paths", "density", "tracks"]:
+        button = loc(f'[data-layer="{mode}"]')
+        button.click()
+        expect(button).to_have_attribute("aria-pressed", "true")
+    with page.expect_download() as image:
+        loc("#flowStill").click()
+    assert struct.unpack(">II", image.value.path().read_bytes()[16:24]) == (1280, 720)
+
+    # A different fragment may navigate within the existing document.
+    page.goto(url + "?motion=junction#object=car&frame=10&layer=density")
+    expect(loc("#flowTotal")).to_have_text("27")
+    expect(loc("#flowSeek")).to_have_value("10")
+    expect(loc('[data-layer="density"]')).to_have_attribute("aria-pressed", "true")
+    for width in [320, 390, 760]:
+        page.set_viewport_size({"width": width, "height": 844})
+        assert loc("#motionLab").evaluate("d=>d.scrollWidth <= d.clientWidth")
+    page.set_viewport_size({"width": 1280, "height": 900})
+    loc("#flowSource").select_option("bench")
+    expect(loc("#flowLabel")).to_have_value("bottle")
+    expect(loc("#flowTotal")).to_have_text("8")
+    expect(loc("#flowNote")).to_contain_text("184/210")
+    loc("#flowNext").click()
+    expect(loc("#flowSeek")).to_have_value("9")
+    loc("#flowClose").click()
+    expect(loc("#motionLab")).to_be_hidden()
+
+
+def verify_motion_index(page):
+    """Reusing Review data should leave the main player exactly where the user left it."""
+    loc = page.locator
+    expect(loc("#rvSeek")).to_have_value("40")
+    loc("#rvMotion").click()
+    expect(loc("#flowSource")).to_have_value("current")
+    expect(loc("#flowShare")).to_be_hidden()
+    expect(loc("#flowTotal")).to_have_text("16")
+    loc("#flowNext").click()
+    loc("#flowClose").click()
+    expect(loc("#rvSeek")).to_have_value("40")
+
+
+
 def verify(browser, url):
     page = browser.new_page()
     bad = []
@@ -259,8 +341,10 @@ def verify(browser, url):
     page.on("response", check_response)
     page.on("request", lambda r: bad.append(r.url) if r.url.startswith("http") and not r.url.startswith(url) else None)
     verify_preview(page, url)
+    verify_motion(page, url)
     page.goto(url + "?demo=bench")
     page.wait_for_selector("#rvEvents .rv-match")
+    verify_motion_index(page)
     verify_video_search(page)
     result = page.evaluate("""async () => {
       const manifest = await (await fetch("./static/offline-manifest.json")).json();

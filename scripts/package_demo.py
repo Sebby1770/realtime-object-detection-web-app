@@ -20,6 +20,10 @@ Extract this entire folder before running anything.
 For a 43-second introduction, play Walkthrough.mp4. Open the HTML report
 in a browser to see the example decisions. These files work without Python.
 
+For the traffic simulation, watch Motion Lab.mp4 and open Junction report.html.
+In the interactive app press G and select Junction. Drag both ends of the line
+inside the kerbs to exclude pedestrians and count 32 vehicles.
+
 To change the rule, use Python 3.11 or newer. From the extracted folder run
 
     python3 "Open demo.py"
@@ -49,6 +53,8 @@ def build(destination: Path) -> None:
         "app/browser_preview.py": "app/browser_preview.py",
         "sw.js": "sw.js",
         manifest_path: manifest_path,
+        "docs/motion-lab.mp4": "Motion Lab.mp4",
+        "docs/junction-report.html": "Junction report.html",
         "docs/bench-review.mp4": "Walkthrough.mp4",
         "docs/example-review.html": "Example report.html",
         "docs/example-review.json": "Example review.json",

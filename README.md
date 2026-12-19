@@ -1,12 +1,34 @@
 # Realtime Detection
 
-**[Open the live app](https://sebby1770.github.io/realtime-object-detection-web-app/)** · **[Try Annotation studio](https://sebby1770.github.io/realtime-object-detection-web-app/?annotate=coast)** · [Watch the label editor](docs/annotation-studio.mp4) · [Review a video](https://sebby1770.github.io/realtime-object-detection-web-app/?demo=bench)
+**[Open Motion Lab](https://sebby1770.github.io/realtime-object-detection-web-app/?motion=junction)** · [Watch the 19-second demo](docs/motion-lab.mp4) · [Open the detector](https://sebby1770.github.io/realtime-object-detection-web-app/) · [Edit labels](https://sebby1770.github.io/realtime-object-detection-web-app/?annotate=coast)
+
+How many vehicles passed the crossing? Draw a line across the road, inspect the paths and replay any crossing. Try the simulated street immediately, or open your own recording for analysis in the browser.
+
+[![Motion Lab showing traffic on a four-lane avenue, a counting line, 20 crossings in each direction and the event timeline](docs/screenshots/motion.jpg)](https://sebby1770.github.io/realtime-object-detection-web-app/?motion=junction)
+
+## Count crossings in a video
+
+1. Open [Junction](https://sebby1770.github.io/realtime-object-detection-web-app/?motion=junction#frame=60). The line spans both pavements and four traffic lanes. **40 crossings** occurred in 30 seconds, 20 each way. These are simulated objects with known positions.
+2. Drag both ends of the lime line inside the kerbs. The [road-only view](https://sebby1770.github.io/realtime-object-detection-web-app/?motion=junction#line=0.5,0.25,0.5,0.75&frame=60) counts **32 vehicles** and excludes eight people. Swap directions to reverse the meaning of A and B.
+3. Select a row in **Crossing log** and press **Replay** to see the seconds around it. **Paths** shows where objects travelled. **Density** highlights locations with more sampled object centres. The two colours on the timeline show A above and B below.
+4. Scrub to a time, then choose **Set start** or **Set end**. The range limits the totals, map, replay and exports. The direction selector filters the log only. Share the example with its line, class, view, range and current sample using the link button.
+5. **Export** saves a [printable HTML report](docs/junction-report.html), CSV or JSON. The report draws up to 80 tracks and lists up to 250 events. Totals and data exports include every selected crossing. To save a labelled frame, use the camera icon beside playback controls.
+
+| [Watch the camera pan](https://sebby1770.github.io/realtime-object-detection-web-app/?motion=bench#from=3&to=95&frame=26&layer=density) | [Try the mobile layout](https://sebby1770.github.io/realtime-object-detection-web-app/?motion=junction#frame=60) |
+|---|---|
+| ![Density of bottle detections from a panning camera](docs/screenshots/motion-density.jpg) | <img alt="Motion Lab on a phone with a draggable line and crossing counts" src="docs/screenshots/motion-mobile.jpg" width="215"> |
+
+**Try your own recording.** Select **Open video** inside Motion Lab. EfficientDet-Lite0 runs locally at five samples per second of footage. The first scan downloads the browser model. You can switch between the latest scan and the examples until you close the lab. To reuse an index from **Review**, finish indexing there and press **G**. The lab uses its own player and preserves the review position.
+
+**What a crossing means.** An object centre must pass through the drawn segment and clear a small band on either side. The same object can cross repeatedly. These are estimates in image coordinates. A fixed camera works best. In the [kitchen example](https://sebby1770.github.io/realtime-object-detection-web-app/?motion=bench), the bottle stays still while the camera pans. The stored detections yield eight crossings at 35% confidence, with 184 of 210 samples usable. Gaps break tracks. Fast motion, occlusion, detector errors and nearby similar objects can cause missed or incorrect matches.
+
+## Review labels and export a dataset
+
+[Open Annotation studio](https://sebby1770.github.io/realtime-object-detection-web-app/?annotate=coast) · [Watch the label editor](docs/annotation-studio.mp4)
 
 The detector thinks the yellow camper is a truck. Fix its label, see how that changes the scorecard, then download the reviewed boxes for training. The five sample photos and 42-second video work without a camera, account or model download.
 
 [![Annotation studio showing a yellow camper, a cyclist and a dog. The selected truck prediction is ready to edit.](docs/screenshots/annotate.jpg)](https://sebby1770.github.io/realtime-object-detection-web-app/?annotate=coast)
-
-## Review labels and export a dataset
 
 1. Open [Coast](https://sebby1770.github.io/realtime-object-detection-web-app/?annotate=coast). At the default threshold, the editor selects **truck** with 40% confidence. Enter **camper** under **Class name** and press Enter.
 2. Drag a box or its handles to refine the location. Use **Draw box** to add a missing object. Press **O** to check the initial predictions, then press **O** again to resume editing.
@@ -84,7 +106,7 @@ The long input holds the final scene after the scripted action. These measuremen
 
 ### Prepare a meeting kit
 
-Run `python3 scripts/package_demo.py demo.zip` to bundle the browser-only example, walkthrough, video, report and review JSON. Extract the folder, then run `python3 "Open demo.py"` inside it. The prepared review works without the network. Use the normal launcher on a stable port for saved runs, and install the offline model before scanning new media without a connection.
+Run `python3 scripts/package_demo.py demo.zip` to bundle the browser examples, both walkthroughs, the sample video, printable reports and review JSON. Extract the folder, then run `python3 "Open demo.py"` inside it. The prepared review works without the network. Use the normal launcher on a stable port for saved runs, and install the offline model before scanning new media without a connection.
 
 ## More ways to use it
 
@@ -167,6 +189,7 @@ MediaPipe tries the GPU first and can use the CPU. A failed browser engine canno
 
 | Path | Data that leaves the tab |
 |---|---|
+| Motion Lab | Local scans use the browser. Closing the lab releases its temporary scan. Sharing is limited to the two built-in examples. Reports include a source name, settings and crossing metadata. Frame downloads include the underlying image. Privacy blur disables personal video in the lab. |
 | Annotation studio | Edits and scores stay in the tab. Saving a project includes fingerprints and labels. Dataset downloads omit photos by default. PNGs and optional JPEGs contain original image content. Privacy mode disables the editor and hides the queue. |
 | Object search | Filtering and thumbnail generation run locally. Private files have no share link. CSV downloads include source names. Enabling privacy hides search thumbnails. |
 | Object collection | Up to 12 crops, each up to 1,280 pixels on its longest edge, stay in tab memory. Reloading, leaving the page, clearing the collection or enabling privacy discards the pins. Files already downloaded remain on your device. |
@@ -181,6 +204,10 @@ Crops and the tour are available on still images. Privacy mode disables these to
 
 | Key | Action |
 |---|---|
+| G | Open Motion Lab |
+| Left / Right in Motion Lab | Step by sample. Hold Shift to jump between crossings. |
+| I / O in Motion Lab | Set the range start or end at the current sample |
+| Arrow keys on a line handle | Move by 1% of the frame. Hold Shift to move by 5%. |
 | A | Open Annotation studio for a photo or batch |
 | B / V / H in the editor | Draw a box, select objects or pan |
 | Arrow keys in the editor | Move a selected box by one pixel, or ten with Shift |

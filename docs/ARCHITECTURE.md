@@ -1,4 +1,4 @@
-# Architecture (v4.2)
+# Architecture (v4.3)
 
 Realtime Detection is one page that runs in two places. GitHub Pages serves it as static files and detection runs in the tab. The local FastAPI server serves the same `index.html` and adds YOLOv8, the virtual camera bridge, and the copilot. There is no build step: the browser loads ES modules from `static/` directly.
 
@@ -80,6 +80,23 @@ Every engine produces the same payload, so nothing downstream knows or cares whi
 | `ui/tabs.js`, `ui/palette.js`, `ui/toast.js` | ARIA tabs, command palette and shortcut sheet, and toasts |
 | `scene-diary.js`, `audio.js` | Arrival and departure lines; one shared AudioContext for chimes, panning, and notes |
 | `studio.html`, `clean-feed.js`, `clean-feed.css` | The clean-feed window |
+
+### Motion Lab
+
+The lab accepts a complete Review index, a prepared camera pan, the Junction simulation or a temporary browser scan. The lab owns its player. It never seeks the source player. A local scan uses the same five-sample-per-second indexer with EfficientDet-Lite0, independent of the detector selected on the monitor. Switching examples retains the most recent local scan until the dialog closes.
+
+| Module | Responsibility |
+|---|---|
+| `motion/junction.js` | Deterministic 30-second simulation. The renderer and 300 observation samples share the same trajectory functions. |
+| `motion/analysis.js` | Class-aware association across adjacent valid frames. Shortlist plausible boxes using size, velocity, overlap and centre distance. Assign each box and track at most once per frame. |
+| `motion/gate.js`, `motion/settings.js` | Pointer and keyboard geometry, time windows and example links. A downward line makes leftward movement A. |
+| `motion/player.js`, `motion/visuals.js` | Play, seek, replay and paint. Cache path and density layers. Interpolate only the generated scene between samples. |
+| `motion/workspace.js`, `motion/media.js` | Manage source changes, file lifetimes, cancellation, range controls, log and filters. |
+| `motion/report.js` | Build image-free exports from an explicit field list. HTML embeds inline SVG and no scripts. |
+
+Each crossing uses a centre-line intersection on the finite segment, followed by confirmation beyond 0.0125 normalized units on the new side. The timestamp identifies the nearer sampled frame. Index gaps, occlusion, class changes and missing detections break continuity. Track IDs are local to a filter configuration. Adjusting the gate reevaluates intersections on existing tracks. Changing the confidence or class rebuilds tracks from the observations. Neither operation runs inference.
+
+The selected sample range is inclusive. Exports record the exclusive end time of its last sample. JSON uses zero-based sample indices and CSV uses one-based sample numbers. The direction selector changes only the displayed log. An A or B path colour requires crossings in that direction alone within the selected time window. The occupancy map uses a smoothed logarithmic count of object centres.
 
 ### Annotation studio
 

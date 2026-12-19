@@ -9,7 +9,7 @@
     />
     <meta
       name="description"
-      content="Search photos and video for objects, replay matching moments and export results with on-device detection."
+      content="Track movement, count line crossings and review object detections on your device. Try a traffic simulation or analyse your own video."
     />
     <meta name="theme-color" content="#0c0e10" media="(prefers-color-scheme: dark)" />
     <meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme: light)" />
@@ -18,7 +18,7 @@
     <meta property="og:title" content="Realtime Detection" />
     <meta
       property="og:description"
-      content="Search photos, explore a video timeline and replay matching moments. Try five scenes and a prepared video in your browser."
+      content="Draw a line across a busy street, count crossings and replay each one. Explore a simulation or scan video in your browser."
     />
     <meta property="og:url" content="https://sebby1770.github.io/realtime-object-detection-web-app/" />
     <meta property="og:image" content="https://sebby1770.github.io/realtime-object-detection-web-app/static/og.png" />
@@ -26,10 +26,10 @@
     <title>Realtime Detection</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="preload" href="static/fonts/saira-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="static/styles.css?v=4.2.0" />
-    <link rel="stylesheet" href="static/image-review.css?v=4.2.0" />
-    <link rel="stylesheet" href="static/review/workspace.css?v=4.2.0" />
-    <link rel="stylesheet" href="static/privacy.css?v=4.2.0" />
+    <link rel="stylesheet" href="static/styles.css?v=4.3.0" />
+    <link rel="stylesheet" href="static/image-review.css?v=4.3.0" />
+    <link rel="stylesheet" href="static/review/workspace.css?v=4.3.0" />
+    <link rel="stylesheet" href="static/privacy.css?v=4.3.0" />
     <link rel="stylesheet" href="static/ui/objects.css" />
     <link rel="stylesheet" href="static/ui/compare.css" />
     <link rel="stylesheet" href="static/ui/tour.css" />
@@ -37,7 +37,8 @@
     <link rel="stylesheet" href="static/search/workspace.css" />
     <link rel="stylesheet" href="static/labels/workspace.css" />
     <link rel="stylesheet" href="static/labels/scorecard.css" />
-    <script type="module" src="static/app.js?v=4.2.0"></script>
+    <link rel="stylesheet" href="static/motion/lab.css" />
+    <script type="module" src="static/app.js?v=4.3.0"></script>
   </head>
   <body>
     <a class="skip-link" href="#inspector">Skip to controls</a>
@@ -76,8 +77,9 @@
 
       <main>
         <div class="workspace-heading">
-          <div>
+          <div class="workspace-name">
             <h1 id="workspaceTitle">Object detection</h1>
+            <button id="openMotion" aria-haspopup="dialog" aria-keyshortcuts="G" title="Count crossings and explore paths (G)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18C10 18 9 6 16 6h5m-4-4 4 4-4 4M3 12c2 0 3-1 4-3m4 8c2-4 4-5 7-5h3M3 22h1"/></svg>Motion Lab</button>
             <p class="visually-hidden" id="workspaceLead">Drop images or a video onto the monitor, or start your camera.</p>
           </div>
           <div class="source-actions" role="group" aria-label="Open a source">
@@ -187,7 +189,7 @@
               <input type="range" id="rvSeek" min="0" max="1" step="1" value="0" aria-label="Inspect sampled frame" />
             </div>
             <div class="rv-line rv-key"><span id="rvFirst">0:00.0</span><span class="rv-match">Match</span><span class="rv-below">Below limit</span><span class="rv-review">Review</span><span class="rv-missing">Gap</span><span id="rvLast"></span></div>
-            <div class="rv-line"><span id="rvPoint" aria-live="off"></span><button class="text-button" id="rvFind" data-search aria-haspopup="dialog">Search video</button><button class="text-button" id="rvJump">Review settings ↗</button></div>
+            <div class="rv-line"><span id="rvPoint" aria-live="off"></span><button class="text-button" id="rvMotion" aria-haspopup="dialog">Motion Lab</button><button class="text-button" id="rvFind" data-search aria-haspopup="dialog">Search video</button><button class="text-button" id="rvJump">Review settings ↗</button></div>
           </section>
           <section id="imageReview" class="image-review" aria-labelledby="imageReviewTitle" hidden></section>
           <div class="osd" aria-label="Live readout">
@@ -662,6 +664,121 @@
       </div>
       </main>
     </div>
+
+    <dialog id="motionLab" aria-labelledby="flowTitle">
+      <header class="flow-top">
+        <h2 id="flowTitle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18C10 18 9 6 16 6h5m-4-4 4 4-4 4M3 12c2 0 3-1 4-3m4 8c2-4 4-5 7-5h3M3 22h1"/></svg> Motion Lab</h2>
+        <div class="flow-sources">
+          <label class="flow-select"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM7 5v14M17 5v14M3 10h4m10 0h4M3 14h4m10 0h4"/></svg><select id="flowSource" aria-label="Motion source">
+            <option value="junction">Junction · Simulation</option>
+            <option value="bench">Kitchen · Camera pan</option>
+          </select></label>
+          <button id="flowUpload" title="Scan a video on this device" aria-label="Open local video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 14v6h16v-6"/></svg> <span>Open video</span></button>
+          <input hidden type="file" id="flowFile" accept="video/*" />
+        </div>
+        <div class="flow-actions">
+          <button id="flowShare" title="Copy a link to this example with your settings" aria-label="Copy example link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15l6-6m-6 1 5-5a4 4 0 1 1 5 5l-4 4m0 0-5 5a4 4 0 0 1-5-5l4-4"/></svg></button>
+          <button id="flowExport" class="flow-primary" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg> Export</button>
+          <button id="flowClose" title="Close Motion Lab (Escape)" aria-label="Close Motion Lab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+        </div>
+      </header>
+      <div class="flow-body">
+        <section class="flow-view" aria-label="Motion player">
+          <div class="flow-tools">
+            <div class="flow-switch" role="group" aria-label="Visualisation">
+              <button data-layer="tracks" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V3h5m8 0h5v5M3 16v5h5m8 0h5v-5M8 8h8v8H8z"/></svg> Tracks</button>
+              <button data-layer="paths" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18C10 18 9 6 16 6h5m-4-4 4 4-4 4M3 12c2 0 3-1 4-3m4 8c2-4 4-5 7-5h3M3 22h1"/></svg> Paths</button>
+              <button data-layer="density" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14C0 7 9 1 16 4s6 12 2 13c-5 1-4 6-10 4-3-1-4-5-5-7ZM7 13c-1-4 2-7 6-6 5 1 5 6 1 7-3 1-5 5-7-1Zm4-2h1"/></svg> Density</button>
+            </div>
+            <div id="flowFocus" hidden>
+              <button id="flowReplay" title="Replay this crossing with context"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l13 8-13 8z" fill="currentColor"/></svg><span id="flowSelected">Replay</span></button>
+              <button id="flowUnpin" title="Show all tracks" aria-label="Clear selected track"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+            </div>
+            <div class="flow-readout"><i></i><span id="flowLive">0 in view</span></div>
+          </div>
+          <div class="flow-display" id="flowDisplay">
+            <div id="flowSurface">
+              <canvas id="flowCanvas" width="1280" height="720" role="img" aria-label="Object tracks and directional counting line" aria-describedby="flowHint"></canvas>
+              <button id="flowStartPin" class="flow-pin" aria-label="Start of counting line. Move with arrow keys"></button>
+              <button id="flowEndPin" class="flow-pin" aria-label="End of counting line. Move with arrow keys"></button>
+            </div>
+          </div>
+          <div class="flow-transport">
+            <button id="flowPlay" class="flow-primary" title="Play or pause (Space)" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l13 8-13 8z"/></svg></button>
+            <span id="flowTime">0:00.0</span><span class="flow-muted" id="flowDuration"></span>
+            <label class="flow-rate"><select id="flowSpeed" aria-label="Playback speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
+            <button id="flowLoop" aria-label="Loop selected range" aria-pressed="true" title="Loop selected range"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4m4-4H7Q3 6 3 10v2m4 10-4-4 4-4m-4 4h14q4 0 4-4v-2"/></svg></button>
+            <div class="flow-spacer"></div>
+            <button id="flowPrev" title="Previous crossing" aria-label="Previous crossing"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7M4 5v14"/></svg></button>
+            <button id="flowNext" title="Next crossing" aria-label="Next crossing"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5l7 7-7 7M20 5v14"/></svg></button>
+            <button id="flowStill" title="Save annotated frame" aria-label="Save annotated frame"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3zM16 13a4 4 0 1 0-8 0 4 4 0 1 0 8 0"/></svg></button>
+          </div>
+          <div class="flow-timeline">
+            <div class="flow-track" id="flowTrack">
+              <canvas id="flowBars" aria-hidden="true"></canvas>
+              <div class="flow-shade" id="flowBefore"></div><div class="flow-shade" id="flowAfter"></div>
+              <i id="flowCursor"></i>
+              <input type="range" min="0" max="299" value="0" step="1" aria-label="Inspect sample" id="flowSeek" />
+            </div>
+            <div class="flow-scale" id="flowScale"></div>
+            <div class="flow-trim">
+              <button id="flowIn" title="Set range start to current sample (I)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4H6v16h5M20 12H10"/></svg> Set start</button>
+              <button id="flowOut" title="Set range end to current sample (O)">Set end <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 4h5v16h-5M4 12h10"/></svg></button>
+              <span id="flowRange">Full clip</span>
+              <button id="flowClear" aria-label="Reset time range" title="Reset time range" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg></button>
+            </div>
+          </div>
+          <p id="flowNote"></p>
+        </section>
+        <aside class="flow-rail" aria-label="Crossing analysis">
+          <div class="flow-overview">
+            <div class="flow-total"><h3>Line crossings</h3><span id="flowWindow">Full clip</span></div>
+            <div class="flow-counts">
+              <b id="flowTotal">0</b>
+              <span class="flow-a"><i></i>A <strong id="flowA">0</strong></span>
+              <span class="flow-b"><i></i>B <strong id="flowB">0</strong></span>
+            </div>
+            <div class="flow-split"><div id="flowSplit"></div></div>
+            <div class="flow-filter">
+              <label>Object class<select id="flowLabel"></select></label>
+              <label id="flowConfidenceWrap">Confidence <output id="flowThreshold" for="flowConfidence"></output>
+                <input id="flowConfidence" type="range" min="5" max="100" value="35" step="1" />
+              </label>
+            </div>
+            <div class="flow-edit">
+              <button id="flowDraw" aria-pressed="false" title="Tap or drag between two points"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16 16 5M3 16h5v5H3zM16 3h5v5h-5z"/></svg> Draw line</button>
+              <button id="flowRotate" title="Rotate line 90 degrees" aria-label="Rotate line"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6zM3 10V3h7m11 11v7h-7"/></svg></button>
+              <button id="flowFlip" title="Swap A and B" aria-label="Swap directions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18m-5-5 5 5-5 5M21 17H3m5-5-5 5 5 5"/></svg></button>
+              <button id="flowReset" title="Restore initial line" aria-label="Reset counting line"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg></button>
+            </div>
+            <p id="flowHint">Drag a handle to move the line. Select a crossing to inspect its path.</p>
+          </div>
+          <div class="flow-log">
+            <div class="flow-log-head"><h3>Crossing log</h3>
+              <select id="flowDirection" aria-label="Filter log by direction"><option value="">Both ways</option><option value="A">A only</option><option value="B">B only</option></select>
+            </div>
+            <div id="flowList"></div>
+            <div id="flowPaging"><button id="flowBack" aria-label="Previous page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7M4 5v14"/></svg></button><span id="flowPage"></span><button id="flowForward" aria-label="Next page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5l7 7-7 7M20 5v14"/></svg></button></div>
+          </div>
+        </aside>
+      </div>
+      <div id="flowMessage" role="status" hidden></div>
+      <div id="flowLoading" hidden>
+        <div><h3 id="flowProgressTitle">Preparing motion analysis</h3>
+          <p id="flowProgressText" role="status"></p><progress id="flowProgress" aria-label="Analysis progress"></progress>
+          <button id="flowCancel">Cancel</button>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="flowDownloads" aria-labelledby="flowExportTitle">
+      <header><h2 id="flowExportTitle">Export crossings</h2><button id="flowDismiss" aria-label="Close exports"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></header>
+      <p id="flowExportSummary"></p>
+      <button id="flowReport"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16v18H4zM8 16v-4m4 4V7m4 9v-6"/></svg> <span>Visual report <small>Printable HTML with paths and charts</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></button>
+      <button id="flowCSV"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM3 10h18M3 15h18M9 10v10"/></svg> <span>Crossing log <small>CSV for spreadsheets</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></button>
+      <button id="flowJSON"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6M14 3l-4 18"/></svg> <span>Analysis data <small>JSON with settings and events</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></button>
+      <p>Includes the source name, selected time range and crossing data. No video frames.</p>
+    </dialog>
 
     <dialog id="labelStudio" aria-labelledby="labTitle">
       <header class="lab-head">

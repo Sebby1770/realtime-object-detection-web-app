@@ -1,3 +1,4 @@
+import { createMotionLab } from "./motion/workspace.js";
 import { createQueue } from "./labels/queue.js";
 import { createLabelStudio } from "./labels/workspace.js";
 import { createSearch } from "./search/workspace.js";
@@ -71,7 +72,7 @@ import { createCommandPalette, renderShortcutSheet } from "./ui/palette.js";
 import { createTabs } from "./ui/tabs.js";
 import { createToaster } from "./ui/toast.js";
 
-const VERSION = "4.2.0";
+const VERSION = "4.3.0";
 const CAMERA_TIMEOUT_MS = 8000;
 const ROI_COOLDOWN_MS = 1200;
 const MAX_ROIS = 3;
@@ -2636,6 +2637,7 @@ function commandList() {
     { id: "source.open", group: "Source", title: "Open image files" },
     { id: "source.video", group: "Source", title: "Open a video file" },
     { id: "view.compare", group: "Detect", title: "Compare original and detections", keys:["C"], enabled:() => !$("#compareButton").disabled, run:() => $("#compareButton").click() },
+    { id: "view.motion", group:"Review", title:"Open Motion Lab", keys:["G"], run:openMotion },
     { id: "view.annotate", group:"Detect", title:"Open annotation studio", keys:["A"], enabled:() => !$("#openLabels").disabled, run:annotate },
     { id: "view.search", group: "Detect", title: "Search objects in photos or video", keys:["/"], run:search.open },
     { id: "view.collection", group: "Detect", title: "Open object collection", run:collection.open },
@@ -2695,6 +2697,7 @@ function openHelp() {
   renderShortcutSheet(els.shortcutList, [
     { keys: ["/"], title: "Search objects" },
     { keys: ["A"], title: "Annotate images" },
+    { keys: ["G"], title: "Open Motion Lab" },
     { keys: ["C"], title: "Compare original and detections" },
     { keys: ["⌘", "K"], title: "Command palette" },
     { keys: ["Space"], title: "Pause or resume detection" },
@@ -2746,6 +2749,7 @@ function wireKeys() {
       return;
     }
     const key = event.key;
+    if (key.toLowerCase() === "g" && !event.repeat) { openMotion(); return; }
     if (key.toLowerCase() === "a" && !event.repeat) { annotate(); return; }
     if (key === "/") { event.preventDefault(); search.open(); return; }
     const tabKeys = { 1: "detect", 2: "studio", 3: "zones", 4: "session", 5: "copilot", 6: "review" };
@@ -2848,6 +2852,12 @@ function mediaSource() {
   return {kind:"live"};
 }
 
+const motion = createMotionLab({current:() => review.searchSource, canRead:pixelsAvailable});
+function openMotion() {
+  if (state.source?.kind === "video") state.source.element.pause();
+  motion.open();
+}
+$("#openMotion").onclick = $("#rvMotion").onclick = openMotion;
 const labelStudio = createLabelStudio(syncLabels);
 const syncLabelQueue = createQueue(labelStudio, mediaSource, () => settings.confidence);
 function syncLabels() {
@@ -3007,11 +3017,21 @@ async function boot() {
 
   // A link with a new fragment can navigate within the existing document.
   // Never replace a personal source or initiate a scan from a shared link.
+  const example = new URLSearchParams(location.search).get("motion");
   window.addEventListener("hashchange", () => {
+    if (["junction","bench"].includes(example) && !state.sourceRequest &&
+        !document.querySelector("dialog[open]:not(#motionLab)")) {
+      motion.followLink(example, location.hash);
+      return;
+    }
     if (location.hash.startsWith("#find=") && (!state.source || review.searchSource.run?.fixture)) {
       search.open(true);
     }
   });
+  if (!state.sourceRequest && ["junction","bench"].includes(example)) {
+    motion.open(example, location.hash);
+    return;
+  }
   const shared = location.hash.startsWith("#find=");
   if (!state.sourceRequest && new URLSearchParams(location.search).get("demo") === "bench") {
     await review.demo();

@@ -1,0 +1,241 @@
+.workspace-name { display:flex; align-items:center; gap:16px; }
+#openMotion {
+  display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:600;
+  border:1px solid color-mix(in srgb,var(--accent),transparent 66%); border-radius:8px;
+  padding:7px 11px; color:var(--accent); background:color-mix(in srgb,var(--accent),transparent 93%);
+}
+#openMotion svg { width:17px; height:17px; }
+#openMotion:hover { background:color-mix(in srgb,var(--accent),transparent 85%); }
+@media(max-width:1000px) { .workspace-name {gap:9px} #openMotion {font-size:12px;padding:6px 8px} }
+@media(max-width:650px) { .workspace-name {width:100%;justify-content:space-between} }
+@media(max-width:355px) { #openMotion svg { display:none } .workspace-name h1 {font-size:20px} }
+body:has(#motionLab[open]) {overflow:hidden}
+#motionLab, #flowDownloads {
+  --a:#4ff0cf; --b:#b59aff; --soft:#aab2be; --rule:#30363c; --bg:#14181c; --dim:#0d1013;
+  --highlight:#c6f66b; color-scheme:dark; color:#f7f8fb; background:var(--bg);
+  margin:auto; padding:0; border:1px solid var(--rule); box-shadow:var(--shadow-sheet);
+  border-radius:18px; font:14px/1.4 var(--font); letter-spacing:-.01em;
+}
+#motionLab::backdrop, #flowDownloads::backdrop {background:rgb(3 6 9 / .88)}
+#motionLab {
+  width:min(1700px,calc(100vw - 32px)); max-width:none; height:calc(100dvh - 32px);
+  max-height:1090px; overscroll-behavior:contain;
+}
+#motionLab[open] {display:flex;flex-direction:column}
+:is(#motionLab,#flowDownloads) [hidden] {display:none!important}
+:is(#motionLab,#flowDownloads) :is(h2,h3,p) {margin:0}
+:is(#motionLab,#flowDownloads) :is(button,select) {
+  min-width:0; max-width:100%; height:36px; background:transparent; color:#d9dfe6; padding:0 10px;
+  border:1px solid transparent; border-radius:8px; white-space:nowrap; font-size:13px; line-height:1; font-weight:560;
+}
+:is(#motionLab,#flowDownloads) button {display:inline-flex;justify-content:center;align-items:center;gap:7px}
+:is(#motionLab,#flowDownloads) svg {width:17px;height:17px;flex:none}
+#motionLab select {cursor:pointer; appearance:auto; min-height:0; background:#20252a; border-color:var(--rule); padding:0 7px}
+#motionLab select option {background:#20252a;color:#f7f8fb}
+:is(#motionLab,#flowDownloads) :is(select,button):hover:enabled {color:white; background:#30363c}
+:is(#motionLab,#flowDownloads) :focus-visible {outline:2px solid var(--highlight);outline-offset:2px}
+#motionLab button:disabled {opacity:.42}
+#motionLab button.flow-primary {background:var(--highlight); color:#151b0c; font-weight:650; padding-inline:16px}
+#motionLab button.flow-primary:hover {background:#dbff96;color:#111}
+#motionLab button[aria-pressed=true] {color:var(--highlight);background:#293022}
+.flow-top, .flow-actions, .flow-sources, .flow-select, .flow-tools, .flow-transport, .flow-trim, .flow-edit, .flow-total,
+.flow-counts, .flow-log-head, .flow-readout, #flowPaging, #flowDownloads header, #motionLab h2 {display:flex;align-items:center;gap:8px}
+.flow-top {padding:14px 20px;gap:26px;border-bottom:1px solid var(--rule)}
+#motionLab h2, #flowDownloads h2 {font-weight:620;letter-spacing:-.045em;font-size:20px;white-space:nowrap}
+#motionLab h2 svg {width:23px;height:23px;color:var(--highlight)}
+.flow-sources {min-width:0;gap:10px}
+.flow-select {position:relative;min-width:0}
+.flow-select svg {position:absolute;left:12px;pointer-events:none;color:var(--soft)}
+#motionLab #flowSource {padding-left:35px;width:235px}
+#motionLab #flowUpload, .flow-edit button {border-color:var(--rule)}
+.flow-actions {margin-left:auto;gap:6px}
+#motionLab #flowClose {margin-left:8px}
+.flow-body {display:grid;grid-template-columns:minmax(0,1fr) clamp(320px,25vw,390px);flex:1;min-height:0}
+.flow-view {min-width:0;background:var(--dim);display:flex;flex-direction:column;overflow:auto}
+.flow-tools {justify-content:space-between;padding:13px 20px;flex:none}
+.flow-switch {display:flex;gap:2px}
+#motionLab .flow-switch button {height:33px;color:var(--soft);padding-inline:13px}
+#motionLab .flow-switch [aria-pressed=true] {background:#252b31;color:white;border-color:#394047}
+#motionLab .flow-switch [aria-pressed=true] svg {color:var(--highlight)}
+.flow-readout {font-size:12px; color:#c5ccd4;font-variant-numeric:tabular-nums}
+.flow-readout i {width:6px;height:6px;border-radius:50%;background:var(--highlight)}
+.flow-display {
+  flex:1; min-height:220px; display:grid; place-items:center; overflow:hidden; position:relative;
+  background-color:#090b0e; background-image:radial-gradient(#262b30 .8px,transparent 1px);
+  background-size:16px 16px; box-shadow:inset 0 0 0 1px #ffffff0a;
+}
+#flowSurface {position:absolute;touch-action:pan-y;user-select:none;isolation:isolate}
+#flowSurface.drawing {cursor:crosshair;touch-action:none}
+#flowCanvas {width:100%;height:100%}
+#motionLab .flow-pin {
+  position:absolute;transform:translate(-50%,-50%);width:40px;height:40px;touch-action:none;cursor:grab;
+  background:none;border:none;padding:0;border-radius:50%;
+}
+#motionLab button.flow-pin:hover:enabled {background:#ccff6a22;box-shadow:inset 0 0 0 1px #c6f66b88}
+#motionLab .flow-pin:active {cursor:grabbing}
+#flowSurface.drawing .flow-pin {pointer-events:none}
+.flow-transport {padding:12px 19px 8px;font-size:13px;gap:6px;flex:none;font-variant-numeric:tabular-nums}
+#motionLab #flowPlay {border-radius:50%;padding:0;width:37px;height:37px;flex:none;margin-right:5px}
+#flowPlay svg {stroke-width:1;fill:currentColor}
+#flowTime {font-weight:620}
+.flow-muted, #flowRange {color:var(--soft)}
+#motionLab #flowSpeed {height:30px;margin-left:7px;width:72px;font-size:12px}
+.flow-spacer {flex:1}
+#motionLab #flowStill {margin-left:8px;border-color:var(--rule)}
+.flow-timeline {margin:0 21px}
+.flow-track {position:relative;height:57px;background:#171c21;border-radius:6px;box-shadow:0 0 0 1px #ffffff0b}
+#flowBars {height:100%;width:100%}
+.flow-shade {position:absolute;inset:0 auto 0 0;background:rgb(6 7 9/.75);border-right:1px solid var(--soft)}
+#flowAfter {right:0;left:auto;border-left:1px solid var(--soft);border-right:none}
+#flowCursor {position:absolute;top:-3px;bottom:-3px;width:2px;background:white;box-shadow:0 0 5px #000;transform:translateX(-1px)}
+#flowCursor::before {content:"";position:absolute;width:9px;height:7px;left:-3.5px;top:-1px;border-radius:2px;background:white}
+#motionLab #flowSeek {position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:crosshair;opacity:0}
+.flow-track:focus-within {outline:2px solid var(--highlight);outline-offset:3px}
+.flow-scale {display:flex;justify-content:space-between;gap:3px;margin-top:6px;font:11px var(--mono);color:var(--soft)}
+.flow-trim {margin-top:13px;gap:6px}
+#motionLab .flow-trim button {font-size:12px;height:30px;border-color:var(--rule);padding:0 9px;gap:3px}
+#flowRange {margin-left:auto;font-size:12px;font-variant-numeric:tabular-nums}
+#motionLab #flowNote {padding:12px 21px 15px;font-size:12px;line-height:1.5;color:var(--soft)}
+
+.flow-rail {min-width:0;overflow:auto;border-left:1px solid var(--rule);scrollbar-width:thin}
+.flow-overview, .flow-log {padding:22px}
+.flow-total, .flow-log-head, #flowDownloads header {justify-content:space-between}
+#motionLab h3 {font-size:16px;font-weight:620;letter-spacing:-.03em}
+#flowWindow {font-size:12px;color:var(--soft)}
+.flow-counts {margin:10px 0 12px;gap:20px;font-variant-numeric:tabular-nums}
+#flowTotal {font-family:"Saira",var(--font);font-weight:540;font-size:54px;line-height:1;letter-spacing:-.055em;margin-right:auto}
+.flow-a {--color:var(--a)}
+.flow-b {--color:var(--b)}
+.flow-counts span {display:flex;gap:6px;align-items:center;color:var(--color);font-size:12px}
+.flow-counts i {height:7px;width:7px;border-radius:50%;background:currentColor}
+.flow-counts strong {font-size:18px;font-weight:600}
+.flow-split {height:7px;background:var(--b);border-radius:8px;overflow:hidden;margin-bottom:21px}
+.flow-split.empty {background:#34393e}
+#flowSplit {height:100%;background:var(--a)}
+.flow-filter {display:flex;gap:15px;margin-bottom:12px}
+.flow-filter label {font-size:12px;color:var(--soft);flex:1;min-width:0}
+.flow-filter label:first-child {flex:1.08}
+#flowLabel {margin-top:6px;display:block;width:100%;text-transform:capitalize}
+#flowConfidence {display:block;width:100%;margin:6px 0 0;height:36px;accent-color:var(--highlight)}
+#flowThreshold {float:right;color:white}
+.flow-edit {gap:6px}
+#motionLab .flow-edit button {padding-inline:10px;border-color:var(--rule)}
+#motionLab #flowDraw {flex:1;justify-content:flex-start}
+#motionLab #flowHint {margin-top:12px;color:var(--soft);font-size:12px;line-height:1.5}
+.flow-log {border-top:1px solid var(--rule);padding-top:18px}
+#motionLab #flowDirection {font-size:12px;height:30px;width:112px}
+#flowList {margin:11px -7px 5px}
+#motionLab .flow-event {
+  display:flex;justify-content:flex-start;gap:9px;padding:6px 8px;
+  width:100%;height:45px;font-size:13px;color:#f6f6f8;font-variant-numeric:tabular-nums;
+}
+#motionLab .flow-event[aria-pressed=true] {color:#fff;border-color:#5b676e;background:#262e34}
+.flow-dir {color:var(--color);border-radius:6px;background:color-mix(in srgb,var(--color),transparent 88%);font-size:12px;width:25px;line-height:25px;flex:none}
+.flow-class {white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:capitalize}
+.flow-id, .flow-score {font-size:12px;color:var(--soft)}
+.flow-event time {margin-left:auto;font-family:var(--mono);font-size:12px;color:#c9cfd5}
+.flow-score {min-width:28px;text-align:right}
+#flowPaging {justify-content:center;font-size:12px;color:var(--soft)}
+.flow-empty {font-size:13px;text-align:center;color:var(--soft);padding:26px 10px}
+#flowMessage {
+  position:fixed;bottom:40px;left:50%;transform:translateX(-50%);width:max-content;max-width:85vw;padding:13px 16px;
+  border-radius:9px;border:1px solid #5f696d;background:#242a2f;color:white;box-shadow:0 6px 30px #0007;z-index:3;
+}
+#flowLoading {position:fixed;inset:0;display:grid;place-items:center;background:#000b;z-index:4}
+#flowLoading div {width:min(380px,90vw);padding:24px;background:var(--bg);border:1px solid var(--rule);border-radius:16px}
+#motionLab #flowLoading p, #flowDownloads p {color:var(--soft);margin:12px 0;line-height:1.5;font-size:13px}
+#flowProgress {display:block;accent-color:var(--highlight);width:100%;margin:20px 0}
+#motionLab #flowCancel {background:#2a3035}
+#flowDownloads {padding:22px;width:min(420px,92vw)}
+#flowDownloads button:not(#flowDismiss) {justify-content:flex-start;text-align:left;gap:12px;width:100%;background:#21272d;height:68px;margin:4px 0;padding:0 14px}
+#flowDownloads button:not(#flowDismiss):hover {background:#2c353c}
+#flowDownloads span {font-size:14px;line-height:1.45;margin-right:auto;white-space:normal}
+#flowDownloads small {display:block;color:var(--soft);font-size:12px;font-weight:400}
+#flowDownloads svg:first-child {color:var(--highlight)}
+@media(min-width:901px) and (max-height:800px) {
+  .flow-top {padding-block:9px}
+  .flow-tools {padding-block:7px}
+  .flow-transport {padding-block:7px}
+  .flow-track {height:43px}
+  .flow-trim {margin-top:7px}
+  #motionLab #flowNote {padding-block:8px}
+  .flow-overview,.flow-log {padding-block:15px}
+  #motionLab .flow-event {height:39px}
+}
+@media(max-width:1050px) {
+  #flowUpload span {display:none}
+  .flow-top {gap:18px}
+  .flow-overview, .flow-log {padding-inline:17px}
+}
+@media(max-width:900px) {
+  #motionLab {width:100vw;height:100dvh;max-height:none;border:none;border-radius:0}
+  .flow-top {position:sticky;top:0;z-index:2;background:var(--bg);padding:10px 14px;gap:12px}
+  .flow-body {display:block}
+  .flow-view {overflow:visible}
+  .flow-rail {border:0;border-top:1px solid var(--rule);overflow:visible}
+  .flow-display {width:100%;height:clamp(210px,calc(100vw / var(--flow-ratio,1.78)),64dvh);min-height:0;flex:none}
+  .flow-overview, .flow-log {padding:18px 22px}
+  .flow-tools {padding:10px 16px}
+  .flow-counts {margin-block:6px}
+  .flow-split {margin-bottom:12px}
+  #flowTotal {font-size:43px}
+  #motionLab #flowNote {padding-block:9px 13px}
+}
+@media(min-width:651px) and (max-width:900px) {
+  .flow-rail {display:grid;grid-template-columns:1fr 1fr}
+  .flow-log {border-left:1px solid var(--rule);border-top:0}
+}
+@media(max-width:690px) {
+  .flow-top {flex-wrap:wrap;gap:7px;padding:9px 12px}
+  .flow-sources {order:3;width:100%;gap:8px}
+  #flowUpload span {display:inline}
+  #motionLab #flowSource {width:100%}
+  .flow-select {flex:1}
+  #motionLab h2 {font-size:18px}
+  .flow-actions {gap:3px}
+  #motionLab .flow-actions button {height:33px;padding-inline:8px}
+  #motionLab #flowClose {margin:0}
+  .flow-actions svg {width:15px}
+  .flow-tools {padding:6px 10px}
+  #motionLab .flow-switch button {padding-inline:8px;gap:4px;font-size:12px}
+  #motionLab .flow-switch svg {width:15px}
+  .flow-readout {font-size:11px;gap:4px}
+  .flow-transport {padding:9px 11px 7px;gap:3px;font-size:12px}
+  #motionLab #flowSpeed {width:56px;margin-left:0;padding:0}
+  #motionLab #flowPlay {width:33px;height:33px;margin-right:4px}
+  #motionLab .flow-transport button:not(#flowPlay) {padding:0 6px;height:32px}
+  #motionLab #flowStill {margin-left:0}
+  .flow-timeline {margin:0 13px}
+  .flow-track {height:42px}
+  .flow-scale {font-size:10px;margin-top:5px}
+  .flow-trim {margin-top:9px}
+  #motionLab .flow-trim button {font-size:11px;padding-inline:5px}
+  #flowRange {font-size:11px}
+  .flow-overview,.flow-log {padding:14px 16px}
+  #motionLab #flowNote {font-size:11px;padding-inline:14px}
+  .flow-rail {padding-bottom:env(safe-area-inset-bottom,0px)}
+  #flowDownloads {padding:15px}
+}
+@media(max-width:390px) {
+  #flowDuration, #motionLab .flow-switch svg, #motionLab #flowExport svg, #motionLab .flow-trim svg:not(#flowClear svg) {display:none}
+  #motionLab #flowUpload span {display:none}
+  #flowTime {font-size:11px}
+  .flow-switch {gap:0}
+  .flow-counts {gap:12px}
+  #motionLab .flow-transport button:not(#flowPlay) {padding-inline:4px}
+  #motionLab .flow-edit button {padding-inline:8px}
+}
+
+
+#flowFocus {display:flex;gap:0;align-items:center;border-radius:8px;background:#2f3639}
+#motionLab #flowFocus button {height:32px;padding-inline:8px;font-size:12px}
+#flowFocus svg {height:14px;width:14px}
+#flowFocus #flowReplay {color:var(--highlight)}
+@media(max-width:1050px) {
+  #flowFocus:not([hidden]) + .flow-readout {display:none}
+}
+@media(max-width:480px) {
+  #motionLab .flow-tools:has(#flowFocus:not([hidden])) .flow-switch svg {display:none}
+  #motionLab #flowFocus button {padding-inline:5px;font-size:11px;gap:2px}
+  #motionLab .flow-tools:has(#flowFocus:not([hidden])) .flow-switch button {padding-inline:5px}
+}

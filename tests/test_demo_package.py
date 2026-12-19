@@ -21,6 +21,8 @@ def test_portable_kit_only_serves_the_app_and_starts_without_dependencies(tmp_pa
     review = json.loads((folder / "Example review.json").read_text())
     source = folder / "static/samples/bench.mp4"
     assert hashlib.sha256(source.read_bytes()).hexdigest() == review["run"]["source"]["fingerprint"]
+    assert (folder / "Motion Lab.mp4").stat().st_size > 0
+    assert "Junction" in (folder / "Junction report.html").read_text(encoding="utf-8")
     assert (folder / "Walkthrough.mp4").stat().st_size > 0
     assert (folder / "Example report.html").is_file()
 
