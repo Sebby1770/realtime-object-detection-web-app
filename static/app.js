@@ -1,3 +1,4 @@
+import { createModelLab } from "./learn/lab.js";
 import { createMotionLab } from "./motion/workspace.js";
 import { createQueue } from "./labels/queue.js";
 import { createLabelStudio } from "./labels/workspace.js";
@@ -72,7 +73,7 @@ import { createCommandPalette, renderShortcutSheet } from "./ui/palette.js";
 import { createTabs } from "./ui/tabs.js";
 import { createToaster } from "./ui/toast.js";
 
-const VERSION = "4.3.0";
+const VERSION = "5.0.0";
 const CAMERA_TIMEOUT_MS = 8000;
 const ROI_COOLDOWN_MS = 1200;
 const MAX_ROIS = 3;
@@ -227,6 +228,7 @@ function update(patch) {
   settings = { ...settings, ...patch };
   $("#imageReview").classList.toggle("hide-previews", settings.privacyMode);
   if (patch.privacyMode) {
+    learning.clear();
     labelStudio.close();
     collection.clear();
     toast.show("Privacy on. Object crops cleared and pinning disabled.");
@@ -2637,6 +2639,7 @@ function commandList() {
     { id: "source.open", group: "Source", title: "Open image files" },
     { id: "source.video", group: "Source", title: "Open a video file" },
     { id: "view.compare", group: "Detect", title: "Compare original and detections", keys:["C"], enabled:() => !$("#compareButton").disabled, run:() => $("#compareButton").click() },
+    { id: "view.learn", group:"Detect", title:"Train an image classifier in Model Lab", keys:["T"], run:openLearning },
     { id: "view.motion", group:"Review", title:"Open Motion Lab", keys:["G"], run:openMotion },
     { id: "view.annotate", group:"Detect", title:"Open annotation studio", keys:["A"], enabled:() => !$("#openLabels").disabled, run:annotate },
     { id: "view.search", group: "Detect", title: "Search objects in photos or video", keys:["/"], run:search.open },
@@ -2698,6 +2701,7 @@ function openHelp() {
     { keys: ["/"], title: "Search objects" },
     { keys: ["A"], title: "Annotate images" },
     { keys: ["G"], title: "Open Motion Lab" },
+    { keys: ["T"], title: "Open Model Lab" },
     { keys: ["C"], title: "Compare original and detections" },
     { keys: ["⌘", "K"], title: "Command palette" },
     { keys: ["Space"], title: "Pause or resume detection" },
@@ -2749,6 +2753,7 @@ function wireKeys() {
       return;
     }
     const key = event.key;
+    if (key.toLowerCase() === "t" && !event.repeat) { openLearning(); return; }
     if (key.toLowerCase() === "g" && !event.repeat) { openMotion(); return; }
     if (key.toLowerCase() === "a" && !event.repeat) { annotate(); return; }
     if (key === "/") { event.preventDefault(); search.open(); return; }
@@ -2858,7 +2863,13 @@ function openMotion() {
   motion.open();
 }
 $("#openMotion").onclick = $("#rvMotion").onclick = openMotion;
-const labelStudio = createLabelStudio(syncLabels);
+const learning = createModelLab({canRead:pixelsAvailable, cameraActive:() => state.source?.kind === "camera"});
+function openLearning() {
+  if (state.source?.kind === "video") state.source.element.pause();
+  learning.open();
+}
+$("#openLearn").onclick = openLearning;
+const labelStudio = createLabelStudio(syncLabels, input => learning.open({reviewed:input}));
 const syncLabelQueue = createQueue(labelStudio, mediaSource, () => settings.confidence);
 function syncLabels() {
   const button = $("#openLabels");
@@ -3017,6 +3028,11 @@ async function boot() {
 
   // A link with a new fragment can navigate within the existing document.
   // Never replace a personal source or initiate a scan from a shared link.
+  const learn = new URLSearchParams(location.search).get("learn");
+  if (!state.sourceRequest && ["flowers","demo","custom"].includes(learn)) {
+    learning.open({demo:learn === "demo", custom:learn === "custom"});
+    return;
+  }
   const example = new URLSearchParams(location.search).get("motion");
   window.addEventListener("hashchange", () => {
     if (["junction","bench"].includes(example) && !state.sourceRequest &&

@@ -1,0 +1,88 @@
+#modelLab :is(#mlEpoch,#mlCorrect) {
+  font-size:12px;white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+  color:#b9c4cf;
+}
+#modelLab #mlChart {
+  display:grid;
+  grid-template-rows:minmax(0,1fr) auto;
+  height:var(--ml-chart-height,clamp(82px,13vh,145px));
+  margin-top:8px;
+  font:11px/1.25 var(--font);
+  font-variant-numeric:tabular-nums;
+  color:#aeb9c6;
+  --ml-train:#c6f66b;
+  --ml-test:#c2a6ff;
+}
+#mlChart .ml-graph {position:relative;margin:6px 12px 19px 39px}
+#modelLab #mlChart svg {
+  width:100%;height:100%;overflow:visible;
+  stroke-width:2;fill:none;stroke-linejoin:round;stroke-linecap:round;
+}
+#mlChart .ml-guide {stroke:#e0edff23;stroke-width:1}
+#mlChart .ml-tick-y {position:absolute;right:calc(100% + 8px);transform:translateY(50%)}
+#mlChart .ml-tick-x {position:absolute;top:calc(100% + 4px);transform:translateX(-50%)}
+#mlChart .ml-curve-empty {
+  position:absolute;left:50%;top:50%;
+  width:max-content;max-width:100%;text-align:center;transform:translate(-50%,-50%);
+  color:#bbc4d1;background:#14181ce6;padding:4px 10px;border-radius:5px;font-size:12px;
+}
+#mlChart .ml-train {--ml-series:var(--ml-train);stroke:var(--ml-series)}
+#mlChart .ml-test {--ml-series:var(--ml-test);stroke:var(--ml-series);stroke-dasharray:5 4}
+#mlChart .ml-curve-cursor {position:absolute;top:0;bottom:0;width:1px;background:#e7f3ff42}
+#mlChart .ml-curve-cursor i {
+  display:block;position:absolute;border-radius:50%;width:7px;height:7px;
+  background:var(--ml-series);transform:translate(-50%,50%);box-shadow:0 0 0 1.5px #101418;
+}
+#modelLab #mlChart input[type="range"] {
+  position:absolute;inset:0;padding:0;margin:0;min-width:0;min-height:0;height:100%;
+  cursor:crosshair;opacity:0;
+}
+#mlChart .ml-graph:focus-within {outline:2px solid var(--ml-train);outline-offset:4px}
+#mlChart .ml-curve-key {display:flex;align-items:center;flex-wrap:wrap;gap:3px 12px;margin-top:3px}
+#mlChart .ml-curve-key:empty {display:none}
+#mlChart .ml-curve-key span {display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+#mlChart .ml-curve-key b {font-weight:600;color:var(--ml-series)}
+#mlChart .ml-curve-key :is(.ml-train,.ml-test)::before {
+  content:"";width:13px;border-top:2px solid var(--ml-series);
+}
+#mlChart .ml-curve-key .ml-test::before {border-top-style:dashed}
+#mlChart .ml-curve-epoch {margin-left:auto}
+#modelLab #mlMatrix {
+  overflow:auto;max-height:clamp(215px,31vh,322px);
+  margin-top:5px;scrollbar-width:thin;isolation:isolate;scroll-padding:32px 5px 5px 90px;
+  font-variant-numeric:tabular-nums;
+}
+#mlMatrix table {
+  width:100%;table-layout:fixed;text-align:center;
+  border-collapse:separate;border-spacing:4px;font-size:12px;
+}
+#mlMatrix th {
+  overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+  color:#c0c9d3;font-weight:530;font-size:11px;line-height:26px;
+  background:#14181c;position:sticky;padding:0 3px;
+}
+#mlMatrix thead th {top:0;z-index:2}
+#mlMatrix th:first-child {left:0;width:85px;text-align:left;z-index:1}
+#mlMatrix thead th:first-child {z-index:3}
+#mlMatrix th:last-child {width:54px}
+#mlMatrix td {height:32px;padding:0;color:#818d9c;border-radius:6px;background:#20262c}
+#mlMatrix td.ml-class-f1 {color:#dce4ee;font-weight:560;background:transparent}
+#modelLab #mlMatrix button {
+  --ml-count:#c6f66b;
+  height:100%;width:100%;padding:0;margin:0;min-height:32px;
+  background:color-mix(in srgb,var(--ml-count) var(--ml-strength),#101418);
+  color:#fff;font-size:13px;font-weight:650;
+  border:1px solid color-mix(in srgb,var(--ml-count) 40%,transparent);
+  border-radius:6px;cursor:pointer;font-variant-numeric:tabular-nums;
+}
+#modelLab #mlMatrix .ml-error {--ml-count:#ff947f}
+#modelLab #mlMatrix button:is(:hover,:focus-visible) {
+  outline:2px solid var(--ml-count);outline-offset:0;color:#101418;background:var(--ml-count);
+}
+#modelLab #mlLessons {color:#bcc6d0;font-size:12px;line-height:1.4;margin-top:7px}
+@media (max-width:550px) {
+  #mlMatrix th:first-child {width:72px}
+  #mlChart .ml-curve-key {gap:3px 7px}
+  #mlChart .ml-curve-key span {gap:4px}
+}

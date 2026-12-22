@@ -245,6 +245,65 @@ def verify_preview(page, url):
     page.set_viewport_size({"width": 1280, "height": 900})
 
 
+def verify_learning(page, url):
+    """Train from bundled features and round-trip the classifier without fetching an encoder."""
+    loc = page.locator
+    page.goto(url + "?learn=demo")
+    lab = loc("#modelLab")
+    expect(lab).to_be_visible()
+    expect(loc("#mlExport")).to_be_enabled(timeout=20000)
+    expect(loc("#mlSplit")).to_have_text("120 training · 30 held out")
+    expect(loc("#mlEpoch")).to_have_text("Epoch 50 / 50")
+    expect(loc("#mlAccuracy")).to_have_text("70%")
+    loc("#mlMetric").select_option("Accuracy")
+    expect(loc("#mlChart .ml-curve-key .ml-test b")).to_have_text("70%")
+
+    loc('[data-ml-view="evaluate"]').click()
+    expect(loc("#mlCorrect")).to_have_text("21 / 30 correct")
+    loc("#mlSubset").select_option("wrong")
+    expect(loc("#mlShelfTitle")).to_contain_text("of 9")
+    expect(loc("#mlRole")).to_have_text("Held out")
+    expect(loc("#mlVerdict")).to_have_attribute("data-state", "wrong")
+    loc("#mlMatrix").get_by_role("button", name="rose predicted as sunflower").click()
+    expect(loc("#mlImages button")).to_have_count(2)
+    expect(loc("#mlTruth")).to_have_text("rose")
+    expect(loc('#mlScores [data-top="true"] span')).to_have_text("sunflower")
+    expect(loc("#mlNeighbors button")).to_have_count(4)
+    viewport = page.viewport_size
+    try:
+        for width in (390, 320):
+            page.set_viewport_size({"width": width, "height": 844})
+            # The wide matrix can scroll inside its panel, never the whole dialog.
+            assert lab.evaluate("d => d.scrollWidth <= d.clientWidth && d.offsetWidth <= innerWidth"), width
+    finally:
+        page.set_viewport_size(viewport)
+
+    loc("#mlExport").click()
+    weights = download_search(page, "#mlSaveModel")
+    model = json.loads(weights)
+    report = json.loads(download_search(page, "#mlSaveReport"))
+    reference = json.loads((ROOT / "docs/flower-benchmark.json").read_bytes())
+    assert model["labels"] == report["labels"] == reference["dataset"]["labels"]
+    assert model["encoder"] == report["encoder"] == reference["options"]["encoder"]
+    assert len(model["weights"]) == 5 and all(len(row) == 1024 for row in model["weights"])
+    assert report["test"]["confusion"] == reference["defaultSplit"]["confusion"]
+    assert report["settings"] == {"seed": 42, "holdout": 0.2, "epochs": 50}
+    assert len(report["history"]) == 50
+    assert report["history"][-1]["testAccuracy"] == report["test"]["accuracy"] == 0.7
+    loc("#mlCancelSave").click()
+
+    with page.expect_file_chooser() as chooser:
+        loc("#mlImport").click()
+    chooser.value.set_files({"name": "model.json", "mimeType": "application/json", "buffer": weights.encode()})
+    expect(loc("#mlDataset")).to_have_value("loaded")
+    expect(loc("#mlTry")).to_be_visible()
+    expect(loc("#mlPhoto")).to_be_enabled()
+    expect(loc('[data-ml-view="evaluate"]')).to_be_disabled()
+    expect(loc("#mlMatches")).to_be_hidden()
+    loc("#mlClose").click()
+    expect(lab).to_be_hidden()
+
+
 def verify_motion(page, url):
     """Validate the released player, real exports and example navigation without a model download."""
     loc = page.locator
@@ -341,6 +400,7 @@ def verify(browser, url):
     page.on("response", check_response)
     page.on("request", lambda r: bad.append(r.url) if r.url.startswith("http") and not r.url.startswith(url) else None)
     verify_preview(page, url)
+    verify_learning(page, url)
     verify_motion(page, url)
     page.goto(url + "?demo=bench")
     page.wait_for_selector("#rvEvents .rv-match")

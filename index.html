@@ -9,7 +9,7 @@
     />
     <meta
       name="description"
-      content="Track movement, count line crossings and review object detections on your device. Try a traffic simulation or analyse your own video."
+      content="Train and test image classifiers in your browser. Explore object detection, label datasets and analyse motion on your device."
     />
     <meta name="theme-color" content="#0c0e10" media="(prefers-color-scheme: dark)" />
     <meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme: light)" />
@@ -18,7 +18,7 @@
     <meta property="og:title" content="Realtime Detection" />
     <meta
       property="og:description"
-      content="Draw a line across a busy street, count crossings and replay each one. Explore a simulation or scan video in your browser."
+      content="Train a visual classifier on 150 flower photos or bring your own images. Inspect predictions and test the model live."
     />
     <meta property="og:url" content="https://sebby1770.github.io/realtime-object-detection-web-app/" />
     <meta property="og:image" content="https://sebby1770.github.io/realtime-object-detection-web-app/static/og.png" />
@@ -26,10 +26,10 @@
     <title>Realtime Detection</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="preload" href="static/fonts/saira-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="static/styles.css?v=4.3.0" />
-    <link rel="stylesheet" href="static/image-review.css?v=4.3.0" />
-    <link rel="stylesheet" href="static/review/workspace.css?v=4.3.0" />
-    <link rel="stylesheet" href="static/privacy.css?v=4.3.0" />
+    <link rel="stylesheet" href="static/styles.css?v=5.0.0" />
+    <link rel="stylesheet" href="static/image-review.css?v=5.0.0" />
+    <link rel="stylesheet" href="static/review/workspace.css?v=5.0.0" />
+    <link rel="stylesheet" href="static/privacy.css?v=5.0.0" />
     <link rel="stylesheet" href="static/ui/objects.css" />
     <link rel="stylesheet" href="static/ui/compare.css" />
     <link rel="stylesheet" href="static/ui/tour.css" />
@@ -38,7 +38,8 @@
     <link rel="stylesheet" href="static/labels/workspace.css" />
     <link rel="stylesheet" href="static/labels/scorecard.css" />
     <link rel="stylesheet" href="static/motion/lab.css" />
-    <script type="module" src="static/app.js?v=4.3.0"></script>
+    <link rel="stylesheet" href="static/learn/lab.css" />
+    <script type="module" src="static/app.js?v=5.0.0"></script>
   </head>
   <body>
     <a class="skip-link" href="#inspector">Skip to controls</a>
@@ -79,6 +80,7 @@
         <div class="workspace-heading">
           <div class="workspace-name">
             <h1 id="workspaceTitle">Object detection</h1>
+            <button id="openLearn" aria-haspopup="dialog" aria-keyshortcuts="T" title="Train an image classifier (T)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h3v3H6zM15 4h3v3h-3zM6 17h3v3H6zm9 0h3v3h-3zm-5-7h4v4h-4zM8 7l3 3m5-3-3 3m-5 7 3-3m5 3-3-3M3 12h7m4 0h7"/></svg>Model Lab</button>
             <button id="openMotion" aria-haspopup="dialog" aria-keyshortcuts="G" title="Count crossings and explore paths (G)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18C10 18 9 6 16 6h5m-4-4 4 4-4 4M3 12c2 0 3-1 4-3m4 8c2-4 4-5 7-5h3M3 22h1"/></svg>Motion Lab</button>
             <p class="visually-hidden" id="workspaceLead">Drop images or a video onto the monitor, or start your camera.</p>
           </div>
@@ -665,6 +667,162 @@
       </main>
     </div>
 
+    <dialog id="modelLab" aria-labelledby="mlTitle">
+      <header class="ml-top">
+        <h2 id="mlTitle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h3v3H6zM15 4h3v3h-3zM6 17h3v3H6zm9 0h3v3h-3zm-5-7h4v4h-4zM8 7l3 3m5-3-3 3m-5 7 3-3m5 3-3-3M3 12h7m4 0h7"/></svg> Model Lab</h2>
+        <span class="ml-subtitle">Image classification</span>
+        <div class="ml-actions">
+          <button id="mlImport" aria-label="Load model" title="Load model from JSON"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 14v6h16v-6"/></svg> <span>Load model</span></button>
+          <input id="mlModelFile" type="file" accept=".json,application/json" hidden />
+          <button id="mlExport" aria-label="Export model" aria-haspopup="dialog" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg> <span>Export model</span></button>
+          <button id="mlClose" aria-label="Close Model Lab" title="Close Model Lab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+        </div>
+      </header>
+      <div class="ml-layout">
+        <aside class="ml-left" aria-label="Dataset and training">
+          <section class="ml-set">
+            <div class="ml-line"><h3>Dataset</h3><span id="mlCount"></span></div>
+            <select id="mlDataset" aria-label="Dataset">
+              <option value="flowers">Flowers · Demo</option>
+              <option value="custom">My examples</option>
+            </select>
+            <div id="mlClasses"></div>
+            <div id="mlCredits"><a href="https://github.com/Sebby1770/realtime-object-detection-web-app/blob/main/docs/FLOWERS.md" target="_blank" rel="noopener noreferrer">Photo credits · CC BY 2.0 ↗</a></div>
+            <div class="ml-row">
+              <button id="mlAdd" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg> Add photos</button>
+              <button id="mlClear" aria-label="Clear my examples" title="Clear my examples and model" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16m-14 0 1 15h10l1-15M9 6V3h6v3m-5 4v7m4-7v7"/></svg></button>
+            </div>
+            <p class="ml-note" id="mlSourceNote"></p>
+          </section>
+          <section class="ml-params">
+            <div class="ml-line"><h3>Training</h3><span class="ml-device"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></svg> On device</span></div>
+            <div class="ml-model-name">MobileNet V3 <span>→</span> Softmax</div>
+            <div class="ml-inputs">
+              <label>Epochs<select id="mlEpochs"><option>10</option><option>25</option><option selected>50</option><option>100</option></select></label>
+              <label>Holdout<select id="mlRatio"><option value="0.1">10%</option><option value="0.2" selected>20%</option><option value="0.3">30%</option><option value="0.4">40%</option></select></label>
+              <label>Seed<input type="number" id="mlSeed" value="42" min="0" max="4294967295" step="1" /></label>
+            </div>
+            <div id="mlSplit"></div>
+            <button class="ml-primary" id="mlTrain" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l13 8-13 8z"/></svg> <span>Train model</span></button>
+            <p id="mlStatus" role="status"></p>
+          </section>
+        </aside>
+        <section class="ml-center" aria-label="Experiment">
+          <nav class="ml-tabs" aria-label="Model views">
+            <button data-ml-view="explore" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M7 12h1v1H7zm3 4h1v1h-1zm4-9h1v1h-1zm4 3h1v1h-1zm2-6h1v1h-1zm-7 7h1v1h-1z"/></svg> Explore</button>
+            <button data-ml-view="evaluate" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3zM9 3v18m6-18v18M3 9h18M3 15h18"/></svg> Evaluate</button>
+            <button data-ml-view="try" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3zM16 13a4 4 0 1 0-8 0 4 4 0 1 0 8 0"/></svg> Try model</button>
+          </nav>
+          <section class="ml-metrics" id="mlMetrics" aria-label="Model scores">
+            <div><span>Held-out accuracy</span><b id="mlAccuracy">—</b></div>
+            <div><span>Macro F1</span><b id="mlF1">—</b></div>
+            <div><span>Training accuracy</span><b id="mlTrainScore">—</b></div>
+            <div title="Nearest-centroid accuracy on the same held-out photos"><span>Baseline</span><b id="mlBaseline">—</b></div>
+          </section>
+          <div class="ml-page" id="mlExplore">
+            <div class="ml-line">
+              <h3>Feature space</h3>
+              <div class="ml-legend"><i></i>Train <i></i>Held out</div>
+            </div>
+            <div class="ml-plot">
+              <canvas id="mlMap" aria-label="Explore image features"></canvas>
+              <div id="mlMapEmpty" hidden></div>
+              <div id="mlTooltip" hidden></div>
+            </div>
+            <p class="ml-note">Each point is a photo. Nearby points have similar features in this two-dimensional projection.</p>
+          </div>
+          <div class="ml-page" id="mlEvaluate" hidden>
+            <div class="ml-line"><h3>Confusion matrix</h3><span id="mlCorrect"></span></div>
+            <p class="ml-note">Rows show actual classes. Columns show predictions. Select a count to inspect those photos.</p>
+            <div class="ml-matrix-wrap" id="mlMatrix"></div>
+            <div id="mlLessons"></div>
+          </div>
+          <div class="ml-page" id="mlTry" hidden>
+            <div class="ml-line"><h3>Test a new image</h3><span id="mlLatency"></span></div>
+            <div class="ml-preview" id="mlPreview">
+              <canvas id="mlInputPreview" width="224" height="224" hidden aria-label="Centre crop sent to the classifier"></canvas>
+              <div id="mlTarget"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V3h5m8 0h5v5M3 16v5h5m8 0h5v-5M6 12h12M12 9v6"/></svg> <strong>One subject, centred</strong><span>Drop a photo here or start your camera.</span></div>
+            </div>
+            <div class="ml-row">
+              <button id="mlPhoto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 14v6h16v-6"/></svg> Test photo</button>
+              <input id="mlTestFile" type="file" accept="image/*" hidden />
+              <button id="mlCamera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3zM16 13a4 4 0 1 0-8 0 4 4 0 1 0 8 0"/></svg> <span>Start camera</span></button>
+            </div>
+            <p class="ml-note" id="mlTestNote">Only the centre square is classified. MobileNet runs locally. Images stay on this device.</p>
+          </div>
+          <section id="mlShelf">
+            <div class="ml-line">
+              <h3 id="mlShelfTitle">Examples</h3>
+              <div class="ml-row">
+                <select id="mlSubset" aria-label="Filter examples">
+                  <option value="all">All images</option><option value="train">Training</option><option value="test">Held out</option>
+                  <option value="wrong">Mistakes</option><option value="uncertain">Least certain</option>
+                </select>
+                <button id="mlPrev" aria-label="Previous examples"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+                <button id="mlNext" aria-label="Next examples"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+              </div>
+            </div>
+            <div id="mlImages"></div>
+          </section>
+          <section id="mlCurve">
+            <div class="ml-line">
+              <h3>Learning curve</h3>
+              <div class="ml-row"><span id="mlEpoch"></span><select id="mlMetric" aria-label="Learning curve"><option value="Loss">Loss</option><option value="Accuracy">Accuracy</option></select></div>
+            </div>
+            <div id="mlChart"></div>
+          </section>
+        </section>
+        <aside class="ml-right" aria-label="Prediction inspector">
+          <div class="ml-line"><h3>Inspector</h3><span id="mlRole"></span></div>
+          <div id="mlArt">
+            <canvas id="mlPicture" width="224" height="224" aria-label="Inspected image" hidden></canvas>
+            <span id="mlNoPicture">Pick an example to inspect it.</span>
+            <button id="mlRemove" aria-label="Remove example" title="Remove this example" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16m-14 0 1 15h10l1-15M9 6V3h6v3m-5 4v7m4-7v7"/></svg></button>
+          </div>
+          <div class="ml-line ml-caption"><strong id="mlTruth"></strong><span id="mlVerdict"></span></div>
+          <a id="mlCredit" target="_blank" rel="noopener noreferrer" hidden></a>
+          <section class="ml-breakdown">
+            <h3>Predictions</h3>
+            <div id="mlScores"></div>
+            <button id="mlExplain" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3q0 9 8 9-8 0-8 9 0-9-8-9 8 0 8-9Zm9-1v6m-3-3h6"/></svg> <span>Explain prediction</span></button>
+            <p class="ml-note" id="mlExplanation"></p>
+          </section>
+          <section id="mlMatches" hidden>
+            <h3>Similar training photos</h3>
+            <div id="mlNeighbors"></div>
+          </section>
+        </aside>
+      </div>
+      <div id="mlToast" role="status" hidden></div>
+    </dialog>
+    <dialog class="ml-dialog" id="mlAddDialog" aria-labelledby="mlAddTitle">
+      <div class="ml-line"><h2 id="mlAddTitle">Add training photos</h2><button aria-label="Close upload" id="mlCancelAdd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
+      <p>Choose photos of a single class. Use two or more classes, each with at least two files or camera sessions. More varied examples give a better test.</p>
+      <label>Class name<input id="mlClassName" maxlength="64" list="mlNames" placeholder="e.g. coffee mug" /></label>
+      <datalist id="mlNames"></datalist>
+      <input type="file" id="mlFiles" accept="image/*" multiple hidden />
+      <button class="ml-primary" id="mlPick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 14v6h16v-6"/></svg> Choose photos</button>
+      <button id="mlShoot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3zM16 13a4 4 0 1 0-8 0 4 4 0 1 0 8 0"/></svg> Take photos</button>
+      <p id="mlShootNote" role="status" hidden></p>
+      <section id="mlCapture" hidden>
+        <video id="mlFinder" muted playsinline aria-label="Camera preview"></video>
+        <div id="mlShots"></div>
+        <div class="ml-row">
+          <button id="mlSnap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3zM16 13a4 4 0 1 0-8 0 4 4 0 1 0 8 0"/></svg> Capture</button>
+          <button id="mlFinish" class="ml-primary" disabled>Add shots</button>
+        </div>
+        <p>All shots in one session stay together. Start another session with a new subject or background to get a separate test group.</p>
+      </section>
+      <p id="mlCropHint">Photos use a square centre crop. To teach from individual objects, mark images reviewed in Annotation Studio and choose Train on boxes.</p>
+    </dialog>
+    <dialog class="ml-dialog" id="mlSaveDialog" aria-labelledby="mlSaveTitle">
+      <div class="ml-line"><h2 id="mlSaveTitle">Export model</h2><button aria-label="Close export" id="mlCancelSave"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
+      <p id="mlSaveSummary"></p>
+      <button id="mlSaveModel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg> Download weights · JSON</button>
+      <button id="mlSaveReport"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg> Experiment report · JSON</button>
+      <p>Weights include your class names. Load them in Model Lab for predictions. The report includes settings, scores and learning curves. Neither file contains photos.</p>
+    </dialog>
+
     <dialog id="motionLab" aria-labelledby="flowTitle">
       <header class="flow-top">
         <h2 id="flowTitle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18C10 18 9 6 16 6h5m-4-4 4 4-4 4M3 12c2 0 3-1 4-3m4 8c2-4 4-5 7-5h3M3 22h1"/></svg> Motion Lab</h2>
@@ -850,6 +1008,7 @@
           <div class="lab-footer">
             <button id="labReview" class="lab-primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg><span>Mark reviewed</span></button>
             <button id="labPending" hidden>Next unreviewed <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+            <button id="labLearn" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h3v3H6zM15 4h3v3h-3zM6 17h3v3H6zm9 0h3v3h-3zm-5-7h4v4h-4zM8 7l3 3m5-3-3 3m-5 7 3-3m5 3-3-3M3 12h7m4 0h7"/></svg>Train on boxes</button>
             <p id="labDraft"></p>
           </div>
         </aside>

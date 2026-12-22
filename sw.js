@@ -4,6 +4,7 @@ const scope = self.registration.scope;
 const prefix = "realtime-detection:" + scope;
 const pointer = new URL(".offline-active", scope).href;
 const media = "https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/";
+const embedder = "https://storage.googleapis.com/mediapipe-models/image_embedder/mobilenet_v3_small/float32/1/mobilenet_v3_small.tflite";
 const runtime = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@";
 
 self.addEventListener("install", (event) => event.waitUntil(self.skipWaiting()));
@@ -53,7 +54,7 @@ self.addEventListener("fetch", (event) => {
   const { request } = event;
   const url = new URL(request.url);
   if (request.method !== "GET") return;
-  if (url.href.startsWith(runtime) || url.href.startsWith(media)) {
+  if (url.href === embedder || url.href.startsWith(runtime) || url.href.startsWith(media)) {
     if (request.cache === "reload") return;
     event.respondWith(cached(url.href).then((hit) => hit || fetch(request)));
     return;

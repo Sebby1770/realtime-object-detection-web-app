@@ -1,12 +1,38 @@
 # Realtime Detection
 
+**[Train a model in your browser](https://sebby1770.github.io/realtime-object-detection-web-app/?learn=demo)** · [Use your camera or photos](https://sebby1770.github.io/realtime-object-detection-web-app/?learn=custom) · [Watch the 21-second walkthrough](docs/model-lab.mp4) · [Read the experiment guide](docs/MODEL_LAB.md)
+
+**Why did the model call this daisy a sunflower?** Train on 120 flower photos, test on 30 unseen ones and open **Evaluate → Mistakes**. The first error is a daisy. Select **Explain prediction** to see which regions change the score when you cover them up.
+
+[![Model Lab after training, with a feature map of 150 flower photos, a daisy prediction and learning curves](docs/screenshots/model-lab.jpg)](https://sebby1770.github.io/realtime-object-detection-web-app/?learn=demo)
+
+## Train, test and inspect an image classifier
+
+- **Teach your own classes.** Add photos, take camera shots or send reviewed object crops from Annotation Studio. Each source photo, recording or camera session stays on one side of the split.
+- **Follow training.** A frozen [MobileNet V3 Small encoder](https://ai.google.dev/edge/mediapipe/solutions/vision/image_embedder) extracts 1,024 features per photo. The browser fits a class-balanced softmax classifier and compares it with a nearest-centroid baseline.
+- **Investigate mistakes.** Select any confusion matrix cell to see its photos. Compare nearby training examples, scrub the loss curve and test how masking 36 regions affects a prediction.
+- **Use the model.** Try a new photo or a live camera. Save learned weights to JSON, load them in another tab or download an experiment report. The classifier assigns one of your labels to a square crop. The detector finds the boxes.
+
+| [Review held-out mistakes](docs/MODEL_LAB.md#investigate-a-mistake) | [Inspect the effect of masking](docs/screenshots/model-explain.jpg) |
+|---|---|
+| ![Confusion matrix and a mislabelled daisy](docs/screenshots/model-evaluation.jpg) | ![Amber areas indicate a lower sunflower score when masked](docs/screenshots/model-explain.jpg) |
+
+**Measured results.** The default run scores 100% on its training photos and **70% on held-out photos** (21/30, macro F1 0.710). The baseline also gets 21 right. Across ten overlapping splits both methods average 73.3%. The learned model ranges from 63.3% to 90%. These are results on a small [TensorFlow Flowers subset](docs/FLOWERS.md). [Review the benchmark and errors](docs/FLOWER_BENCHMARK.md).
+
+Reproduce the results offline with Node.js 22 or newer. The repository includes precomputed features. The same training code runs in the browser and the CLI.
+
+```sh
+npm run benchmark:ml
+node scripts/train-flowers.mjs --model flowers-model.json
+```
+
+## Count crossings in a video
+
 **[Open Motion Lab](https://sebby1770.github.io/realtime-object-detection-web-app/?motion=junction)** · [Watch the 19-second demo](docs/motion-lab.mp4) · [Open the detector](https://sebby1770.github.io/realtime-object-detection-web-app/) · [Edit labels](https://sebby1770.github.io/realtime-object-detection-web-app/?annotate=coast)
 
 How many vehicles passed the crossing? Draw a line across the road, inspect the paths and replay any crossing. Try the simulated street immediately, or open your own recording for analysis in the browser.
 
 [![Motion Lab showing traffic on a four-lane avenue, a counting line, 20 crossings in each direction and the event timeline](docs/screenshots/motion.jpg)](https://sebby1770.github.io/realtime-object-detection-web-app/?motion=junction)
-
-## Count crossings in a video
 
 1. Open [Junction](https://sebby1770.github.io/realtime-object-detection-web-app/?motion=junction#frame=60). The line spans both pavements and four traffic lanes. **40 crossings** occurred in 30 seconds, 20 each way. These are simulated objects with known positions.
 2. Drag both ends of the lime line inside the kerbs. The [road-only view](https://sebby1770.github.io/realtime-object-detection-web-app/?motion=junction#line=0.5,0.25,0.5,0.75&frame=60) counts **32 vehicles** and excludes eight people. Swap directions to reverse the meaning of A and B.
@@ -178,6 +204,7 @@ Turn on **Send to virtual camera** and pick **OBS Virtual Camera** in the other 
 
 | Engine | Runs in | First download | Good for |
 |---|---|---|---|
+| MobileNet V3 Small | Browser (MediaPipe on CPU) | Bundled demo features, 4.1 MB weights plus runtime for new images | Train and test classifiers in Model Lab |
 | EfficientDet-Lite0 | Browser (MediaPipe) | about 21 MB | Default detector, indexed replay and verified offline installation |
 | EfficientDet-Lite2 | Browser (MediaPipe) | about 26 MB | Alternative model for comparing results on a new scan |
 | COCO-SSD Lite | Browser (TensorFlow.js) | about 19 MB | Browser fallback if MediaPipe cannot start |
@@ -189,6 +216,7 @@ MediaPipe tries the GPU first and can use the CPU. A failed browser engine canno
 
 | Path | Data that leaves the tab |
 |---|---|
+| Model Lab | Images, features and camera frames stay in memory in this tab. The browser fetches runtime and model files for new images. Exports contain class names and either weights or metrics. Enabling privacy clears personal training examples. |
 | Motion Lab | Local scans use the browser. Closing the lab releases its temporary scan. Sharing is limited to the two built-in examples. Reports include a source name, settings and crossing metadata. Frame downloads include the underlying image. Privacy blur disables personal video in the lab. |
 | Annotation studio | Edits and scores stay in the tab. Saving a project includes fingerprints and labels. Dataset downloads omit photos by default. PNGs and optional JPEGs contain original image content. Privacy mode disables the editor and hides the queue. |
 | Object search | Filtering and thumbnail generation run locally. Private files have no share link. CSV downloads include source names. Enabling privacy hides search thumbnails. |
@@ -204,6 +232,7 @@ Crops and the tour are available on still images. Privacy mode disables these to
 
 | Key | Action |
 |---|---|
+| T | Open Model Lab |
 | G | Open Motion Lab |
 | Left / Right in Motion Lab | Step by sample. Hold Shift to jump between crossings. |
 | I / O in Motion Lab | Set the range start or end at the current sample |
@@ -281,4 +310,4 @@ After a shell change, regenerate the manifest with `node scripts/offline-manifes
 
 ## License
 
-MIT © 2026 Sebastian Forbes. Saira is used under the SIL Open Font License (`static/fonts/OFL.txt`).
+MIT © 2026 Sebastian Forbes. The [flower photographs and credits](docs/FLOWERS.md) are covered by CC BY 2.0. Saira is used under the SIL Open Font License (`static/fonts/OFL.txt`).

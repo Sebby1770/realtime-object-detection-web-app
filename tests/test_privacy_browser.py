@@ -206,6 +206,25 @@ def test_verified_offline_pack(browser_page, tmp_path):
     )
     assert result["status"] == "complete", result
     assert result["profile"]["covered"] == 3 and result["profile"]["candidates"] > 0
+    # Train on four independent photos with the real cached embedder. Test
+    # a fifth image, then run the occlusion map with the network still off.
+    loc = page.locator
+    loc("#openLearn").click()
+    for label, photos in [("inside", ["desk", "kitchen"]), ("outside", ["street", "coast"])]:
+        loc("#mlAdd").click()
+        loc("#mlClassName").fill(label)
+        loc("#mlFiles").set_input_files([root / f"static/samples/{photo}.jpg" for photo in photos])
+        page.wait_for_function("!document.querySelector('#mlAdd').disabled")
+    assert loc("#mlCount").text_content() == "4 photos"
+    loc("#mlTrain").click()
+    loc('[data-ml-view="try"]').click()
+    loc("#mlTestFile").set_input_files(root / "static/samples/boulevard.jpg")
+    loc("#mlInputPreview").wait_for()
+    assert loc("#mlScores .ml-score").count() == 2
+    loc("#mlExplain").click()
+    loc('#mlExplain[aria-pressed="true"]').wait_for()
+    loc("#mlClose").click()
+    assert any("mobilenet_v3_small.tflite" in row["url"] for row in trace)
     assert all(row["method"] == "GET" and "/api/" not in row["url"] for row in trace)
     if out := os.environ.get("OFFLINE_TRACE"):
         report = {"chrome": page.context.browser.version, "result": result, "disconnectedRequests": trace}

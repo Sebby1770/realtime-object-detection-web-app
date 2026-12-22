@@ -1,0 +1,493 @@
+{
+  "dataset": {
+    "photos": 150,
+    "authors": 150,
+    "labels": [
+      "daisy",
+      "dandelion",
+      "rose",
+      "sunflower",
+      "tulip"
+    ],
+    "atlasSHA256": "2d89d0e442dd30fa90de8f5c74e3d96faee01c7194d7900ffbd61196c6b4af51",
+    "encoderSHA256": "bbbb4c51a55a53905af1daec995ca1aae355046f8839bb8c9f5ce9271394bc40",
+    "featuresSHA256": "bd9b5a5c080dc202304dc04ed1d79f98faba4e1b10c8e95a8e6426f3439a4207"
+  },
+  "options": {
+    "encoder": "mobilenet-v3-small/float32/1/center-224/l2",
+    "holdout": 0.2,
+    "epochs": 50,
+    "dimensions": 1024,
+    "seed": 42
+  },
+  "summary": {
+    "testedPhotos": 137,
+    "pairedAccuracyDifference": {
+      "mean": 0,
+      "sd": 0.05665577,
+      "min": -0.1,
+      "max": 0.1
+    },
+    "wins": 3,
+    "ties": 3,
+    "losses": 4,
+    "classifier": {
+      "accuracy": {
+        "mean": 0.73333333,
+        "sd": 0.0846197,
+        "min": 0.63333333,
+        "max": 0.9
+      },
+      "macroF1": {
+        "mean": 0.73192099,
+        "sd": 0.08683559,
+        "min": 0.62910867,
+        "max": 0.9014985
+      }
+    },
+    "baseline": {
+      "accuracy": {
+        "mean": 0.73333333,
+        "sd": 0.0993808,
+        "min": 0.6,
+        "max": 0.93333333
+      },
+      "macroF1": {
+        "mean": 0.72866355,
+        "sd": 0.10023935,
+        "min": 0.59833333,
+        "max": 0.93286713
+      }
+    }
+  },
+  "trials": [
+    {
+      "seed": 42,
+      "trainCount": 120,
+      "testCount": 30,
+      "trainAccuracy": 1,
+      "classifier": {
+        "accuracy": 0.7,
+        "macroF1": 0.70976827
+      },
+      "baseline": {
+        "accuracy": 0.7,
+        "macroF1": 0.69628205
+      }
+    },
+    {
+      "seed": 43,
+      "trainCount": 120,
+      "testCount": 30,
+      "trainAccuracy": 1,
+      "classifier": {
+        "accuracy": 0.7,
+        "macroF1": 0.69480519
+      },
+      "baseline": {
+        "accuracy": 0.66666667,
+        "macroF1": 0.65575758
+      }
+    },
+    {
+      "seed": 44,
+      "trainCount": 120,
+      "testCount": 30,
+      "trainAccuracy": 1,
+      "classifier": {
+        "accuracy": 0.73333333,
+        "macroF1": 0.73622378
+      },
+      "baseline": {
+        "accuracy": 0.83333333,
+        "macroF1": 0.8245288
+      }
+    },
+    {
+      "seed": 45,
+      "trainCount": 120,
+      "testCount": 30,
+      "trainAccuracy": 1,
+      "classifier": {
+        "accuracy": 0.9,
+        "macroF1": 0.9014985
+      },
+      "baseline": {
+        "accuracy": 0.93333333,
+        "macroF1": 0.93286713
+      }
+    },
+    {
+      "seed": 46,
+      "trainCount": 120,
+      "testCount": 30,
+      "trainAccuracy": 1,
+      "classifier": {
+        "accuracy": 0.7,
+        "macroF1": 0.69051282
+      },
+      "baseline": {
+        "accuracy": 0.6,
+        "macroF1": 0.59833333
+      }
+    },
+    {
+      "seed": 47,
+      "trainCount": 120,
+      "testCount": 30,
+      "trainAccuracy": 1,
+      "classifier": {
+        "accuracy": 0.86666667,
+        "macroF1": 0.86839827
+      },
+      "baseline": {
+        "accuracy": 0.8,
+        "macroF1": 0.80111888
+      }
+    },
+    {
+      "seed": 48,
+      "trainCount": 120,
+      "testCount": 30,
+      "trainAccuracy": 1,
+      "classifier": {
+        "accuracy": 0.63333333,
+        "macroF1": 0.62910867
+      },
+      "baseline": {
+        "accuracy": 0.66666667,
+        "macroF1": 0.66555556
+      }
+    },
+    {
+      "seed": 49,
+      "trainCount": 120,
+      "testCount": 30,
+      "trainAccuracy": 1,
+      "classifier": {
+        "accuracy": 0.66666667,
+        "macroF1": 0.66252414
+      },
+      "baseline": {
+        "accuracy": 0.66666667,
+        "macroF1": 0.66354978
+      }
+    },
+    {
+      "seed": 50,
+      "trainCount": 120,
+      "testCount": 30,
+      "trainAccuracy": 1,
+      "classifier": {
+        "accuracy": 0.7,
+        "macroF1": 0.69329337
+      },
+      "baseline": {
+        "accuracy": 0.7,
+        "macroF1": 0.68769897
+      }
+    },
+    {
+      "seed": 51,
+      "trainCount": 120,
+      "testCount": 30,
+      "trainAccuracy": 1,
+      "classifier": {
+        "accuracy": 0.73333333,
+        "macroF1": 0.73307692
+      },
+      "baseline": {
+        "accuracy": 0.76666667,
+        "macroF1": 0.76094337
+      }
+    }
+  ],
+  "defaultSplit": {
+    "confusion": [
+      [
+        5,
+        0,
+        0,
+        1,
+        0
+      ],
+      [
+        1,
+        4,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        4,
+        2,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        5,
+        1
+      ],
+      [
+        0,
+        0,
+        1,
+        2,
+        3
+      ]
+    ],
+    "perClass": [
+      {
+        "label": "daisy",
+        "precision": 0.83333333,
+        "recall": 0.83333333,
+        "f1": 0.83333333,
+        "support": 6
+      },
+      {
+        "label": "dandelion",
+        "precision": 1,
+        "recall": 0.66666667,
+        "f1": 0.8,
+        "support": 6
+      },
+      {
+        "label": "rose",
+        "precision": 0.8,
+        "recall": 0.66666667,
+        "f1": 0.72727273,
+        "support": 6
+      },
+      {
+        "label": "sunflower",
+        "precision": 0.45454545,
+        "recall": 0.83333333,
+        "f1": 0.58823529,
+        "support": 6
+      },
+      {
+        "label": "tulip",
+        "precision": 0.75,
+        "recall": 0.5,
+        "f1": 0.6,
+        "support": 6
+      }
+    ],
+    "predictions": [
+      {
+        "id": "flower-11746367",
+        "label": "tulip",
+        "predicted": "tulip",
+        "confidence": 0.65144298,
+        "baseline": "tulip"
+      },
+      {
+        "id": "flower-13264214185",
+        "label": "rose",
+        "predicted": "rose",
+        "confidence": 0.36385594,
+        "baseline": "tulip"
+      },
+      {
+        "id": "flower-14185089716",
+        "label": "dandelion",
+        "predicted": "dandelion",
+        "confidence": 0.75023549,
+        "baseline": "dandelion"
+      },
+      {
+        "id": "flower-145862135",
+        "label": "rose",
+        "predicted": "rose",
+        "confidence": 0.92710908,
+        "baseline": "rose"
+      },
+      {
+        "id": "flower-15241052342",
+        "label": "sunflower",
+        "predicted": "tulip",
+        "confidence": 0.40133827,
+        "baseline": "tulip"
+      },
+      {
+        "id": "flower-15266715291",
+        "label": "sunflower",
+        "predicted": "sunflower",
+        "confidence": 0.62186928,
+        "baseline": "sunflower"
+      },
+      {
+        "id": "flower-15275144259",
+        "label": "tulip",
+        "predicted": "rose",
+        "confidence": 0.42678838,
+        "baseline": "rose"
+      },
+      {
+        "id": "flower-16018886851",
+        "label": "rose",
+        "predicted": "sunflower",
+        "confidence": 0.46191412,
+        "baseline": "sunflower"
+      },
+      {
+        "id": "flower-16482676953",
+        "label": "daisy",
+        "predicted": "daisy",
+        "confidence": 0.77947124,
+        "baseline": "daisy"
+      },
+      {
+        "id": "flower-17408197905",
+        "label": "tulip",
+        "predicted": "sunflower",
+        "confidence": 0.31478776,
+        "baseline": "tulip"
+      },
+      {
+        "id": "flower-19602790836",
+        "label": "dandelion",
+        "predicted": "daisy",
+        "confidence": 0.41102927,
+        "baseline": "daisy"
+      },
+      {
+        "id": "flower-20704967595",
+        "label": "sunflower",
+        "predicted": "sunflower",
+        "confidence": 0.75668432,
+        "baseline": "sunflower"
+      },
+      {
+        "id": "flower-2374855021",
+        "label": "tulip",
+        "predicted": "sunflower",
+        "confidence": 0.26019605,
+        "baseline": "sunflower"
+      },
+      {
+        "id": "flower-2421740440",
+        "label": "tulip",
+        "predicted": "tulip",
+        "confidence": 0.46245155,
+        "baseline": "tulip"
+      },
+      {
+        "id": "flower-2788276815",
+        "label": "rose",
+        "predicted": "rose",
+        "confidence": 0.49818778,
+        "baseline": "rose"
+      },
+      {
+        "id": "flower-3356112863",
+        "label": "daisy",
+        "predicted": "daisy",
+        "confidence": 0.82118952,
+        "baseline": "daisy"
+      },
+      {
+        "id": "flower-3419166382",
+        "label": "dandelion",
+        "predicted": "sunflower",
+        "confidence": 0.32215627,
+        "baseline": "sunflower"
+      },
+      {
+        "id": "flower-3511104954",
+        "label": "tulip",
+        "predicted": "tulip",
+        "confidence": 0.80680649,
+        "baseline": "tulip"
+      },
+      {
+        "id": "flower-3514340206",
+        "label": "sunflower",
+        "predicted": "sunflower",
+        "confidence": 0.6996544,
+        "baseline": "sunflower"
+      },
+      {
+        "id": "flower-3526860692",
+        "label": "rose",
+        "predicted": "sunflower",
+        "confidence": 0.31426348,
+        "baseline": "sunflower"
+      },
+      {
+        "id": "flower-3612582808",
+        "label": "dandelion",
+        "predicted": "dandelion",
+        "confidence": 0.8596878,
+        "baseline": "dandelion"
+      },
+      {
+        "id": "flower-3661675690",
+        "label": "rose",
+        "predicted": "rose",
+        "confidence": 0.64410367,
+        "baseline": "rose"
+      },
+      {
+        "id": "flower-4160805260",
+        "label": "sunflower",
+        "predicted": "sunflower",
+        "confidence": 0.73606333,
+        "baseline": "sunflower"
+      },
+      {
+        "id": "flower-4861391074",
+        "label": "daisy",
+        "predicted": "daisy",
+        "confidence": 0.2792426,
+        "baseline": "daisy"
+      },
+      {
+        "id": "flower-5109501167",
+        "label": "dandelion",
+        "predicted": "dandelion",
+        "confidence": 0.28582721,
+        "baseline": "sunflower"
+      },
+      {
+        "id": "flower-5626784099",
+        "label": "daisy",
+        "predicted": "daisy",
+        "confidence": 0.85896511,
+        "baseline": "daisy"
+      },
+      {
+        "id": "flower-6994931102",
+        "label": "dandelion",
+        "predicted": "dandelion",
+        "confidence": 0.66299457,
+        "baseline": "dandelion"
+      },
+      {
+        "id": "flower-7189043225",
+        "label": "daisy",
+        "predicted": "sunflower",
+        "confidence": 0.4377986,
+        "baseline": "daisy"
+      },
+      {
+        "id": "flower-9242705328",
+        "label": "daisy",
+        "predicted": "daisy",
+        "confidence": 0.80467073,
+        "baseline": "daisy"
+      },
+      {
+        "id": "flower-9485002920",
+        "label": "sunflower",
+        "predicted": "sunflower",
+        "confidence": 0.86078313,
+        "baseline": "sunflower"
+      }
+    ]
+  }
+}

@@ -18,7 +18,7 @@ export const SEGMENTER_MODEL = `${MODEL_ROOT}/image_segmenter/selfie_segmenter_l
 
 let visionPromise = null;
 
-function vision(onStatus) {
+export function vision(onStatus) {
   if (!visionPromise) {
     visionPromise = (async () => {
       onStatus?.("Downloading MediaPipe");

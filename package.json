@@ -1,12 +1,13 @@
 {
   "name": "realtime-object-detection-web-app",
-  "version": "4.3.0",
+  "version": "5.0.0",
   "private": true,
   "type": "module",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
+    "benchmark:ml": "node scripts/train-flowers.mjs --check",
     "check:js": "node scripts/check-js.mjs",
     "test:js": "node scripts/check-js.mjs && node --test tests/*.test.js",
     "test": "npm run test:js",

@@ -5,6 +5,11 @@ export const TASKS_ROOT = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@
 export const LITE0_URL = "https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/float16/1/efficientdet_lite0.tflite";
 export const LITE0_SHA256 = "4b59100025bea1235a84c1038879a6cccc9f6c49f5e41144e91e74d99e780993";
 
+export const EMBEDDER = {
+  url:"https://storage.googleapis.com/mediapipe-models/image_embedder/mobilenet_v3_small/float32/1/mobilenet_v3_small.tflite",
+  bytes:4117670, sha256:"bbbb4c51a55a53905af1daec995ca1aae355046f8839bb8c9f5ce9271394bc40",
+};
+
 const files = [
   ["vision_bundle.mjs", 156139, "qEkh4CMh5YJITB+BJtNEtfM7eR+gnGQKUuIO6GMgaPE="],
   ["wasm/vision_wasm_internal.js", 334128, "ZSIoaqMt2T7/F8PaACsGSVFvh6v+x6gLW/5cliXKpfg="],
@@ -20,5 +25,6 @@ export const RUNTIME_ASSETS = [
     bytes,
     sha256: Array.from(atob(hash), (c) => c.charCodeAt(0).toString(16).padStart(2, "0")).join(""),
   })),
+  EMBEDDER,
   { url: LITE0_URL, bytes: 7254339, sha256: LITE0_SHA256 },
 ];

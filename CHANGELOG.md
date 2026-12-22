@@ -1,5 +1,12 @@
 # Changelog
 
+## 5.0.0 — 2026-12-22
+
+- Train a local image classifier from 150 credited flower photos, personal images or reviewed boxes in Annotation Studio. Press **T** to start.
+- Explore MobileNet V3 features, train with a reproducible grouped split and compare against a nearest-centroid baseline.
+- Inspect held-out mistakes, track loss and accuracy, compare similar images and test which regions influence a prediction.
+- Test photos or a live camera, export weights and an experiment report, and reproduce the ten-split benchmark from the command line.
+
 ## 4.3.0 — 2026-12-20
 
 - Draw a counting line in Motion Lab, then inspect directional crossings, paths and a density map. Press **G** to open the lab.

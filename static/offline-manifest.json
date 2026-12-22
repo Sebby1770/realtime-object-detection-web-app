@@ -1,10 +1,10 @@
 {
-  "version": "4f5f57abb32f0c3b",
+  "version": "c1f1e8f7cc343545",
   "assets": [
     {
       "url": "./",
-      "bytes": 74106,
-      "sha256": "20a1bdc8814af5d0aa196e62504cbd71599ce8b427f6c1cd1e8a06e918d5bbb1"
+      "bytes": 87011,
+      "sha256": "1d7e2da789ba0e30cc80fb1f0dded03eeee387546d4f4a29846f77ad4ad44978"
     },
     {
       "url": "favicon.svg",
@@ -18,8 +18,8 @@
     },
     {
       "url": "static/app.js",
-      "bytes": 115480,
-      "sha256": "35c168ade7ef7d8b2a46b179db9526804e615fb6117c1e13a8fa6143de0a0e56"
+      "bytes": 116337,
+      "sha256": "762052cb7fcde0ba9bb599dfa5b233693db7a5529778e043a356d5fa1c8f5ab2"
     },
     {
       "url": "static/audio.js",
@@ -68,8 +68,8 @@
     },
     {
       "url": "static/engines/mediapipe.js",
-      "bytes": 8297,
-      "sha256": "79a5279eb6239508803a168f4b24884cca860c66201b478b5a2934f9aaa8c8c5"
+      "bytes": 8304,
+      "sha256": "028680cf2dd5a8aa5fc7b80a5c8ab6ff0b75f6a0fddd3314e1fa1f34e5dcbc6c"
     },
     {
       "url": "static/engines/registry.js",
@@ -153,8 +153,98 @@
     },
     {
       "url": "static/labels/workspace.js",
-      "bytes": 19112,
-      "sha256": "05c928ff410d3e084cd5fd5c29521b3be4e6af839da4dc5e417696d3199aa617"
+      "bytes": 19333,
+      "sha256": "e5b37605a608422dc83545624ed95225aea1c8ac12e464ab036b50e59a64398d"
+    },
+    {
+      "url": "static/learn/capture.js",
+      "bytes": 3363,
+      "sha256": "28d5ab3f5b027d4b01dcbe10755b4da01d64b13f51501d22385f9bfdf5be6427"
+    },
+    {
+      "url": "static/learn/charts.css",
+      "bytes": 4022,
+      "sha256": "1881b2034f105f07cb46531ad07d4e89b2e473a8f9a84af9dd1bce618277f7e9"
+    },
+    {
+      "url": "static/learn/charts.js",
+      "bytes": 6325,
+      "sha256": "21ae333d94459118e24645c802366bd3aabd5ee2d17f532ab744b37ee51197ff"
+    },
+    {
+      "url": "static/learn/classifier.js",
+      "bytes": 15281,
+      "sha256": "20f13c72d9b1a6dbdf9ff298d308dadd66e875e4885ef972d96bf091d8da9772"
+    },
+    {
+      "url": "static/learn/data.js",
+      "bytes": 3700,
+      "sha256": "f8f08aed511e4ee30e1d9f9e2c90e01f7161332a4ffc9aaa0c62996b4c7f9e6a"
+    },
+    {
+      "url": "static/learn/encoder.js",
+      "bytes": 2298,
+      "sha256": "ade2494852e2b0b692ce8bd1d91bc4107355387efa9ce6c73ec0bd8e2ef83a00"
+    },
+    {
+      "url": "static/learn/explain.js",
+      "bytes": 3050,
+      "sha256": "77aa0ffcd1dd6230c20f4963389713488ddcbd21a8155aee4609f78ebed03787"
+    },
+    {
+      "url": "static/learn/features.js",
+      "bytes": 1349,
+      "sha256": "9a0dbcb8accb0130d3ba5d4e9b79cd8f2f4e227aa74c9843dba50a38eb3a8609"
+    },
+    {
+      "url": "static/learn/flowers.jpg",
+      "bytes": 2228920,
+      "sha256": "2d89d0e442dd30fa90de8f5c74e3d96faee01c7194d7900ffbd61196c6b4af51"
+    },
+    {
+      "url": "static/learn/flowers.json",
+      "bytes": 30702,
+      "sha256": "b5d291a4d0173776126dc771a3abdaa2efa638de3a1807a285164e106d88a7c0"
+    },
+    {
+      "url": "static/learn/gallery.js",
+      "bytes": 4355,
+      "sha256": "e39a974228b39654e668db87cf4d641ff9b89abbf387d3795b7305cd7d10f936"
+    },
+    {
+      "url": "static/learn/inspector.js",
+      "bytes": 4687,
+      "sha256": "6dfaea139cde8b974c0f7379a9d19129b88fd83e4ee76cb15d4f2941c801f0ea"
+    },
+    {
+      "url": "static/learn/lab.css",
+      "bytes": 15563,
+      "sha256": "3a9a52bf56875012e7d3d27b6ad92228b53cfef1983a2cefd1dbd6566c476a7c"
+    },
+    {
+      "url": "static/learn/lab.js",
+      "bytes": 14494,
+      "sha256": "25d3eec142b3e31540c2e6c83542938266705a65b4e2603b7fe9e324bdb882b1"
+    },
+    {
+      "url": "static/learn/map.js",
+      "bytes": 6847,
+      "sha256": "ec6c7935864baaaa368ef9f7eb1aa8e86098577e78560b3d37cf6ce0e6e4a169"
+    },
+    {
+      "url": "static/learn/projection.js",
+      "bytes": 4750,
+      "sha256": "6d0c0c7a85085fd841e02243f18305de3a97d77d63d59b4a99d6f952c6a04c18"
+    },
+    {
+      "url": "static/learn/try.js",
+      "bytes": 3338,
+      "sha256": "8f5629383970e12535a065f168323dcf6d3bcd6ffbea8340d43a2affeacc8d46"
+    },
+    {
+      "url": "static/learn/vectors.json",
+      "bytes": 823634,
+      "sha256": "bd9b5a5c080dc202304dc04ed1d79f98faba4e1b10c8e95a8e6426f3439a4207"
     },
     {
       "url": "static/local-video.js",
@@ -218,13 +308,13 @@
     },
     {
       "url": "static/offline-assets.js",
-      "bytes": 1517,
-      "sha256": "756928e4dcc0998bd01b1d4c044b52b6010e578ae5fd96551d5100e51123c441"
+      "bytes": 1778,
+      "sha256": "2c54200d778f04b795c7be3ad664792c1a71160dd64295fade81daa63a28434a"
     },
     {
       "url": "static/offline.js",
-      "bytes": 8363,
-      "sha256": "24438aa6deda57947c72dd3d74368e1b2dc768acca1fe0c6b1a973eeb4d0b2e1"
+      "bytes": 8391,
+      "sha256": "cb6125c833108b4b676723880bdc703ece2cc9b281c344f82e5dfdc348204292"
     },
     {
       "url": "static/overlay.js",

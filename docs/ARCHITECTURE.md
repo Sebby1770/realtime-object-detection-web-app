@@ -1,4 +1,4 @@
-# Architecture (v4.3)
+# Architecture (v5.0)
 
 Realtime Detection is one page that runs in two places. GitHub Pages serves it as static files and detection runs in the tab. The local FastAPI server serves the same `index.html` and adds YOLOv8, the virtual camera bridge, and the copilot. There is no build step: the browser loads ES modules from `static/` directly.
 
@@ -144,6 +144,16 @@ A transaction writes the run manifest and new IndexedDB chunks together. Checkpo
 
 Both go through the same compositor. Invisible fills the person region from the learned plate where the room has been seen, and elsewhere from a push-pull fill of the room's colours. The plate learns only outside the mask and the target boxes, and only after the current source has detections, so it never learns what the person looks like.
 
+## Model Lab (`static/learn/`)
+
+The [lab controller](../static/learn/lab.js) coordinates one cancellable job at a time. The gallery and inspector share a selection. Changing a split or a dataset invalidates its metrics and learned weights. Custom examples remain in memory while the tab is open. Privacy mode clears them. Closing the lab releases the image embedder and camera tracks.
+
+1. **Input.** The demo verifies its photo atlas and matches feature records to the encoder, model digest, runtime and photo IDs. The file, camera and annotation paths centre-crop each example to 224 × 224. New examples use the pinned Image Embedder on CPU. Exact duplicates are skipped or rejected on label conflicts.
+2. **Split.** A deterministic shuffle partitions independent source groups. Every class needs training and held-out data. A camera session or video may contribute many crops, so the achieved ratio can differ from the request.
+3. **Fit.** The browser and CLI share [classifier.js](../static/learn/classifier.js). A class-balanced softmax layer uses full-batch Adam and L2 regularisation. PCA, the nearest-centroid baseline and the learned layer fit on training vectors only. The scatter plot reduces the vectors to two axes for display. Inference uses all 1,024 dimensions.
+4. **Evaluate.** Final-epoch metrics, class scores and errors use the same held-out examples as the baseline. Interactive masking runs the frozen encoder on the original and 36 altered crops. [Interpretation and reproduction](MODEL_LAB.md) and the [multi-split benchmark](FLOWER_BENCHMARK.md) describe limitations.
+5. **Reuse.** The model loader accepts a bounded data-only format. It validates finite parameters, sizes, classes and the expected encoder identity. The experiment export contains aggregate metrics, settings and epoch history. Neither export contains photographs.
+
 ## Server (`app/`)
 
 | Module | Job |
@@ -187,7 +197,7 @@ A stream always ends with exactly one `done` or one `error` (`{"status", "messag
 
 To refresh the five saved scene files, run `python3 scripts/build_preview.py` with Python Playwright, installed Chrome and network access. The generator runs EfficientDet-Lite0 on each source JPEG, checks the downloaded model hash and records both hashes in the adjacent JSON file. Use `--scenes desk street` to regenerate a subset. The staged Pages test checks the saved data against the image and pinned model.
 
-Run `node scripts/offline-manifest.mjs` after changing the shell and commit the updated manifest. Pages runs the same command with `--check` before publishing. The manifest lists the size and SHA-256 of each local asset. Its revision also includes the service worker. `static/offline-assets.js` pins the Lite0 model and MediaPipe runtime, including SIMD, non-SIMD and module builds. Update the version and all corresponding hashes together when upgrading the runtime.
+Run `node scripts/offline-manifest.mjs` after changing the shell and commit the updated manifest. Pages runs the same command with `--check` before publishing. The manifest lists the size and SHA-256 of each local asset. Its revision also includes the service worker. `static/offline-assets.js` pins the Lite0 and MobileNet models and the MediaPipe runtime, including SIMD, non-SIMD and module builds. Update the version and all corresponding hashes together when upgrading the runtime.
 
 **Install offline** downloads the shell and runtime into a new cache under the deployment scope. A Web Lock serializes updates across tabs. The installer checks each file before storing it, then swaps one active-cache pointer. Cancelling or failing verification preserves the last complete generation. The next install removes any abandoned staging caches. **Remove** unregisters the worker and deletes the deployment’s caches. Browser storage eviction or manually clearing site data can remove offline access.
 

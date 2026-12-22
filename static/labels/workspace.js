@@ -33,7 +33,7 @@ function suggestion(frame, item) {
 
 // In-memory drafts belong to the gallery, photo queue, or an indexed video.
 // Only the current frame needs full-size pixels while editing.
-export function createLabelStudio(onClose) {
+export function createLabelStudio(onClose, trainBoxes) {
   const studio = $("#labelStudio");
   const drafts = new WeakMap();
   const active = () => frame?.items.find(item => item.id === selected);
@@ -246,6 +246,7 @@ export function createLabelStudio(onClose) {
     el("Review").querySelector("span").textContent = frame.reviewed ? "Reviewed" : "Mark reviewed";
     el("Review").title = frame.reviewed ? "Reopen this image" : "Confirm these labels";
     pressed("Review", frame.reviewed);
+    hide("Learn", !frames.some(f => f.reviewed && f.items.length));
     hide("Pending", !frame.reviewed || count === frames.length);
   }
 
@@ -418,6 +419,9 @@ export function createLabelStudio(onClose) {
   el("Scores").onclick = () => showScores(true);
   el("Export").onclick = downloads.open;
   el("Close").onclick = close;
+  el("Learn").onclick = () => {
+    if (!loading && frames?.some(f => f.reviewed && f.items.length)) trainBoxes({frames,media,source});
+  };
   el("Prev").onclick = () => choose(frames[frames.indexOf(frame) - 1]);
   el("Next").onclick = () => choose(frames[frames.indexOf(frame) + 1]);
   el("Undo").onclick = () => history(false);

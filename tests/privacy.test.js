@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { COPILOT_STORE, migrateCopilot, outboundHistory } from "../static/copilot.js";
-import { RUNTIME_ASSETS, LITE0_SHA256, LITE0_URL } from "../static/offline-assets.js";
+import { RUNTIME_ASSETS, EMBEDDER, LITE0_SHA256, LITE0_URL } from "../static/offline-assets.js";
 import { verifyBytes } from "../static/offline.js";
 
 test("migration drops keys and standing attachment grants without losing model preferences", () => {
@@ -43,7 +43,8 @@ test("outbound history matches relay limits, whitespace and role merging, exclud
 });
 
 test("offline model, WASM and scripts use distinct pinned hashes", () => {
-  assert.equal(new Set(RUNTIME_ASSETS.map((asset) => asset.url)).size, 8);
+  assert.equal(new Set(RUNTIME_ASSETS.map((asset) => asset.url)).size, 9);
+  assert.ok(RUNTIME_ASSETS.includes(EMBEDDER));
   assert.equal(RUNTIME_ASSETS.find((asset) => asset.url === LITE0_URL).sha256, LITE0_SHA256);
   for (const asset of RUNTIME_ASSETS) {
     assert.match(asset.sha256, /^[0-9a-f]{64}$/);

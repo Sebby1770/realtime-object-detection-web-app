@@ -103,7 +103,7 @@ export function initOffline(container, toast) {
   const revision = h("code");
   const details = h("details", { class: "offline-details" },
     h("summary", {}, "Package details"),
-    h("p", {}, "The offline package includes Lite0. Other models and the studio mask need a connection."),
+    h("p", {}, "The offline package includes Lite0 and MobileNet for Model Lab. Other models and the studio mask need a connection."),
     h("p", {}, "Shell revision ", revision),
     h("p", {}, "Lite0 SHA-256 ", h("code", {}, LITE0_SHA256)),
   );

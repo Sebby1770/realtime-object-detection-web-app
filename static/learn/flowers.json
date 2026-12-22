@@ -1,0 +1,1060 @@
+{
+  "size": 224,
+  "columns": 10,
+  "license": "https://creativecommons.org/licenses/by/2.0/",
+  "source": "https://storage.googleapis.com/download.tensorflow.org/example_images/flower_photos.tgz",
+  "seed": "rtd-flowers-v1",
+  "sha256": "2d89d0e442dd30fa90de8f5c74e3d96faee01c7194d7900ffbd61196c6b4af51",
+  "samples": [
+    {
+      "id": "flower-22873310415",
+      "group": "maf04",
+      "label": "daisy",
+      "author": "maf04",
+      "url": "https://www.flickr.com/photos/maf04/22873310415/"
+    },
+    {
+      "id": "flower-14088053307",
+      "group": "duncanh1",
+      "label": "daisy",
+      "author": "DncnH",
+      "url": "https://www.flickr.com/photos/duncanh1/14088053307/"
+    },
+    {
+      "id": "flower-6776075110",
+      "group": "rose_braverman",
+      "label": "daisy",
+      "author": "Rose Braverman",
+      "url": "https://www.flickr.com/photos/rose_braverman/6776075110/"
+    },
+    {
+      "id": "flower-3504430338",
+      "group": "dhilung",
+      "label": "daisy",
+      "author": "Dhilung Kirat",
+      "url": "https://www.flickr.com/photos/dhilung/3504430338/"
+    },
+    {
+      "id": "flower-2573240560",
+      "group": "bbalaji",
+      "label": "daisy",
+      "author": "Balaji Photography - 3,000,000 Views and Growing",
+      "url": "https://www.flickr.com/photos/bbalaji/2573240560/"
+    },
+    {
+      "id": "flower-5626784099",
+      "group": "s1ng0",
+      "label": "daisy",
+      "author": "Catherine Singleton",
+      "url": "https://www.flickr.com/photos/s1ng0/5626784099/"
+    },
+    {
+      "id": "flower-19544831049",
+      "group": "pavdw",
+      "label": "daisy",
+      "author": "Paul VanDerWerf",
+      "url": "https://www.flickr.com/photos/pavdw/19544831049/"
+    },
+    {
+      "id": "flower-2632216904",
+      "group": "imuttoo",
+      "label": "daisy",
+      "author": "Ian Muttoo",
+      "url": "https://www.flickr.com/photos/imuttoo/2632216904/"
+    },
+    {
+      "id": "flower-12193032636",
+      "group": "kailehmann",
+      "label": "daisy",
+      "author": "Kai Lehmann [thank you for 530k views :-D]",
+      "url": "https://www.flickr.com/photos/kailehmann/12193032636/"
+    },
+    {
+      "id": "flower-18023717391",
+      "group": "image-catalog",
+      "label": "daisy",
+      "author": "Image Catalog",
+      "url": "https://www.flickr.com/photos/image-catalog/18023717391/"
+    },
+    {
+      "id": "flower-4413849849",
+      "group": "31878512@n06",
+      "label": "daisy",
+      "author": "Neal Fowler",
+      "url": "https://www.flickr.com/photos/31878512@N06/4413849849/"
+    },
+    {
+      "id": "flower-2481823240",
+      "group": "zenera",
+      "label": "daisy",
+      "author": "Serena",
+      "url": "https://www.flickr.com/photos/zenera/2481823240/"
+    },
+    {
+      "id": "flower-8645839873",
+      "group": "meanderingwa",
+      "label": "daisy",
+      "author": "Upupa4me",
+      "url": "https://www.flickr.com/photos/meanderingwa/8645839873/"
+    },
+    {
+      "id": "flower-16482676953",
+      "group": "swallowtailgardenseeds",
+      "label": "daisy",
+      "author": "Swallowtail Garden Seeds",
+      "url": "https://www.flickr.com/photos/swallowtailgardenseeds/16482676953/"
+    },
+    {
+      "id": "flower-2611119198",
+      "group": "audreyjm529",
+      "label": "daisy",
+      "author": "Audrey",
+      "url": "https://www.flickr.com/photos/audreyjm529/2611119198/"
+    },
+    {
+      "id": "flower-3356112863",
+      "group": "phil_sellens",
+      "label": "daisy",
+      "author": "Phil Sellens",
+      "url": "https://www.flickr.com/photos/phil_sellens/3356112863/"
+    },
+    {
+      "id": "flower-5853276960",
+      "group": "garryknight",
+      "label": "daisy",
+      "author": "Garry Knight",
+      "url": "https://www.flickr.com/photos/garryknight/5853276960/"
+    },
+    {
+      "id": "flower-2579018590",
+      "group": "scalespeeder",
+      "label": "daisy",
+      "author": "Rob Nunn",
+      "url": "https://www.flickr.com/photos/scalespeeder/2579018590/"
+    },
+    {
+      "id": "flower-4861391074",
+      "group": "lorraineemmans",
+      "label": "daisy",
+      "author": "Lorraine#",
+      "url": "https://www.flickr.com/photos/lorraineemmans/4861391074/"
+    },
+    {
+      "id": "flower-102841525",
+      "group": "chefranden",
+      "label": "daisy",
+      "author": "Randen Pederson",
+      "url": "https://www.flickr.com/photos/chefranden/102841525/"
+    },
+    {
+      "id": "flower-4646886118",
+      "group": "aidanmorgan",
+      "label": "daisy",
+      "author": "John Morgan",
+      "url": "https://www.flickr.com/photos/aidanmorgan/4646886118/"
+    },
+    {
+      "id": "flower-7189043225",
+      "group": "ealingjeff",
+      "label": "daisy",
+      "author": "Jeff Fenton",
+      "url": "https://www.flickr.com/photos/ealingjeff/7189043225/"
+    },
+    {
+      "id": "flower-8709110478",
+      "group": "bud_um_tiss",
+      "label": "daisy",
+      "author": "Andrew",
+      "url": "https://www.flickr.com/photos/bud_um_tiss/8709110478/"
+    },
+    {
+      "id": "flower-5434914569",
+      "group": "javcon117",
+      "label": "daisy",
+      "author": "Javcon117*",
+      "url": "https://www.flickr.com/photos/javcon117/5434914569/"
+    },
+    {
+      "id": "flower-9242705328",
+      "group": "minniemouseaunt",
+      "label": "daisy",
+      "author": "minniemouseaunt",
+      "url": "https://www.flickr.com/photos/minniemouseaunt/9242705328/"
+    },
+    {
+      "id": "flower-4544110929",
+      "group": "taylar",
+      "label": "daisy",
+      "author": "Ingrid Taylar",
+      "url": "https://www.flickr.com/photos/taylar/4544110929/"
+    },
+    {
+      "id": "flower-512477177",
+      "group": "madalena_pestana",
+      "label": "daisy",
+      "author": "Madalena Pestana",
+      "url": "https://www.flickr.com/photos/madalena_pestana/512477177/"
+    },
+    {
+      "id": "flower-10993818044",
+      "group": "south-african-tourism",
+      "label": "daisy",
+      "author": "South African Tourism",
+      "url": "https://www.flickr.com/photos/south-african-tourism/10993818044/"
+    },
+    {
+      "id": "flower-8709535323",
+      "group": "55578839@n04",
+      "label": "daisy",
+      "author": "Je suis Eli",
+      "url": "https://www.flickr.com/photos/55578839@N04/8709535323/"
+    },
+    {
+      "id": "flower-7133935763",
+      "group": "armydre2008",
+      "label": "daisy",
+      "author": "frankieleon",
+      "url": "https://www.flickr.com/photos/armydre2008/7133935763/"
+    },
+    {
+      "id": "flower-16237158409",
+      "group": "78428166@n00",
+      "label": "dandelion",
+      "author": "Tony Alter",
+      "url": "https://www.flickr.com/photos/78428166@N00/16237158409/"
+    },
+    {
+      "id": "flower-13946048982",
+      "group": "pictoquotes",
+      "label": "dandelion",
+      "author": "BK",
+      "url": "https://www.flickr.com/photos/pictoquotes/13946048982/"
+    },
+    {
+      "id": "flower-4953240903",
+      "group": "hdlange",
+      "label": "dandelion",
+      "author": "h.d.lange",
+      "url": "https://www.flickr.com/photos/hdlange/4953240903/"
+    },
+    {
+      "id": "flower-3451646670",
+      "group": "34527231@n06",
+      "label": "dandelion",
+      "author": "jolly_janner",
+      "url": "https://www.flickr.com/photos/34527231@N06/3451646670/"
+    },
+    {
+      "id": "flower-2517777524",
+      "group": "bensonkua",
+      "label": "dandelion",
+      "author": "Benson Kua",
+      "url": "https://www.flickr.com/photos/bensonkua/2517777524/"
+    },
+    {
+      "id": "flower-3365850019",
+      "group": "tanozzo",
+      "label": "dandelion",
+      "author": "Marcelo César Augusto Romeo",
+      "url": "https://www.flickr.com/photos/tanozzo/3365850019/"
+    },
+    {
+      "id": "flower-17457028309",
+      "group": "nillanilzon",
+      "label": "dandelion",
+      "author": "Gunilla G",
+      "url": "https://www.flickr.com/photos/nillanilzon/17457028309/"
+    },
+    {
+      "id": "flower-510897767",
+      "group": "calliope",
+      "label": "dandelion",
+      "author": "liz west",
+      "url": "https://www.flickr.com/photos/calliope/510897767/"
+    },
+    {
+      "id": "flower-8749577087",
+      "group": "anarey",
+      "label": "dandelion",
+      "author": "Ana Rey",
+      "url": "https://www.flickr.com/photos/anarey/8749577087/"
+    },
+    {
+      "id": "flower-284497233",
+      "group": "strelitzia",
+      "label": "dandelion",
+      "author": "strelitzia ---",
+      "url": "https://www.flickr.com/photos/strelitzia/284497233/"
+    },
+    {
+      "id": "flower-14185089716",
+      "group": "comedynose",
+      "label": "dandelion",
+      "author": "Pete",
+      "url": "https://www.flickr.com/photos/comedynose/14185089716/"
+    },
+    {
+      "id": "flower-4586018734",
+      "group": "kathleencavalaro",
+      "label": "dandelion",
+      "author": "Kathleen Dagostino",
+      "url": "https://www.flickr.com/photos/kathleencavalaro/4586018734/"
+    },
+    {
+      "id": "flower-3612582808",
+      "group": "linasmith",
+      "label": "dandelion",
+      "author": "lina smith",
+      "url": "https://www.flickr.com/photos/linasmith/3612582808/"
+    },
+    {
+      "id": "flower-15381511376",
+      "group": "henry_marion",
+      "label": "dandelion",
+      "author": "Henry_Marion",
+      "url": "https://www.flickr.com/photos/henry_marion/15381511376/"
+    },
+    {
+      "id": "flower-10043234166",
+      "group": "vlastimil_koutecky",
+      "label": "dandelion",
+      "author": "Vlastimil Koutecký",
+      "url": "https://www.flickr.com/photos/vlastimil_koutecky/10043234166/"
+    },
+    {
+      "id": "flower-8978962053",
+      "group": "mmichaelis",
+      "label": "dandelion",
+      "author": "Mark Michaelis",
+      "url": "https://www.flickr.com/photos/mmichaelis/8978962053/"
+    },
+    {
+      "id": "flower-2476098674",
+      "group": "nevalenx",
+      "label": "dandelion",
+      "author": "Nevalenx",
+      "url": "https://www.flickr.com/photos/nevalenx/2476098674/"
+    },
+    {
+      "id": "flower-3459346147",
+      "group": "cod_gabriel",
+      "label": "dandelion",
+      "author": "Gabriel",
+      "url": "https://www.flickr.com/photos/cod_gabriel/3459346147/"
+    },
+    {
+      "id": "flower-2502613166",
+      "group": "glennf",
+      "label": "dandelion",
+      "author": "Glenn Fleishman",
+      "url": "https://www.flickr.com/photos/glennf/2502613166/"
+    },
+    {
+      "id": "flower-14576445793",
+      "group": "sheila_sund",
+      "label": "dandelion",
+      "author": "Sheila Sund",
+      "url": "https://www.flickr.com/photos/sheila_sund/14576445793/"
+    },
+    {
+      "id": "flower-8681388520",
+      "group": "maurizio_69",
+      "label": "dandelion",
+      "author": "maurizio.69",
+      "url": "https://www.flickr.com/photos/maurizio_69/8681388520/"
+    },
+    {
+      "id": "flower-3539077354",
+      "group": "10832613@n03",
+      "label": "dandelion",
+      "author": "Cynthia Lou",
+      "url": "https://www.flickr.com/photos/10832613@N03/3539077354/"
+    },
+    {
+      "id": "flower-98992760",
+      "group": "rberteig",
+      "label": "dandelion",
+      "author": "RBerteig",
+      "url": "https://www.flickr.com/photos/rberteig/98992760/"
+    },
+    {
+      "id": "flower-13471273823",
+      "group": "erix",
+      "label": "dandelion",
+      "author": "Erich Ferdinand",
+      "url": "https://www.flickr.com/photos/erix/13471273823/"
+    },
+    {
+      "id": "flower-19602790836",
+      "group": "infomastern",
+      "label": "dandelion",
+      "author": "Susanne Nilsson",
+      "url": "https://www.flickr.com/photos/infomastern/19602790836/"
+    },
+    {
+      "id": "flower-5109501167",
+      "group": "wwarby",
+      "label": "dandelion",
+      "author": "William Warby",
+      "url": "https://www.flickr.com/photos/wwarby/5109501167/"
+    },
+    {
+      "id": "flower-6994931102",
+      "group": "ladydragonflyherworld",
+      "label": "dandelion",
+      "author": "LadyDragonflyCC - >;<",
+      "url": "https://www.flickr.com/photos/ladydragonflyherworld/6994931102/"
+    },
+    {
+      "id": "flower-3419166382",
+      "group": "jrguillaumin",
+      "label": "dandelion",
+      "author": "Jean-Raphaël Guillaumin",
+      "url": "https://www.flickr.com/photos/jrguillaumin/3419166382/"
+    },
+    {
+      "id": "flower-4265711814",
+      "group": "horiavarlan",
+      "label": "dandelion",
+      "author": "Horia Varlan",
+      "url": "https://www.flickr.com/photos/horiavarlan/4265711814/"
+    },
+    {
+      "id": "flower-17649230811",
+      "group": "unbekannt270",
+      "label": "dandelion",
+      "author": "unbekannt270",
+      "url": "https://www.flickr.com/photos/unbekannt270/17649230811/"
+    },
+    {
+      "id": "flower-2225411981",
+      "group": "kacey",
+      "label": "rose",
+      "author": "KaCey97078",
+      "url": "https://www.flickr.com/photos/kacey/2225411981/"
+    },
+    {
+      "id": "flower-5840476802",
+      "group": "lolo65",
+      "label": "rose",
+      "author": "u2tryololo",
+      "url": "https://www.flickr.com/photos/lolo65/5840476802/"
+    },
+    {
+      "id": "flower-3415176946",
+      "group": "somemixedstuff",
+      "label": "rose",
+      "author": "Davide Restivo",
+      "url": "https://www.flickr.com/photos/somemixedstuff/3415176946/"
+    },
+    {
+      "id": "flower-16316557109",
+      "group": "biodivlibrary",
+      "label": "rose",
+      "author": "Biodiversity Heritage Library",
+      "url": "https://www.flickr.com/photos/biodivlibrary/16316557109/"
+    },
+    {
+      "id": "flower-13342823005",
+      "group": "menegue",
+      "label": "rose",
+      "author": "Mark Engelbrecht",
+      "url": "https://www.flickr.com/photos/menegue/13342823005/"
+    },
+    {
+      "id": "flower-9609569441",
+      "group": "inspirekelly",
+      "label": "rose",
+      "author": "Kelly Hunter",
+      "url": "https://www.flickr.com/photos/inspirekelly/9609569441/"
+    },
+    {
+      "id": "flower-17165596357",
+      "group": "tdlucas5000",
+      "label": "rose",
+      "author": "tdlucas5000",
+      "url": "https://www.flickr.com/photos/tdlucas5000/17165596357/"
+    },
+    {
+      "id": "flower-4735314389",
+      "group": "crobj",
+      "label": "rose",
+      "author": "Clyde Robinson",
+      "url": "https://www.flickr.com/photos/crobj/4735314389/"
+    },
+    {
+      "id": "flower-4765063233",
+      "group": "malte_s",
+      "label": "rose",
+      "author": "Malte Sörensen",
+      "url": "https://www.flickr.com/photos/malte_s/4765063233/"
+    },
+    {
+      "id": "flower-2788276815",
+      "group": "chitrasudar",
+      "label": "rose",
+      "author": "Sudarshan V",
+      "url": "https://www.flickr.com/photos/chitrasudar/2788276815/"
+    },
+    {
+      "id": "flower-15901230359",
+      "group": "prayitnophotography",
+      "label": "rose",
+      "author": "Prayitno / Thank you for (9 millions +) views",
+      "url": "https://www.flickr.com/photos/prayitnophotography/15901230359/"
+    },
+    {
+      "id": "flower-8671682526",
+      "group": "wilprz",
+      "label": "rose",
+      "author": "WiLPrZ",
+      "url": "https://www.flickr.com/photos/wilprz/8671682526/"
+    },
+    {
+      "id": "flower-898102603",
+      "group": "51456203@n00",
+      "label": "rose",
+      "author": "ellhoisa",
+      "url": "https://www.flickr.com/photos/51456203@N00/898102603/"
+    },
+    {
+      "id": "flower-2409069862",
+      "group": "sherrysrosecottage",
+      "label": "rose",
+      "author": "Sherry's Rose Cottage",
+      "url": "https://www.flickr.com/photos/sherrysrosecottage/2409069862/"
+    },
+    {
+      "id": "flower-11102341464",
+      "group": "23155134@n06",
+      "label": "rose",
+      "author": "Don Graham",
+      "url": "https://www.flickr.com/photos/23155134@N06/11102341464/"
+    },
+    {
+      "id": "flower-3873271620",
+      "group": "zomgitsbrian",
+      "label": "rose",
+      "author": "brian.ch",
+      "url": "https://www.flickr.com/photos/zomgitsbrian/3873271620/"
+    },
+    {
+      "id": "flower-3526860692",
+      "group": "ohnuts",
+      "label": "rose",
+      "author": "Oh Nuts",
+      "url": "https://www.flickr.com/photos/ohnuts/3526860692/"
+    },
+    {
+      "id": "flower-4609166128",
+      "group": "drljohnson",
+      "label": "rose",
+      "author": "Larry Johnson",
+      "url": "https://www.flickr.com/photos/drljohnson/4609166128/"
+    },
+    {
+      "id": "flower-394990940",
+      "group": "cpstorm",
+      "label": "rose",
+      "author": "C.P.Storm",
+      "url": "https://www.flickr.com/photos/cpstorm/394990940/"
+    },
+    {
+      "id": "flower-145862135",
+      "group": "rufino_uribe",
+      "label": "rose",
+      "author": "ruurmo",
+      "url": "https://www.flickr.com/photos/rufino_uribe/145862135/"
+    },
+    {
+      "id": "flower-5088766459",
+      "group": "mags_eb",
+      "label": "rose",
+      "author": "mags",
+      "url": "https://www.flickr.com/photos/mags_eb/5088766459/"
+    },
+    {
+      "id": "flower-16018886851",
+      "group": "82066314@n06",
+      "label": "rose",
+      "author": "Iqbal Osman",
+      "url": "https://www.flickr.com/photos/82066314@N06/16018886851/"
+    },
+    {
+      "id": "flower-3713368809",
+      "group": "antonystanley",
+      "label": "rose",
+      "author": "Antony Stanley",
+      "url": "https://www.flickr.com/photos/antonystanley/3713368809/"
+    },
+    {
+      "id": "flower-13264214185",
+      "group": "lattefarsan",
+      "label": "rose",
+      "author": "Patrik Nygren",
+      "url": "https://www.flickr.com/photos/lattefarsan/13264214185/"
+    },
+    {
+      "id": "flower-17062080069",
+      "group": "teresa_grau_ros",
+      "label": "rose",
+      "author": "Teresa Grau Ros",
+      "url": "https://www.flickr.com/photos/teresa_grau_ros/17062080069/"
+    },
+    {
+      "id": "flower-110472418",
+      "group": "materialboy",
+      "label": "rose",
+      "author": "Aart van Bezooyen",
+      "url": "https://www.flickr.com/photos/materialboy/110472418/"
+    },
+    {
+      "id": "flower-3661675690",
+      "group": "neychurluvr",
+      "label": "rose",
+      "author": "{ pranav }",
+      "url": "https://www.flickr.com/photos/neychurluvr/3661675690/"
+    },
+    {
+      "id": "flower-3500121696",
+      "group": "55948751@n00",
+      "label": "rose",
+      "author": "Parvin",
+      "url": "https://www.flickr.com/photos/55948751@N00/3500121696/"
+    },
+    {
+      "id": "flower-14683774134",
+      "group": "greyloch",
+      "label": "rose",
+      "author": "greyloch",
+      "url": "https://www.flickr.com/photos/greyloch/14683774134/"
+    },
+    {
+      "id": "flower-14414100710",
+      "group": "tabor-roeder",
+      "label": "rose",
+      "author": "Phil Roeder",
+      "url": "https://www.flickr.com/photos/tabor-roeder/14414100710/"
+    },
+    {
+      "id": "flower-3001531316",
+      "group": "wlscience",
+      "label": "sunflower",
+      "author": "Ben+Sam",
+      "url": "https://www.flickr.com/photos/wlscience/3001531316/"
+    },
+    {
+      "id": "flower-19697910486",
+      "group": "25168691@n06",
+      "label": "sunflower",
+      "author": "RD_Elsie",
+      "url": "https://www.flickr.com/photos/25168691@N06/19697910486/"
+    },
+    {
+      "id": "flower-274848710",
+      "group": "robandstephanielevy",
+      "label": "sunflower",
+      "author": "Rob and Stephanie Levy",
+      "url": "https://www.flickr.com/photos/robandstephanielevy/274848710/"
+    },
+    {
+      "id": "flower-20905163782",
+      "group": "rauckhaus",
+      "label": "sunflower",
+      "author": "Jereme Rauckman",
+      "url": "https://www.flickr.com/photos/rauckhaus/20905163782/"
+    },
+    {
+      "id": "flower-15266715291",
+      "group": "84554176@n00",
+      "label": "sunflower",
+      "author": "Guillaume Baviere",
+      "url": "https://www.flickr.com/photos/84554176@N00/15266715291/"
+    },
+    {
+      "id": "flower-9485002920",
+      "group": "55229469@n07",
+      "label": "sunflower",
+      "author": "Forsaken Fotos",
+      "url": "https://www.flickr.com/photos/55229469@N07/9485002920/"
+    },
+    {
+      "id": "flower-4080112931",
+      "group": "garlandcannon",
+      "label": "sunflower",
+      "author": "garlandcannon",
+      "url": "https://www.flickr.com/photos/garlandcannon/4080112931/"
+    },
+    {
+      "id": "flower-16143151468",
+      "group": "tsaiproject",
+      "label": "sunflower",
+      "author": "tsaiproject",
+      "url": "https://www.flickr.com/photos/tsaiproject/16143151468/"
+    },
+    {
+      "id": "flower-14889779907",
+      "group": "andyhay",
+      "label": "sunflower",
+      "author": "Andy Hay",
+      "url": "https://www.flickr.com/photos/andyhay/14889779907/"
+    },
+    {
+      "id": "flower-6482016425",
+      "group": "perspective",
+      "label": "sunflower",
+      "author": "Elvert Barnes",
+      "url": "https://www.flickr.com/photos/perspective/6482016425/"
+    },
+    {
+      "id": "flower-3514340206",
+      "group": "sadiediane",
+      "label": "sunflower",
+      "author": "Sadie Hernandez",
+      "url": "https://www.flickr.com/photos/sadiediane/3514340206/"
+    },
+    {
+      "id": "flower-20704967595",
+      "group": "reggiepen",
+      "label": "sunflower",
+      "author": "Reginald Pentinio",
+      "url": "https://www.flickr.com/photos/reggiepen/20704967595/"
+    },
+    {
+      "id": "flower-1880606744",
+      "group": "jmpk",
+      "label": "sunflower",
+      "author": "John M. P. Knox",
+      "url": "https://www.flickr.com/photos/jmpk/1880606744/"
+    },
+    {
+      "id": "flower-3466923719",
+      "group": "blair25",
+      "label": "sunflower",
+      "author": "blair_25",
+      "url": "https://www.flickr.com/photos/blair25/3466923719/"
+    },
+    {
+      "id": "flower-5979668702",
+      "group": "33037982@n04",
+      "label": "sunflower",
+      "author": "Leonora Enking",
+      "url": "https://www.flickr.com/photos/33037982@N04/5979668702/"
+    },
+    {
+      "id": "flower-5556633113",
+      "group": "ana_carrington",
+      "label": "sunflower",
+      "author": "Ana Rodríguez  Carrington",
+      "url": "https://www.flickr.com/photos/ana_carrington/5556633113/"
+    },
+    {
+      "id": "flower-1240626292",
+      "group": "rob-young",
+      "label": "sunflower",
+      "author": "Rob Young",
+      "url": "https://www.flickr.com/photos/rob-young/1240626292/"
+    },
+    {
+      "id": "flower-8174970894",
+      "group": "topsteph53",
+      "label": "sunflower",
+      "author": "Stephane Mignon",
+      "url": "https://www.flickr.com/photos/topsteph53/8174970894/"
+    },
+    {
+      "id": "flower-7857605684",
+      "group": "ndrwfgg",
+      "label": "sunflower",
+      "author": "Andy / Andrew Fogg",
+      "url": "https://www.flickr.com/photos/ndrwfgg/7857605684/"
+    },
+    {
+      "id": "flower-8563099326",
+      "group": "dalecruse",
+      "label": "sunflower",
+      "author": "Dale Cruse",
+      "url": "https://www.flickr.com/photos/dalecruse/8563099326/"
+    },
+    {
+      "id": "flower-9558632814",
+      "group": "hayzphotos",
+      "label": "sunflower",
+      "author": "Paul Hayday",
+      "url": "https://www.flickr.com/photos/hayzphotos/9558632814/"
+    },
+    {
+      "id": "flower-8705462313",
+      "group": "nakrnsm",
+      "label": "sunflower",
+      "author": "Patrick Feller",
+      "url": "https://www.flickr.com/photos/nakrnsm/8705462313/"
+    },
+    {
+      "id": "flower-9231555352",
+      "group": "zoonabar",
+      "label": "sunflower",
+      "author": "Chris Brown",
+      "url": "https://www.flickr.com/photos/zoonabar/9231555352/"
+    },
+    {
+      "id": "flower-4160805260",
+      "group": "sheva4ever",
+      "label": "sunflower",
+      "author": "Shevchenko Alexander",
+      "url": "https://www.flickr.com/photos/sheva4ever/4160805260/"
+    },
+    {
+      "id": "flower-20777358950",
+      "group": "robbertholf",
+      "label": "sunflower",
+      "author": "Rob Bertholf",
+      "url": "https://www.flickr.com/photos/robbertholf/20777358950/"
+    },
+    {
+      "id": "flower-15241052342",
+      "group": "edrost88",
+      "label": "sunflower",
+      "author": "Erik Drost",
+      "url": "https://www.flickr.com/photos/edrost88/15241052342/"
+    },
+    {
+      "id": "flower-4933230547",
+      "group": "rocketjim54",
+      "label": "sunflower",
+      "author": "jim simonson",
+      "url": "https://www.flickr.com/photos/rocketjim54/4933230547/"
+    },
+    {
+      "id": "flower-3883895985",
+      "group": "wickenden",
+      "label": "sunflower",
+      "author": "Don LaVange",
+      "url": "https://www.flickr.com/photos/wickenden/3883895985/"
+    },
+    {
+      "id": "flower-4816636411",
+      "group": "tinfoilraccoon",
+      "label": "sunflower",
+      "author": "rochelle hartman",
+      "url": "https://www.flickr.com/photos/tinfoilraccoon/4816636411/"
+    },
+    {
+      "id": "flower-9783416751",
+      "group": "kosmonaut42",
+      "label": "sunflower",
+      "author": "Erik Paakspuu",
+      "url": "https://www.flickr.com/photos/kosmonaut42/9783416751/"
+    },
+    {
+      "id": "flower-8712270243",
+      "group": "psovart",
+      "label": "tulip",
+      "author": "PS-OV-ART Patty Sue O'Hair-Vicknair, Artist",
+      "url": "https://www.flickr.com/photos/psovart/8712270243/"
+    },
+    {
+      "id": "flower-5716293002",
+      "group": "rkramer62",
+      "label": "tulip",
+      "author": "Rachel Kramer",
+      "url": "https://www.flickr.com/photos/rkramer62/5716293002/"
+    },
+    {
+      "id": "flower-5811004432",
+      "group": "barkbud",
+      "label": "tulip",
+      "author": "bark",
+      "url": "https://www.flickr.com/photos/barkbud/5811004432/"
+    },
+    {
+      "id": "flower-2421740440",
+      "group": "debiwatson",
+      "label": "tulip",
+      "author": "Deb Watson",
+      "url": "https://www.flickr.com/photos/debiwatson/2421740440/"
+    },
+    {
+      "id": "flower-146884869",
+      "group": "124330160",
+      "label": "tulip",
+      "author": "Andreas.",
+      "url": "https://www.flickr.com/photos/124330160/146884869/"
+    },
+    {
+      "id": "flower-4644110077",
+      "group": "mi55er",
+      "label": "tulip",
+      "author": "Nikita Kravchuk",
+      "url": "https://www.flickr.com/photos/mi55er/4644110077/"
+    },
+    {
+      "id": "flower-779359602",
+      "group": "laserstars",
+      "label": "tulip",
+      "author": "John Talbot",
+      "url": "https://www.flickr.com/photos/laserstars/779359602/"
+    },
+    {
+      "id": "flower-11746367",
+      "group": "dankamminga",
+      "label": "tulip",
+      "author": "Dan Kamminga",
+      "url": "https://www.flickr.com/photos/dankamminga/11746367/"
+    },
+    {
+      "id": "flower-5674167473",
+      "group": "gnuckx",
+      "label": "tulip",
+      "author": "gnuckx",
+      "url": "https://www.flickr.com/photos/gnuckx/5674167473/"
+    },
+    {
+      "id": "flower-17408197905",
+      "group": "131947100@n08",
+      "label": "tulip",
+      "author": "Vladimir Kud",
+      "url": "https://www.flickr.com/photos/131947100@N08/17408197905/"
+    },
+    {
+      "id": "flower-2374855021",
+      "group": "75976921@n00",
+      "label": "tulip",
+      "author": "*Ann Gordon",
+      "url": "https://www.flickr.com/photos/75976921@N00/2374855021/"
+    },
+    {
+      "id": "flower-16644790896",
+      "group": "cq-biker",
+      "label": "tulip",
+      "author": "T.Kiya",
+      "url": "https://www.flickr.com/photos/cq-biker/16644790896/"
+    },
+    {
+      "id": "flower-16751015081",
+      "group": "hinnosaar",
+      "label": "tulip",
+      "author": "Marit & Toomas Hinnosaar",
+      "url": "https://www.flickr.com/photos/hinnosaar/16751015081/"
+    },
+    {
+      "id": "flower-17189456156",
+      "group": "romanboed",
+      "label": "tulip",
+      "author": "Roman Boed",
+      "url": "https://www.flickr.com/photos/romanboed/17189456156/"
+    },
+    {
+      "id": "flower-17012955700",
+      "group": "blondinrikard",
+      "label": "tulip",
+      "author": "Blondinrikard Fröberg",
+      "url": "https://www.flickr.com/photos/blondinrikard/17012955700/"
+    },
+    {
+      "id": "flower-2426849837",
+      "group": "franklinheijnen",
+      "label": "tulip",
+      "author": "Franklin Heijnen",
+      "url": "https://www.flickr.com/photos/franklinheijnen/2426849837/"
+    },
+    {
+      "id": "flower-7042692841",
+      "group": "frted",
+      "label": "tulip",
+      "author": "Ted",
+      "url": "https://www.flickr.com/photos/frted/7042692841/"
+    },
+    {
+      "id": "flower-4546316433",
+      "group": "andrea_44",
+      "label": "tulip",
+      "author": "Andrea_44",
+      "url": "https://www.flickr.com/photos/andrea_44/4546316433/"
+    },
+    {
+      "id": "flower-5891485349",
+      "group": "haahr",
+      "label": "tulip",
+      "author": "Paul Haahr",
+      "url": "https://www.flickr.com/photos/haahr/5891485349/"
+    },
+    {
+      "id": "flower-7775145448",
+      "group": "hunky_punk",
+      "label": "tulip",
+      "author": "Spencer Means",
+      "url": "https://www.flickr.com/photos/hunky_punk/7775145448/"
+    },
+    {
+      "id": "flower-14078067903",
+      "group": "thebetancourts",
+      "label": "tulip",
+      "author": "betancourt",
+      "url": "https://www.flickr.com/photos/thebetancourts/14078067903/"
+    },
+    {
+      "id": "flower-6998661030",
+      "group": "sigfridlundberg",
+      "label": "tulip",
+      "author": "Sigfrid  Lundberg",
+      "url": "https://www.flickr.com/photos/sigfridlundberg/6998661030/"
+    },
+    {
+      "id": "flower-3502615974",
+      "group": "comunicati",
+      "label": "tulip",
+      "author": "Michela Simoncini",
+      "url": "https://www.flickr.com/photos/comunicati/3502615974/"
+    },
+    {
+      "id": "flower-3511104954",
+      "group": "alan-light",
+      "label": "tulip",
+      "author": "Alan Light",
+      "url": "https://www.flickr.com/photos/alan-light/3511104954/"
+    },
+    {
+      "id": "flower-5603625247",
+      "group": "singhmv",
+      "label": "tulip",
+      "author": "Singh",
+      "url": "https://www.flickr.com/photos/singhmv/5603625247/"
+    },
+    {
+      "id": "flower-14097366955",
+      "group": "nahidv",
+      "label": "tulip",
+      "author": "Nahid V",
+      "url": "https://www.flickr.com/photos/nahidv/14097366955/"
+    },
+    {
+      "id": "flower-7144016605",
+      "group": "by_photo",
+      "label": "tulip",
+      "author": "Bill Young",
+      "url": "https://www.flickr.com/photos/by_photo/7144016605/"
+    },
+    {
+      "id": "flower-14087860553",
+      "group": "melisatg",
+      "label": "tulip",
+      "author": "MelisaTG",
+      "url": "https://www.flickr.com/photos/melisatg/14087860553/"
+    },
+    {
+      "id": "flower-15275144259",
+      "group": "phalaenopsisaphrodite523",
+      "label": "tulip",
+      "author": "Francesca Cappa",
+      "url": "https://www.flickr.com/photos/phalaenopsisaphrodite523/15275144259/"
+    },
+    {
+      "id": "flower-4571353297",
+      "group": "14646075@n03",
+      "label": "tulip",
+      "author": "digital cat",
+      "url": "https://www.flickr.com/photos/14646075@N03/4571353297/"
+    }
+  ]
+}
