@@ -1,0 +1,269 @@
+/* Image Atlas */
+.workspace-name {gap:9px}
+.workspace-name h1 {margin-right:9px}
+#openAtlas,#openLearn,#openMotion {
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;
+  border-radius:8px;border:1px solid var(--line);padding:8px 11px;
+  font-size:13px;font-weight:610;color:var(--ink);background:var(--panel);
+}
+#openAtlas svg {width:17px;height:17px}
+#openAtlas {color:#1a230f;background:#c5fa75;border-color:transparent}
+#openAtlas:hover {background:#dbffa8}
+#openLearn:hover,#openMotion:hover {background:var(--raised);border-color:var(--ink-3)}
+#openLearn svg {color:var(--accent)}
+#openMotion svg {color:var(--chart-bar)}
+@media(max-width:1270px) {
+  #openAtlas,#openLearn,#openMotion {font-size:12px;padding:7px;gap:4px}
+  .workspace-name {gap:5px}
+  .workspace-name h1 {margin:0;font-size:24px}
+}
+@media(max-width:520px) {
+  .workspace-name h1 {flex-basis:100%;padding-bottom:5px}
+  #openAtlas,#openLearn,#openMotion {flex:1;min-height:36px}
+}
+@media(max-width:370px) {
+  #openAtlas svg,#openLearn svg,#openMotion svg {display:none}
+  #openAtlas,#openLearn,#openMotion {padding-inline:4px}
+}
+body:has(#imageAtlas[open]) {overflow:hidden}
+#imageAtlas,.at-dialog {
+  --at-bg:#14181c;--at-tile:#1f252b;--at-line:#30373d;--at-aux:#acb6c1;--at-green:#c5fa75;--at-red:#ff9c85;
+  --at-pad:clamp(15px,1.5vw,26px);--at-gap:clamp(12px,1.9vh,22px);
+  margin:auto;padding:0;border:1px solid var(--at-line);border-radius:17px;
+  background:var(--at-bg);color-scheme:dark;color:#f4f7fc;font:14px/1.4 var(--font);
+  letter-spacing:-.012em;box-shadow:0 24px 90px #0008;
+}
+#imageAtlas::backdrop,.at-dialog::backdrop {background:rgb(3 6 8/.93)}
+#imageAtlas {
+  width:min(1780px,calc(100vw - 28px));height:min(1180px,calc(100dvh - 28px));
+  max-width:none;max-height:none;overflow:hidden;overscroll-behavior:contain;
+}
+#imageAtlas[open] {display:flex;flex-direction:column}
+:is(#imageAtlas,.at-dialog) [hidden] {display:none!important}
+:is(#imageAtlas,.at-dialog) :is(button,select) {
+  display:inline-flex;justify-content:center;align-items:center;gap:7px;
+  color:#e6edf3;background:var(--at-tile);border:1px solid #394049;
+  border-radius:8px;font:570 13px/1.2 var(--font);padding:7px 11px;
+  letter-spacing:-.01em;min-width:0;min-height:35px;transition:background-color .14s,border-color .14s;
+}
+:is(#imageAtlas,.at-dialog) button:disabled {opacity:.42;cursor:default}
+:is(#imageAtlas,.at-dialog) button:enabled:hover {background:#30383e;border-color:#4f5862}
+:is(#imageAtlas,.at-dialog) :focus-visible {outline:2px solid var(--at-green);outline-offset:1px}
+:is(#imageAtlas,.at-dialog) svg {width:17px;height:17px;flex:none}
+:is(#imageAtlas,.at-dialog) h2 {font-size:21px;letter-spacing:-.038em;display:flex;align-items:center;gap:10px;font-weight:640;white-space:nowrap}
+:is(#imageAtlas,.at-dialog) h3 {font-weight:625;font-size:15px;line-height:1.3;letter-spacing:-.018em}
+:is(#imageAtlas,.at-dialog) .at-primary {color:#162007;background:var(--at-green);border-color:transparent;min-height:40px;font-size:14px;font-weight:650}
+:is(#imageAtlas,.at-dialog) .at-primary:enabled:hover {background:#dbffa2}
+.at-header,.at-tools,.at-line,.at-views,.at-view-switch,.at-source,#atZoom,#atPage,.at-bar,.at-vote-row {display:flex;align-items:center;gap:8px}
+.at-header {padding:13px var(--at-pad);border-bottom:1px solid var(--at-line);gap:24px;flex:none}
+#atTitle svg {width:26px;height:26px;color:var(--at-green);stroke-width:1.9}
+.at-source {padding-left:22px;border-left:1px solid #343941;gap:12px}
+#imageAtlas #atDataset {appearance:auto;cursor:pointer;background-color:#1a2025;font-size:14px;width:auto;max-width:180px}
+.at-tools {margin-left:auto}
+#imageAtlas :is(#atClose,#atShuffle,#atUndo,.at-presets button), .at-dialog [data-at-close] {background:transparent;border-color:transparent;padding-inline:6px}
+#imageAtlas #atClose, .at-dialog [data-at-close] {min-width:34px}
+#imageAtlas #atClose svg {width:19px;height:19px}
+#imageAtlas :is(#atClose,#atShuffle,#atUndo,.at-presets button):enabled:hover, .at-dialog [data-at-close]:hover {background:#333b44}
+.at-shell {min-height:0;flex:auto;display:grid;grid-template-columns:minmax(0,1fr) clamp(298px,24.5vw,396px)}
+.at-studio {display:flex;flex-direction:column;min-height:0;min-width:0;background:#101418;overflow:auto;scrollbar-width:thin}
+.at-views {flex:none;min-height:56px;justify-content:space-between;padding:10px var(--at-pad);gap:15px}
+.at-view-switch {padding:3px;gap:2px;background:#080b0e;border:1px solid #2c3237;border-radius:10px}
+#atCount,#atHint,#atScale,#atMetric,#atRange,#atIndex,#atCredit,#atHelp,#atMixLabel,#atPrivacy,.at-dialog p {
+  font-size:12px;color:var(--at-aux);font-weight:450;line-height:1.45;
+}
+#imageAtlas .at-view-switch button,#imageAtlas #atZoom button,#imageAtlas #atPage button {font-size:12px;min-height:28px;padding:5px 9px;border-radius:6px}
+#imageAtlas .at-view-switch button {background:none;color:#acb5bf;border:1px solid transparent}
+#imageAtlas .at-view-switch button[aria-pressed="true"] {background:#282e35;color:#fafbfc;border-color:#393f46;box-shadow:0 1px 5px #0004}
+#imageAtlas .at-view-switch button:hover {color:#fff}
+#atHint {margin-right:auto}
+#atZoom,#atPage {font-variant-numeric:tabular-nums;gap:6px}
+#imageAtlas #atZoom button,#imageAtlas #atPage button {padding:4px 6px}
+#atScale {min-width:36px;text-align:center}
+#atPlot {flex:1;min-height:300px;overflow:hidden;position:relative;margin:0 var(--at-pad);border-radius:13px;border:1px solid #2b3238;background:#0e1216}
+#atMap {position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none}
+#imageAtlas #atMap:focus-visible {outline-offset:-3px}
+#atHover {position:absolute;left:10px;bottom:10px;color:#fff;font-size:12px;font-weight:600;pointer-events:none;background:rgb(10 14 18/.94);padding:5px 10px;border-radius:6px;max-width:80%;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.at-line>h3,.at-dialog .at-line>h2 {margin-right:auto}
+.at-tray {padding:var(--at-gap) var(--at-pad) var(--at-pad)}
+.at-tray .at-line {margin-bottom:12px;gap:15px}
+#atRange {font-variant-numeric:tabular-nums;text-align:center;padding-inline:4px}
+#atResults {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(8px,1vw,16px);align-content:start}
+#atResults>p {grid-column:1/-1;color:var(--at-aux);padding-block:24px}
+.at-expanded .at-tray {flex:1;min-height:0;display:flex;flex-direction:column}
+.at-expanded #atResults {overflow:auto;scrollbar-width:thin;padding:3px}
+.at-card {min-width:0}
+#imageAtlas .at-result {width:100%;display:block;position:relative;padding:0;aspect-ratio:1;overflow:hidden;background:#171b20;border:0;border-radius:10px}
+#imageAtlas .at-result:hover {outline:2px solid var(--at-green);outline-offset:1px}
+.at-result canvas {height:100%;width:100%;display:block}
+.at-position,.at-delta {position:absolute;top:7px;left:7px;padding:3px 6px;font:550 11px/1.1 var(--font);background:#070a0edb;border-radius:5px}
+.at-delta {left:auto;right:7px;color:var(--at-red)}
+.at-delta[data-up="true"] {color:var(--at-green)}
+.at-label {position:absolute;inset:auto 0 0;color:white;padding:24px 10px 9px;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;background:linear-gradient(transparent,#060908d9);font-size:13px;text-transform:capitalize}
+.at-bar {padding-top:7px;gap:5px}
+.at-bar span {font:13px var(--mono);color:#d8dee4;margin-right:auto}
+#imageAtlas .at-bar button {width:30px;height:28px;min-height:0;padding:0;font:500 19px/1 var(--font);border-radius:7px}
+#imageAtlas .at-positive {color:var(--at-green)}
+#imageAtlas .at-negative {color:var(--at-red)}
+#imageAtlas .at-bar .at-positive:hover {background:#364b25;border-color:#68924d}
+#imageAtlas .at-bar .at-negative:hover {background:#4c312c;border-color:#9b5240}
+.at-panel {border-left:1px solid var(--at-line);min-width:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#454e58 transparent}
+.at-panel section {padding:var(--at-gap) var(--at-pad)}
+.at-panel section+section {border-top:1px solid var(--at-line)}
+#imageAtlas .at-panel .at-line button {font-size:12px;min-height:29px;padding:5px 8px}
+#imageAtlas .at-panel .at-line svg {width:15px;height:15px}
+#atReference {margin:12px auto;width:min(100%,33vh);aspect-ratio:1;border-radius:13px;overflow:hidden;background:#0b0f11}
+#atReference canvas {width:100%;height:100%;display:block}
+.at-caption strong {font-size:17px;letter-spacing:-.02em;font-weight:600;white-space:nowrap;text-overflow:ellipsis;min-width:0;overflow:hidden;text-transform:capitalize}
+#atSwatch {width:11px;height:11px;flex:none;border-radius:50%;border:1px solid #ffffff3a}
+#atIndex {white-space:nowrap;margin-left:auto;font-variant-numeric:tabular-nums}
+#atCredit {display:block;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:none;margin-top:4px}
+#atCredit:hover {text-decoration:underline;color:var(--at-green)}
+#atMixLabel {color:var(--at-green);font-weight:550}
+#imageAtlas #atMix {width:100%;height:24px;margin:12px 0 3px;display:block;cursor:pointer;accent-color:#fff;appearance:none;background:none}
+#atMix::-webkit-slider-runnable-track {height:6px;border-radius:5px;background:linear-gradient(90deg,#c6fa75,#69d9bd,#9aa8fc,#fda092)}
+#atMix::-moz-range-track {height:6px;border-radius:5px;background:linear-gradient(90deg,#c6fa75,#69d9bd,#9aa8fc,#fda092)}
+#atMix::-webkit-slider-thumb {width:15px;height:15px;border-radius:50%;margin-top:-4.5px;background:white;box-shadow:0 0 0 2px #22272b}
+#atMix::-moz-range-thumb {width:15px;height:15px;border-radius:50%;border:2px solid #22272b;background:white}
+.at-presets {margin:0 -8px;justify-content:space-between;gap:0}
+#imageAtlas .at-presets button {color:var(--at-aux)}
+#imageAtlas .at-presets button[aria-pressed=true] {color:var(--at-green)}
+#atHelp,#atVotes,#atPrivacy {margin-top:11px;line-height:1.55}
+#atHelp b {font-size:14px;color:var(--at-green)}
+#atHelp b + b {color:var(--at-red)}
+#atTeach {width:100%;margin-top:15px}
+.at-vote-row {gap:6px;overflow:auto;padding:3px 0;scrollbar-width:thin}
+.at-vote-row span {width:61px;flex:none;font-size:12px;color:var(--at-green);font-weight:550}
+.at-vote-row[data-sign="−"] span {color:var(--at-red)}
+#imageAtlas .at-vote-row button {flex:none;width:37px;height:37px;display:block;position:relative;border:0;padding:0;overflow:hidden}
+.at-vote-row canvas {width:100%;height:100%}
+.at-vote-row button:hover::after {content:"×";display:grid;place-content:center;position:absolute;inset:0;background:#090e1499;color:#fff;font-size:20px}
+#atBusy {position:absolute;inset:62px 0 0;display:grid;place-items:center;z-index:2;background:#101418e6}
+#atBusy>div {display:grid;min-width:245px;gap:14px;text-align:center}
+#atMeter {accent-color:var(--at-green);width:100%}
+#atToast {position:fixed;z-index:5;bottom:32px;left:50%;transform:translateX(-50%);width:max-content;max-width:90%;background:#232f32;border:1px solid #465759;box-shadow:0 4px 20px #08090c88;border-radius:10px;padding:11px 18px;pointer-events:none;text-align:center}
+.at-dialog {width:min(420px,calc(100vw - 28px));padding:22px}
+.at-dialog[open] {display:grid;gap:14px}
+.at-dialog p {font-size:14px}
+.at-dialog button {min-height:40px}
+
+@media(max-height:820px),(max-width:1120px) {
+  #imageAtlas {width:100vw;height:100dvh;border-radius:0;border:0;--at-gap:12px;--at-pad:15px}
+  .at-header {padding-block:10px}
+  .at-views {min-height:48px;padding-block:8px}
+  #atReference {width:min(100%,29vh);margin-block:9px}
+  #atPlot {min-height:254px}
+  #imageAtlas .at-bar button {width:27px}
+  .at-bar span {font-size:12px}
+  .at-shell {grid-template-columns:minmax(0,1fr) 282px}
+  #atTeach {margin-top:10px}
+  #atMix {margin-block:6px 2px}
+}
+@media(max-width:1040px) and (min-width:851px) {
+  #atResults {grid-template-columns:repeat(3,minmax(0,1fr))}
+  #atHint,#atMetric {display:none}
+  .at-source {padding-left:12px}
+  .at-header {gap:14px}
+  #imageAtlas .at-result {aspect-ratio:1.7}
+  #imageAtlas .at-result canvas {object-fit:cover}
+  .at-views {min-height:54px}
+}
+@media(max-width:850px) {
+  #imageAtlas {overflow:auto;--at-pad:14px;--at-gap:14px}
+  .at-header {position:sticky;top:0;z-index:4;background:var(--at-bg);gap:12px}
+  .at-tools {gap:5px}
+  .at-tools span,#atHint,#atCount {display:none}
+  .at-source {border:0;padding-left:0}
+  #imageAtlas #atTitle {font-size:18px;gap:6px}
+  #atTitle svg {width:22px;height:22px}
+  .at-shell {min-height:auto;grid-template-columns:none;display:flex;flex-direction:column;flex:none}
+  .at-panel,.at-studio {display:contents}
+  .at-reference {order:-2;position:relative;min-height:124px;display:grid;grid-template-columns:100px minmax(0,1fr);column-gap:14px;align-items:center}
+  #atReference {grid-column:1;grid-row:1/4;width:100px;height:100px;margin:0}
+  .at-reference>.at-line,.at-reference>#atCredit {grid-column:2}
+  .at-caption strong {font-size:15px}
+  #atCredit {margin-top:0}
+  .at-panel section.at-controls {order:-1;display:grid;grid-template-columns:minmax(0,1fr);gap:3px;padding-block:10px 5px}
+  .at-controls h3,.at-controls #atMixLabel {font-size:12px}
+  #imageAtlas #atMix {margin:0}
+  .at-views {border-top:1px solid var(--at-line);gap:6px}
+  #atPlot {flex:none;height:clamp(280px,58vw,430px)}
+  #atResults {gap:10px}
+  .at-expanded .at-tray {flex:none}
+  .at-panel .at-feedback {padding-bottom:22px}
+  #atHelp {font-size:13px}
+}
+@media(max-width:650px) {
+  #atResults {grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+  #atMetric {display:none}
+  #imageAtlas .at-tools button {min-width:32px;padding:6px}
+  #imageAtlas #atDataset {font-size:12px;max-width:134px;padding:6px}
+  .at-header {gap:7px;padding-inline:10px}
+  #imageAtlas #atTitle {font-size:16px}
+  .at-line {gap:5px}
+  .at-reference h3,#atIndex {display:none}
+  .at-reference .at-line:first-child {flex-direction:row-reverse;justify-content:space-between}
+  .at-reference {grid-template-columns:86px minmax(0,1fr);min-height:0}
+  #atReference {width:86px;height:86px}
+  .at-reference #atCredit {font-size:11px}
+  #imageAtlas .at-view-switch button {padding:5px 6px}
+  #imageAtlas .at-tray .at-bar button {width:32px;height:32px}
+  #imageAtlas .at-tray .at-bar {gap:3px}
+  .at-label {font-size:12px}
+}
+@media(max-width:455px) {
+  #imageAtlas {--at-pad:11px;--at-gap:11px}
+  .at-header {flex-wrap:wrap;gap:5px}
+  #imageAtlas #atDataset {max-width:94px}
+  #atTitle svg {display:none}
+  .at-tools {gap:4px}
+  #imageAtlas .at-tools button {min-width:30px;padding:4px}
+  #imageAtlas .at-view-switch svg {display:none}
+  #atZoom {gap:4px}
+  .at-tray .at-line {gap:6px}
+}
+@media(max-width:364px) {
+  #imageAtlas .at-tray .at-bar button {width:27px}
+  #imageAtlas #atDataset {max-width:75px}
+  #imageAtlas #atZoom button {padding:4px}
+  #imageAtlas .at-tools button {min-width:27px}
+  .at-bar span {font-size:11px}
+  #atResults {gap:6px}
+}
+
+#atComparison {display:grid;gap:var(--at-gap);padding:4px var(--at-pad) var(--at-pad);align-content:space-evenly;flex:1}
+#atComparison p,#atComparison .at-line span {color:var(--at-aux);font-size:13px}
+#atComparison h3 {font-size:16px}
+.at-summary {border:1px solid #323d3a;background:linear-gradient(115deg,#1b2925,#191e23);border-radius:12px;padding:16px 20px}
+#atComparison .at-summary h3 {font-size:13px;color:var(--at-green)}
+#atImpact {display:block;font-size:clamp(19px,2vw,32px);margin:3px 0 5px;letter-spacing:-.034em;font-weight:580}
+.at-compare-row {display:grid;gap:12px;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:12px}
+#atComparison .at-hit {position:absolute;right:7px;top:7px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--at-green);color:#111b08;font-weight:750}
+@media(max-height:800px) and (min-width:1050px) {
+  .at-summary {padding:11px 16px}
+  #imageAtlas #atComparison .at-result {max-width:21vh;justify-self:center}
+  .at-compare-row {gap:8px;margin-top:8px}
+}
+@media(max-width:1160px) {
+  #atHint {display:none}
+}
+@media(max-width:1040px) and (min-width:851px) {
+  #imageAtlas #atComparison .at-result {aspect-ratio:1}
+  #atPlot {min-height:210px}
+}
+@media(max-width:650px) {
+  #imageAtlas .at-view-switch svg {display:none}
+  #atComparison {margin-bottom:15px}
+  #atComparison .at-line h3 {font-size:14px}
+  #atComparison p,#atComparison .at-line span {font-size:12px}
+  .at-compare-row {gap:5px;margin-top:7px}
+  #atComparison .at-position {display:none}
+  #atComparison .at-hit {top:3px;right:3px;font-size:10px;width:14px;height:14px}
+  #atComparison .at-label {font-size:10px;padding:12px 3px 4px}
+  .at-summary {padding:12px}
+}
+@media(max-width:390px) {
+  #atScale {display:none}
+  #imageAtlas .at-view-switch button {padding:5px;font-size:11px}
+  #atZoom {gap:2px}
+  #imageAtlas #atZoom button {padding-inline:3px}
+}

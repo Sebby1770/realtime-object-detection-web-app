@@ -1,6 +1,6 @@
 [project]
 name = "realtime-object-detection-web-app"
-version = "5.0.0"
+version = "5.1.0"
 description = "Review local recordings and live object detections with browser inference or optional FastAPI and YOLOv8."
 readme = "README.md"
 license = { text = "MIT" }

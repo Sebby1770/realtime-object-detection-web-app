@@ -5,12 +5,12 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { decodeFlowers, DIM, ENCODER } from "../static/learn/features.js";
+import { decodeAtlas, DIM, ENCODER } from "../static/learn/features.js";
 import { evaluateClassifier, parseModel, splitSamples, trainClassifier } from "../static/learn/classifier.js";
 
 const json = path => JSON.parse(readFileSync(new URL("../"+path,import.meta.url),"utf8"));
 const index = json("static/learn/flowers.json");
-const samples = decodeFlowers(index,json("static/learn/vectors.json"));
+const samples = decodeAtlas(index,json("static/learn/vectors.json"));
 const report = json("docs/flower-benchmark.json");
 const cli = fileURLToPath(new URL("../scripts/train-flowers.mjs",import.meta.url));
 

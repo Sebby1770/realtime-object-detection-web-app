@@ -224,6 +224,24 @@ def test_verified_offline_pack(browser_page, tmp_path):
     loc("#mlExplain").click()
     loc('#mlExplain[aria-pressed="true"]').wait_for()
     loc("#mlClose").click()
+    # No personal image names in requests, including behind a service worker.
+    loc("#openAtlas").click()
+    loc("#atImport").click()
+    loc("#atFiles").set_input_files([
+        {"name": f"private-shot-{photo}.jpg", "mimeType": "image/jpeg",
+         "buffer": (root / f"static/samples/{photo}.jpg").read_bytes()}
+        for photo in ["coast", "desk", "street", "kitchen"]
+    ])
+    page.wait_for_function("document.querySelector('#atDataset').value === 'local'")
+    assert loc("#atCount").text_content() == "4 images"
+    assert loc("#atShare").is_disabled()
+    loc("#atQuery").set_input_files(root / "static/samples/boulevard.jpg")
+    page.wait_for_function("document.querySelector('#atName').textContent === 'boulevard.jpg'")
+    assert loc("#atResults .at-result").count() == 4
+    assert loc("#atShare").is_disabled()
+    loc("#atClose").click()
+    loc("#atResults .at-result").first.wait_for(state="detached")
+    assert not any("private-shot-" in row["url"] for row in trace)
     assert any("mobilenet_v3_small.tflite" in row["url"] for row in trace)
     assert all(row["method"] == "GET" and "/api/" not in row["url"] for row in trace)
     if out := os.environ.get("OFFLINE_TRACE"):

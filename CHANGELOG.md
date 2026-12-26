@@ -1,5 +1,13 @@
 # Changelog
 
+## 5.1.0 — 2026-12-26
+
+- Press **V** to open Image Atlas. Browse 150 flowers or 240 satellite images, then search by visual features, colour or a blend of both.
+- Import a photo album, detected objects or Model Lab examples. Search using a new photo and refine results with positive and negative examples.
+- Compare rankings on the same candidate pool, undo choices, copy a public search or export a contact sheet and CSV.
+- Train a two-class model from search feedback or run the ten-class EuroSAT exercise in Model Lab.
+- Reproduce 390 retrieval queries and ten training splits on each dataset. Browser checks cover comparison, exports, privacy and offline indexing.
+
 ## 5.0.0 — 2026-12-22
 
 - Train a local image classifier from 150 credited flower photos, personal images or reviewed boxes in Annotation Studio. Press **T** to start.

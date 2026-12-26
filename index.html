@@ -9,7 +9,7 @@
     />
     <meta
       name="description"
-      content="Train and test image classifiers in your browser. Explore object detection, label datasets and analyse motion on your device."
+      content="Find images by example, train classifiers from your feedback and explore real-time object detection in your browser."
     />
     <meta name="theme-color" content="#0c0e10" media="(prefers-color-scheme: dark)" />
     <meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme: light)" />
@@ -18,7 +18,7 @@
     <meta property="og:title" content="Realtime Detection" />
     <meta
       property="og:description"
-      content="Train a visual classifier on 150 flower photos or bring your own images. Inspect predictions and test the model live."
+      content="Explore 390 flower and satellite images, refine visual search and train a classifier on your own device."
     />
     <meta property="og:url" content="https://sebby1770.github.io/realtime-object-detection-web-app/" />
     <meta property="og:image" content="https://sebby1770.github.io/realtime-object-detection-web-app/static/og.png" />
@@ -26,10 +26,10 @@
     <title>Realtime Detection</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="preload" href="static/fonts/saira-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="static/styles.css?v=5.0.0" />
-    <link rel="stylesheet" href="static/image-review.css?v=5.0.0" />
-    <link rel="stylesheet" href="static/review/workspace.css?v=5.0.0" />
-    <link rel="stylesheet" href="static/privacy.css?v=5.0.0" />
+    <link rel="stylesheet" href="static/styles.css?v=5.1.0" />
+    <link rel="stylesheet" href="static/image-review.css?v=5.1.0" />
+    <link rel="stylesheet" href="static/review/workspace.css?v=5.1.0" />
+    <link rel="stylesheet" href="static/privacy.css?v=5.1.0" />
     <link rel="stylesheet" href="static/ui/objects.css" />
     <link rel="stylesheet" href="static/ui/compare.css" />
     <link rel="stylesheet" href="static/ui/tour.css" />
@@ -39,7 +39,8 @@
     <link rel="stylesheet" href="static/labels/scorecard.css" />
     <link rel="stylesheet" href="static/motion/lab.css" />
     <link rel="stylesheet" href="static/learn/lab.css" />
-    <script type="module" src="static/app.js?v=5.0.0"></script>
+    <link rel="stylesheet" href="static/atlas/atlas.css" />
+    <script type="module" src="static/app.js?v=5.1.0"></script>
   </head>
   <body>
     <a class="skip-link" href="#inspector">Skip to controls</a>
@@ -80,6 +81,7 @@
         <div class="workspace-heading">
           <div class="workspace-name">
             <h1 id="workspaceTitle">Object detection</h1>
+            <button id="openAtlas" aria-haspopup="dialog" aria-keyshortcuts="V" title="Find visually similar images (V)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h7v7H3zM14 3h5v5h-5zM5 15h5v5H5zM14 12h7v8h-7z"/></svg>Image Atlas</button>
             <button id="openLearn" aria-haspopup="dialog" aria-keyshortcuts="T" title="Train an image classifier (T)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h3v3H6zM15 4h3v3h-3zM6 17h3v3H6zm9 0h3v3h-3zm-5-7h4v4h-4zM8 7l3 3m5-3-3 3m-5 7 3-3m5 3-3-3M3 12h7m4 0h7"/></svg>Model Lab</button>
             <button id="openMotion" aria-haspopup="dialog" aria-keyshortcuts="G" title="Count crossings and explore paths (G)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18C10 18 9 6 16 6h5m-4-4 4 4-4 4M3 12c2 0 3-1 4-3m4 8c2-4 4-5 7-5h3M3 22h1"/></svg>Motion Lab</button>
             <p class="visually-hidden" id="workspaceLead">Drop images or a video onto the monitor, or start your camera.</p>
@@ -667,6 +669,120 @@
       </main>
     </div>
 
+    <dialog id="imageAtlas" aria-labelledby="atTitle">
+      <header class="at-header">
+        <h2 id="atTitle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h7v7H3zM14 3h5v5h-5zM5 15h5v5H5zM14 12h7v8h-7z"/></svg> Image Atlas</h2>
+        <div class="at-source">
+          <select id="atDataset" aria-label="Atlas collection">
+            <option value="flowers">Flowers</option>
+            <option value="earth">Earth · EuroSAT</option>
+          </select>
+          <span id="atCount"></span>
+        </div>
+        <div class="at-tools">
+          <button id="atImport" aria-label="Import images" title="Import images" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5a1 1 0 011-1h5l2 3h9a1 1 0 011 1v10a2 2 0 01-2 2H5a2 2 0 01-2-2zM9 13h6m-3-3v6"/></svg> <span>Import</span></button>
+          <button id="atShare" aria-label="Copy search link" title="Copy a link to this search" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15l6-6m-4-2 2-2a4.25 4.25 0 016 6l-3 3m-3 3-2 2a4.25 4.25 0 01-6-6l3-3"/></svg> <span>Share</span></button>
+          <button id="atExport" aria-label="Export matches" title="Export matches" aria-haspopup="dialog" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg> <span>Export</span></button>
+          <button id="atClose" title="Close Image Atlas" aria-label="Close Image Atlas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
+        </div>
+      </header>
+      <div class="at-shell">
+        <section class="at-studio" aria-label="Image search">
+          <div class="at-views">
+            <div class="at-view-switch">
+              <button id="atMapTab" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4"/><circle cx="9" cy="5" r="1.4"/><circle cx="12" cy="16" r="1.4"/><circle cx="14" cy="10" r="1.4"/><circle cx="19" cy="6" r="1.4"/><circle cx="19" cy="19" r="1.4"/><circle cx="5" cy="19" r="1.4"/></svg> Map</button>
+              <button id="atRankTab" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg> Ranked</button>
+              <button id="atCompareTab" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h7v14H3zM14 5h7v14h-7z"/></svg> Compare</button>
+            </div>
+            <p id="atHint">Select any image to find more like it.</p>
+            <div id="atZoom">
+              <button id="atMinus" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+              <output id="atScale">1.0×</output>
+              <button id="atPlus" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+              <button id="atFit" aria-label="Fit map" title="Fit map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+            </div>
+          </div>
+          <div id="atPlot">
+            <canvas id="atMap" aria-label="Visual map. Move with the arrow keys and press Enter to search."></canvas>
+            <span id="atHover" hidden></span>
+          </div>
+          <section id="atComparison" aria-label="Search comparison" hidden></section>
+          <section class="at-tray">
+            <div class="at-line">
+              <h3 id="atHeading">Closest matches</h3>
+              <span id="atMetric" title="Weighted cosine similarity, from −1 to 1. This is not a probability.">Similarity · higher is closer</span>
+              <div id="atPage">
+                <button id="atPrev" aria-label="Previous matches"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+                <span id="atRange"></span>
+                <button id="atNext" aria-label="Next matches"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+              </div>
+            </div>
+            <div id="atResults" aria-labelledby="atHeading"></div>
+          </section>
+        </section>
+        <aside class="at-panel" aria-label="Visual query">
+          <section class="at-reference">
+            <div class="at-line">
+              <h3>Reference</h3>
+              <button id="atShuffle" aria-label="Random reference" title="Choose a random image"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h3q2 0 4 3m4 6q2 3 4 3h3M3 18h3q2 0 4-3l4-6q2-3 4-3h3M18 3l3 3-3 3m0 6 3 3-3 3"/></svg></button>
+              <button id="atPhoto" title="Search this collection using another photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM4 17l5-5 4 4 3-3 5 5M15 8h1"/></svg> New query</button>
+              <input id="atQuery" type="file" accept="image/*" hidden />
+            </div>
+            <div id="atReference"></div>
+            <div class="at-line at-caption"><span id="atSwatch"></span><strong id="atName"></strong><span id="atIndex"></span></div>
+            <a id="atCredit" target="_blank" rel="noopener noreferrer" hidden></a>
+          </section>
+          <section class="at-controls">
+            <div class="at-line"><h3>Search by</h3><output id="atMixLabel" for="atMix">100% features</output></div>
+            <input id="atMix" type="range" min="0" max="100" step="1" value="0" aria-label="Colour weight" />
+            <div class="at-line at-presets">
+              <button data-mix="0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h5v5H3zM3 15h5v5H3zM16 9.5h5v5h-5zM8 6.5l8 5.5-8 5.5"/></svg> Features</button>
+              <button data-mix="50">Blend</button>
+              <button data-mix="100"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 100 18c3 0 3-3 2-4s-.5-3 1-3h3c5 0 4-11-6-11zM7 11h.5m2.5-4h.5m4.5 1h.5M8 15h.5"/></svg> Colour</button>
+            </div>
+          </section>
+          <section class="at-feedback">
+            <div class="at-line">
+              <h3>Refine matches</h3>
+              <button id="atUndo" title="Undo change" aria-label="Undo change" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h13a5 5 0 010 10h-6M9 4l-6 6 6 6"/></svg></button>
+              <button id="atReset" disabled>Reset</button>
+            </div>
+            <p id="atHelp">Use <b>+</b> for more like this and <b>−</b> for less. Every choice updates the ranking.</p>
+            <div id="atVotes"></div>
+            <button id="atTeach" class="at-primary" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h5v5H3zM3 15h5v5H3zM16 9.5h5v5h-5zM8 6.5l8 5.5-8 5.5"/></svg> Train in Model Lab</button>
+            <p id="atPrivacy" hidden>Personal images are disabled while privacy or Studio effects are active.</p>
+          </section>
+        </aside>
+      </div>
+      <div id="atBusy" hidden>
+        <div role="status"><strong id="atProgress"></strong><progress id="atMeter"></progress>
+          <button id="atCancel">Cancel</button></div>
+      </div>
+      <div id="atToast" role="status" hidden></div>
+    </dialog>
+    <dialog class="at-dialog" id="atAddDialog" aria-labelledby="atAddTitle">
+      <div class="at-line"><h2 id="atAddTitle">Import images</h2><button aria-label="Close import" data-at-close><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div>
+      <p>Choose 2–300 photos. The centre square of each image is indexed on this device. Matching crops appear once.</p>
+      <button id="atFilesButton" class="at-primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5a1 1 0 011-1h5l2 3h9a1 1 0 011 1v10a2 2 0 01-2 2H5a2 2 0 01-2-2zM9 13h6m-3-3v6"/></svg> Choose photos</button>
+      <input id="atFiles" type="file" multiple accept="image/*" hidden />
+      <button id="atObjects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg> <span>Index detected objects</span></button>
+      <button id="atExamples"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h5v5H3zM3 15h5v5H3zM16 9.5h5v5h-5zM8 6.5l8 5.5-8 5.5"/></svg> Use my Model Lab examples</button>
+      <p>Imports replace the current local collection. Closing Image Atlas clears its images. The first import may download MobileNet.</p>
+    </dialog>
+    <dialog class="at-dialog" id="atTrainDialog" aria-labelledby="atTrainTitle">
+      <div class="at-line"><h2 id="atTrainTitle">Train in Model Lab</h2><button aria-label="Close training options" data-at-close><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div>
+      <p id="atTrainingSummary"></p>
+      <button id="atUseVotes" class="at-primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h5v5H3zM3 15h5v5H3zM16 9.5h5v5h-5zM8 6.5l8 5.5-8 5.5"/></svg> Train on my feedback</button>
+      <button id="atUseDemo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg> Train on all labels</button>
+      <p>Opening a dataset replaces the current experiment. Export any weights you want to keep first. Your personal examples stay in Model Lab.</p>
+    </dialog>
+    <dialog class="at-dialog" id="atSaveDialog" aria-labelledby="atSaveTitle">
+      <div class="at-line"><h2 id="atSaveTitle">Export matches</h2><button aria-label="Close export" data-at-close><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div>
+      <p id="atSaveNote"></p>
+      <button id="atSheet" class="at-primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM4 17l5-5 4 4 3-3 5 5M15 8h1"/></svg> Download contact sheet · PNG</button>
+      <button id="atCsv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg> Download rankings · CSV</button>
+      <p>The contact sheet contains image pixels. The CSV includes image names and similarity scores. Both files are generated here.</p>
+    </dialog>
     <dialog id="modelLab" aria-labelledby="mlTitle">
       <header class="ml-top">
         <h2 id="mlTitle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h3v3H6zM15 4h3v3h-3zM6 17h3v3H6zm9 0h3v3h-3zm-5-7h4v4h-4zM8 7l3 3m5-3-3 3m-5 7 3-3m5 3-3-3M3 12h7m4 0h7"/></svg> Model Lab</h2>
@@ -684,6 +800,7 @@
             <div class="ml-line"><h3>Dataset</h3><span id="mlCount"></span></div>
             <select id="mlDataset" aria-label="Dataset">
               <option value="flowers">Flowers · Demo</option>
+              <option value="earth">Earth · EuroSAT</option>
               <option value="custom">My examples</option>
             </select>
             <div id="mlClasses"></div>

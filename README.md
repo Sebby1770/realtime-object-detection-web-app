@@ -1,5 +1,40 @@
 # Realtime Detection
 
+**[Open Image Atlas](https://sebby1770.github.io/realtime-object-detection-web-app/?atlas=flowers)** · [Explore satellite imagery](https://sebby1770.github.io/realtime-object-detection-web-app/?atlas=earth) · [Watch the 24-second demo](docs/image-atlas.mp4) · [Launch the detector](https://sebby1770.github.io/realtime-object-detection-web-app/)
+
+Find photos by example, refine the results and turn your choices into a classifier that runs in the browser. Start with 390 flower and satellite images or bring your own photos. No account or server setup is required.
+
+[![Image Atlas displaying a visual map of 150 flower photographs, the query tulips and six ranked matches](docs/screenshots/atlas.jpg)](https://sebby1770.github.io/realtime-object-detection-web-app/?atlas=flowers)
+
+## Teach a visual search what you mean
+
+1. Pick a tile, then move the slider between **Features** and **Colour**. The map rearranges, and the results update using the full image vectors.
+2. Mark results with **+** or **−**. Select **Compare** to see the effect on the remaining images. [Five choices bring five tulip photos to the top](https://sebby1770.github.io/realtime-object-detection-web-app/?atlas=flowers#i=127&c=0&yes=128%2C125%2C131&no=7%2C64&view=compare). [This sunflower search gets worse](https://sebby1770.github.io/realtime-object-detection-web-app/?atlas=flowers#i=107&c=0&yes=113%2C91%2C101%2C98&no=147&view=compare).
+3. Open **Train in Model Lab** to use your choices as a two-class dataset. Test on fresh photos or a live camera and download the resulting weights.
+
+| [Compare with and without feedback](docs/IMAGE_ATLAS.md) | [Search the Earth collection](https://sebby1770.github.io/realtime-object-detection-web-app/?atlas=earth) |
+|---|---|
+| ![Same five slots change from one tulip to five](docs/screenshots/atlas-comparison.jpg) | ![EuroSAT land cover images organised by visual similarity](docs/screenshots/atlas-earth.jpg) |
+
+**Try your own images.** Import up to 300 photos or select **Index detected photo objects** to search individual crops. Drop a single new photo to use it as a query. Download a PNG contact sheet or a CSV ranking. Personal searches stay local. [Read the Image Atlas guide](docs/IMAGE_ATLAS.md).
+
+## How well does search work?
+
+Every image takes a turn as the query. Precision@5 measures how many of the first five results share its dataset class, averaged across all queries.
+
+| Collection | Queries | Colour only | MobileNet | Before feedback¹ | After feedback¹ |
+|---|---:|---:|---:|---:|---:|
+| [Flowers](docs/FLOWERS.md) | 150 | 38.0% | 64.5% | 52.8% | 72.0% |
+| [EuroSAT](docs/EARTH.md) | 240 | 48.2% | 66.2% | 54.5% | 71.2% |
+
+¹ The last two columns compare the same remaining candidates after a simulated reviewer marks the first five results using their true class labels. This measures a controlled experiment. Individual preferences can differ. [Review the method, per-class scores and failure cases](docs/ATLAS_BENCHMARK.md).
+
+## Learn to recognise land cover
+
+[Train on Earth](https://sebby1770.github.io/realtime-object-detection-web-app/?learn=earth) to classify ten types of terrain. The default run gets **44 of 50 held-out tiles** right. Across ten splits the classifier averages 85.2% accuracy against a nearest-centroid baseline of 83.2%. Nearby tiles can share terrain, so these results do not establish performance in new regions. [View the training screen](docs/screenshots/earth-lab.jpg) · [Reproduce the experiment](docs/EARTH_BENCHMARK.md)
+
+## Investigate a flower prediction
+
 **[Train a model in your browser](https://sebby1770.github.io/realtime-object-detection-web-app/?learn=demo)** · [Use your camera or photos](https://sebby1770.github.io/realtime-object-detection-web-app/?learn=custom) · [Watch the 21-second walkthrough](docs/model-lab.mp4) · [Read the experiment guide](docs/MODEL_LAB.md)
 
 **Why did the model call this daisy a sunflower?** Train on 120 flower photos, test on 30 unseen ones and open **Evaluate → Mistakes**. The first error is a daisy. Select **Explain prediction** to see which regions change the score when you cover them up.
@@ -216,6 +251,7 @@ MediaPipe tries the GPU first and can use the CPU. A failed browser engine canno
 
 | Path | Data that leaves the tab |
 |---|---|
+| Image Atlas | Built-in collections have precomputed features. Personal images, object crops and new queries remain in this tab. Local searches have no share link. PNG and CSV exports can include pixels or file names. |
 | Model Lab | Images, features and camera frames stay in memory in this tab. The browser fetches runtime and model files for new images. Exports contain class names and either weights or metrics. Enabling privacy clears personal training examples. |
 | Motion Lab | Local scans use the browser. Closing the lab releases its temporary scan. Sharing is limited to the two built-in examples. Reports include a source name, settings and crossing metadata. Frame downloads include the underlying image. Privacy blur disables personal video in the lab. |
 | Annotation studio | Edits and scores stay in the tab. Saving a project includes fingerprints and labels. Dataset downloads omit photos by default. PNGs and optional JPEGs contain original image content. Privacy mode disables the editor and hides the queue. |
@@ -232,6 +268,7 @@ Crops and the tour are available on still images. Privacy mode disables these to
 
 | Key | Action |
 |---|---|
+| V | Open Image Atlas |
 | T | Open Model Lab |
 | G | Open Motion Lab |
 | Left / Right in Motion Lab | Step by sample. Hold Shift to jump between crossings. |
@@ -300,6 +337,8 @@ ruff check app tests scripts
 python -m pytest -q
 node scripts/offline-manifest.mjs --check
 npm run test:js
+npm run benchmark:ml
+PLAYWRIGHT_CHROME=1 npm run benchmark:atlas
 npx playwright install firefox webkit
 PLAYWRIGHT_CHROME=1 npm run test:e2e
 ```
@@ -310,4 +349,4 @@ After a shell change, regenerate the manifest with `node scripts/offline-manifes
 
 ## License
 
-MIT © 2026 Sebastian Forbes. The [flower photographs and credits](docs/FLOWERS.md) are covered by CC BY 2.0. Saira is used under the SIL Open Font License (`static/fonts/OFL.txt`).
+MIT © 2026 Sebastian Forbes. The [flower photographs and credits](docs/FLOWERS.md) are covered by CC BY 2.0. The [EuroSAT subset](docs/EARTH.md) contains modified Copernicus Sentinel data. Saira is used under the SIL Open Font License (`static/fonts/OFL.txt`).

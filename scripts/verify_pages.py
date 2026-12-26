@@ -304,6 +304,115 @@ def verify_learning(page, url):
     expect(lab).to_be_hidden()
 
 
+def verify_atlas(page, url):
+    """Search with local vectors, undo feedback, export results and train on the marked images."""
+    loc = page.locator
+    page.goto(url + "?atlas=flowers")
+    atlas = loc("#imageAtlas")
+    cards = loc("#atResults .at-result")
+    votes = loc("#atVotes button")
+    expect(atlas).to_be_visible()
+    expect(loc("#atCount")).to_have_text("150 images", timeout=20000)
+    expect(loc("#atRange")).to_have_text("1–6 / 149")
+    expect(loc("#atShare")).to_be_enabled()
+    expect(loc("#atMap")).to_be_visible()
+    loc("#atPlus").click()
+    expect(loc("#atMinus")).to_be_enabled()
+    loc("#atFit").click()
+    expect(loc("#atScale")).to_have_text("1.0×")
+
+    def ranking():
+        return cards.evaluate_all("items => items.map(item => item.title)")
+
+    initial = ranking()
+    loc("#atResults .at-positive").first.click()
+    expect(votes).to_have_count(1)
+    expect(loc("#atRange")).to_have_text("1–6 / 148")
+    positive = ranking()
+    assert positive != initial
+    loc("#atResults .at-negative").first.click()
+    expect(votes).to_have_count(2)
+    expect(loc("#atRange")).to_have_text("1–6 / 147")
+    assert ranking() != positive
+    loc("#atUndo").click()
+    expect(votes).to_have_count(1)
+    assert ranking() == positive
+    loc("#atResults .at-negative").first.click()
+    loc("#atMix").press("End")
+    expect(loc("#atMixLabel")).to_have_text("100% colour")
+
+    loc("#atExport").click()
+    rows = list(csv.DictReader(download_search(page, "#atCsv").splitlines()))
+    assert len(rows) == len({row["dataset_id"] for row in rows}) == 150
+    assert [r["role"] for r in rows[:3]] == ["reference", "positive", "negative"]
+    results = rows[3:]
+    assert [int(r["rank"]) for r in results] == list(range(1, 148))
+    assert all(r["colour_weight"] == "1" and r["similarity"] == r["colour_similarity"] for r in results)
+    scores = [float(row["similarity"]) for row in results]
+    assert scores == sorted(scores, reverse=True)
+    loc("#atExport").click()
+    assert download_png(page, "Download contact sheet · PNG") == (1540, 852)
+
+    viewport = page.viewport_size
+    try:
+        for width in (390, 320):
+            page.set_viewport_size({"width": width, "height": 844})
+            expect(cards).to_have_count(3)
+            assert atlas.evaluate("d => d.scrollWidth <= d.clientWidth && d.offsetWidth <= innerWidth"), width
+        loc("#atRankTab").click()
+        expect(cards).to_have_count(12)
+        loc("#atNext").click()
+        expect(loc("#atRange")).to_have_text("13–24 / 147")
+        loc("#atMapTab").click()
+    finally:
+        page.set_viewport_size(viewport)
+
+    loc("#atReset").click()
+    expect(votes).to_have_count(0)
+    expect(cards).to_have_count(6)
+    assert ranking() == initial
+    loc("#atDataset").select_option("earth")
+    expect(loc("#atCount")).to_have_text("240 images", timeout=20000)
+    expect(loc("#atRange")).to_have_text("1–6 / 239")
+    expect(loc("#atCredit")).to_contain_text("EuroSAT")
+    loc("#atClose").click()
+
+    page.goto(url + "?learn=earth")
+    expect(loc("#mlExport")).to_be_enabled(timeout=20000)
+    expect(loc("#mlDataset")).to_have_value("earth")
+    expect(loc("#mlSplit")).to_have_text("190 training · 50 held out")
+    expect(loc("#mlAccuracy")).to_have_text("88%")
+    loc('[data-ml-view="evaluate"]').click()
+    expect(loc("#mlCorrect")).to_have_text("44 / 50 correct")
+    loc("#mlClose").click()
+
+    # Three similar and two dissimilar choices. The reference joins the similar group.
+    page.goto(url + "?atlas=flowers#i=127&c=0&yes=128%2C125%2C131&no=7%2C64")
+    expect(votes).to_have_count(5, timeout=20000)
+    expect(loc("#atName")).to_have_text("tulip")
+    expect(loc("#atRange")).to_have_text("1–6 / 144")
+    assert loc("#atResults .at-label").all_text_contents()[:5] == ["tulip"] * 5
+    loc("#atCompareTab").click()
+    expect(loc("#atImpact")).to_have_text("1 → 5 of 5 share the reference label")
+    expect(loc("#atComparison .at-hit")).to_have_count(6)
+    page.goto(url + "?atlas=flowers#i=107&c=0&yes=113%2C91%2C101%2C98&no=147&view=compare")
+    expect(loc("#atImpact")).to_have_text("3 → 1 of 5 share the reference label")
+    page.goto(url + "?atlas=flowers#i=127&c=0&yes=128%2C125%2C131&no=7%2C64&view=compare")
+    expect(loc("#atImpact")).to_have_text("1 → 5 of 5 share the reference label")
+    loc("#atTeach").click()
+    expect(loc("#atTrainingSummary")).to_contain_text("4 Match and 2 Other")
+    loc("#atUseVotes").click()
+    expect(loc("#mlDataset")).to_have_value("picks")
+    expect(loc("#mlSplit")).to_have_text("4 training · 2 held out")
+    loc("#mlTrain").click()
+    expect(loc("#mlExport")).to_be_enabled(timeout=20000)
+    expect(loc("#mlEpoch")).to_have_text("Epoch 50 / 50")
+    loc("#mlClose").click()
+    expect(votes).to_have_count(5)
+    loc("#atClose").click()
+    expect(loc('#mlDataset option[value="picks"]')).to_have_count(0)
+
+
 def verify_motion(page, url):
     """Validate the released player, real exports and example navigation without a model download."""
     loc = page.locator
@@ -401,6 +510,7 @@ def verify(browser, url):
     page.on("request", lambda r: bad.append(r.url) if r.url.startswith("http") and not r.url.startswith(url) else None)
     verify_preview(page, url)
     verify_learning(page, url)
+    verify_atlas(page, url)
     verify_motion(page, url)
     page.goto(url + "?demo=bench")
     page.wait_for_selector("#rvEvents .rv-match")

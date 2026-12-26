@@ -1,21 +1,28 @@
 import { fileToImage } from "../core/dom.js";
 import { cleanLabel } from "../labels/project.js";
 import { LEARN_LIMITS } from "./classifier.js";
-import { decodeFlowers } from "./features.js";
+import { decodeAtlas } from "./features.js";
 import { digest, square, pixelKey } from "./encoder.js";
 
 const pause = () => new Promise(resolve => setTimeout(resolve,0));
 const asset = path => new URL(path,import.meta.url);
 
-export async function flowers(signal) {
-  const files = await Promise.all(["flowers.json","vectors.json","flowers.jpg"].map(path => fetch(asset(path),{signal})));
-  if (!files.every(r => r.ok)) throw new Error("Could not load the flower dataset. Refresh the page and try again.");
+export const flowers = signal => loadCollection("flowers",signal);
+
+export async function loadCollection(name,signal) {
+  if (!["flowers","earth"].includes(name)) throw new Error("Unknown image collection.");
+  const vectors = name === "earth" ? "earth-vectors.json" : "vectors.json";
+  const files = await Promise.all([name+".json",vectors,name+".jpg"].map(path => fetch(asset(path),{signal})));
+  if (!files.every(r => r.ok)) throw new Error("Could not load the dataset. Refresh the page and try again.");
   const [index,features,pixels] = await Promise.all([files[0].json(),files[1].json(),files[2].arrayBuffer()]);
   if (await digest(pixels) !== index.sha256) throw new Error("The image atlas has changed. Refresh the offline package.");
   const atlas = await fileToImage(new Blob([pixels],{type:"image/jpeg"}));
   signal.throwIfAborted();
   const {size,columns} = index;
-  return decodeFlowers(index,features).map((sample,i) => {
+  if (atlas.width !== columns*size || atlas.height !== Math.ceil(index.samples.length/columns)*size) {
+    throw new Error("Image dimensions do not match the dataset.");
+  }
+  return decodeAtlas(index,features).map((sample,i) => {
     const region = {x:i%columns*size, y:Math.floor(i/columns)*size, width:size, height:size};
     return {...sample, image:() => square(atlas,region)};
   });

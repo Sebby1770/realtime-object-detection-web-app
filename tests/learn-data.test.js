@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { LEARN_LIMITS } from "../static/learn/classifier.js";
 import { addSamples, flowers, nearest, reviewedInputs } from "../static/learn/data.js";
-import { decodeFlowers, DIM, ENCODER, SIZE } from "../static/learn/features.js";
+import { decodeAtlas, DIM, ENCODER, SIZE } from "../static/learn/features.js";
 import { EMBEDDER, TASKS_VERSION } from "../static/offline-assets.js";
 
 // A tiny RGBA stub keeps the real pixel digest and duplicate checks in the loop.
@@ -111,18 +111,18 @@ const features = {
 };
 
 test("flower features must match the exact atlas, encoder, sample order and unique IDs", () => {
-  assert.equal(decodeFlowers(index,features)[1].vector[0],-1);
+  assert.equal(decodeAtlas(index,features)[1].vector[0],-1);
   for (const patch of [{encoder:"other"},{dimensions:1},{version:"old"},{model:"wrong"},{atlas:"wrong"},{vectors:[]}]) {
-    assert.throws(() => decodeFlowers(index,{...features,...patch}),/different releases/);
+    assert.throws(() => decodeAtlas(index,{...features,...patch}),/different releases/);
   }
-  assert.throws(() => decodeFlowers({...index,size:1},features),/different releases/);
-  assert.throws(() => decodeFlowers(index,{...features,vectors:features.vectors.toReversed()}),/out of order/);
-  assert.throws(() => decodeFlowers({...index,samples:[{id:"a"},{id:"a"}]},
+  assert.throws(() => decodeAtlas({...index,size:1},features),/different releases/);
+  assert.throws(() => decodeAtlas(index,{...features,vectors:features.vectors.toReversed()}),/out of order/);
+  assert.throws(() => decodeAtlas({...index,samples:[{id:"a"},{id:"a"}]},
     {...features,vectors:[features.vectors[0],features.vectors[0]]}),/duplicated/);
 });
 
 test("short, non-unit and non-finite vectors are rejected", () => {
-  const decode = data => decodeFlowers(index,{...features,vectors:[["a",data],features.vectors[1]]});
+  const decode = data => decodeAtlas(index,{...features,vectors:[["a",data],features.vectors[1]]});
   assert.throws(() => decode("AAAA"),/feature length/);
   for (const value of [0,.99,2,NaN,Infinity]) assert.throws(() => decode(bytes(value)),/feature norm/);
 });

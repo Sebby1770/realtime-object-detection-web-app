@@ -1,0 +1,2901 @@
+{
+  "encoder": "mobilenet-v3-small/float32/1/center-224/l2",
+  "feedbackDepth": 5,
+  "flowers": {
+    "atlasSHA256": "2d89d0e442dd30fa90de8f5c74e3d96faee01c7194d7900ffbd61196c6b4af51",
+    "vectorsSHA256": "bd9b5a5c080dc202304dc04ed1d79f98faba4e1b10c8e95a8e6426f3439a4207",
+    "queries": 150,
+    "randomPrecisionAt5": 0.19463087,
+    "remainingRandomPrecisionAt5": 0.17898148,
+    "color": {
+      "precisionAt5": 0.38,
+      "hitRateAt5": 0.83333333,
+      "meanAveragePrecision": 0.30623889
+    },
+    "balanced": {
+      "precisionAt5": 0.60266667,
+      "hitRateAt5": 0.91333333,
+      "meanAveragePrecision": 0.43036219
+    },
+    "semantic": {
+      "precisionAt5": 0.64533333,
+      "hitRateAt5": 0.92666667,
+      "meanAveragePrecision": 0.47698406
+    },
+    "unchanged": {
+      "precisionAt5": 0.528,
+      "hitRateAt5": 0.92666667,
+      "meanAveragePrecision": 0.40927174
+    },
+    "feedback": {
+      "precisionAt5": 0.72,
+      "hitRateAt5": 0.98,
+      "meanAveragePrecision": 0.5139311
+    },
+    "changes": {
+      "improved": 88,
+      "tied": 50,
+      "worsened": 12
+    },
+    "examples": [
+      {
+        "id": "flower-510897767",
+        "label": "dandelion",
+        "originalURL": "https://sebby1770.github.io/realtime-object-detection-web-app/?atlas=flowers#i=37&c=0",
+        "feedbackURL": "https://sebby1770.github.io/realtime-object-detection-web-app/?atlas=flowers#i=37&c=0&yes=34%2C54&no=12%2C8%2C90",
+        "relevantShown": 2,
+        "before": 1,
+        "after": 5
+      },
+      {
+        "id": "flower-8174970894",
+        "label": "sunflower",
+        "originalURL": "https://sebby1770.github.io/realtime-object-detection-web-app/?atlas=flowers#i=107&c=0",
+        "feedbackURL": "https://sebby1770.github.io/realtime-object-detection-web-app/?atlas=flowers#i=107&c=0&yes=113%2C91%2C101%2C98&no=147",
+        "relevantShown": 4,
+        "before": 3,
+        "after": 1
+      }
+    ],
+    "classes": [
+      {
+        "label": "daisy",
+        "queries": 30,
+        "color": {
+          "precisionAt5": 0.47333333,
+          "hitRateAt5": 0.96666667,
+          "meanAveragePrecision": 0.36328165
+        },
+        "balanced": {
+          "precisionAt5": 0.71333333,
+          "hitRateAt5": 0.93333333,
+          "meanAveragePrecision": 0.51380277
+        },
+        "semantic": {
+          "precisionAt5": 0.67333333,
+          "hitRateAt5": 0.93333333,
+          "meanAveragePrecision": 0.50125631
+        },
+        "unchanged": {
+          "precisionAt5": 0.55333333,
+          "hitRateAt5": 0.93333333,
+          "meanAveragePrecision": 0.42889236
+        },
+        "feedback": {
+          "precisionAt5": 0.79333333,
+          "hitRateAt5": 1,
+          "meanAveragePrecision": 0.53231933
+        }
+      },
+      {
+        "label": "dandelion",
+        "queries": 30,
+        "color": {
+          "precisionAt5": 0.28,
+          "hitRateAt5": 0.73333333,
+          "meanAveragePrecision": 0.24147562
+        },
+        "balanced": {
+          "precisionAt5": 0.68666667,
+          "hitRateAt5": 0.96666667,
+          "meanAveragePrecision": 0.4320639
+        },
+        "semantic": {
+          "precisionAt5": 0.72,
+          "hitRateAt5": 0.9,
+          "meanAveragePrecision": 0.56461759
+        },
+        "unchanged": {
+          "precisionAt5": 0.68666667,
+          "hitRateAt5": 0.93333333,
+          "meanAveragePrecision": 0.49960199
+        },
+        "feedback": {
+          "precisionAt5": 0.83333333,
+          "hitRateAt5": 1,
+          "meanAveragePrecision": 0.62506619
+        }
+      },
+      {
+        "label": "rose",
+        "queries": 30,
+        "color": {
+          "precisionAt5": 0.33333333,
+          "hitRateAt5": 0.8,
+          "meanAveragePrecision": 0.24563775
+        },
+        "balanced": {
+          "precisionAt5": 0.44666667,
+          "hitRateAt5": 0.8,
+          "meanAveragePrecision": 0.3084008
+        },
+        "semantic": {
+          "precisionAt5": 0.59333333,
+          "hitRateAt5": 0.93333333,
+          "meanAveragePrecision": 0.39809462
+        },
+        "unchanged": {
+          "precisionAt5": 0.38,
+          "hitRateAt5": 0.86666667,
+          "meanAveragePrecision": 0.32046826
+        },
+        "feedback": {
+          "precisionAt5": 0.61333333,
+          "hitRateAt5": 0.96666667,
+          "meanAveragePrecision": 0.44314895
+        }
+      },
+      {
+        "label": "sunflower",
+        "queries": 30,
+        "color": {
+          "precisionAt5": 0.41333333,
+          "hitRateAt5": 0.93333333,
+          "meanAveragePrecision": 0.35790437
+        },
+        "balanced": {
+          "precisionAt5": 0.58666667,
+          "hitRateAt5": 0.96666667,
+          "meanAveragePrecision": 0.45997197
+        },
+        "semantic": {
+          "precisionAt5": 0.65333333,
+          "hitRateAt5": 1,
+          "meanAveragePrecision": 0.46551729
+        },
+        "unchanged": {
+          "precisionAt5": 0.50666667,
+          "hitRateAt5": 1,
+          "meanAveragePrecision": 0.39779593
+        },
+        "feedback": {
+          "precisionAt5": 0.67333333,
+          "hitRateAt5": 1,
+          "meanAveragePrecision": 0.48190809
+        }
+      },
+      {
+        "label": "tulip",
+        "queries": 30,
+        "color": {
+          "precisionAt5": 0.4,
+          "hitRateAt5": 0.73333333,
+          "meanAveragePrecision": 0.32289506
+        },
+        "balanced": {
+          "precisionAt5": 0.58,
+          "hitRateAt5": 0.9,
+          "meanAveragePrecision": 0.43757149
+        },
+        "semantic": {
+          "precisionAt5": 0.58666667,
+          "hitRateAt5": 0.86666667,
+          "meanAveragePrecision": 0.45543452
+        },
+        "unchanged": {
+          "precisionAt5": 0.51333333,
+          "hitRateAt5": 0.9,
+          "meanAveragePrecision": 0.39960017
+        },
+        "feedback": {
+          "precisionAt5": 0.68666667,
+          "hitRateAt5": 0.93333333,
+          "meanAveragePrecision": 0.48721294
+        }
+      }
+    ],
+    "feedbackHits": [
+      {
+        "id": "flower-22873310415",
+        "relevantShown": 5,
+        "before": 4,
+        "after": 5
+      },
+      {
+        "id": "flower-14088053307",
+        "relevantShown": 1,
+        "before": 2,
+        "after": 5
+      },
+      {
+        "id": "flower-6776075110",
+        "relevantShown": 5,
+        "before": 3,
+        "after": 3
+      },
+      {
+        "id": "flower-3504430338",
+        "relevantShown": 2,
+        "before": 2,
+        "after": 4
+      },
+      {
+        "id": "flower-2573240560",
+        "relevantShown": 5,
+        "before": 5,
+        "after": 4
+      },
+      {
+        "id": "flower-5626784099",
+        "relevantShown": 5,
+        "before": 4,
+        "after": 4
+      },
+      {
+        "id": "flower-19544831049",
+        "relevantShown": 5,
+        "before": 4,
+        "after": 4
+      },
+      {
+        "id": "flower-2632216904",
+        "relevantShown": 4,
+        "before": 3,
+        "after": 5
+      },
+      {
+        "id": "flower-12193032636",
+        "relevantShown": 4,
+        "before": 2,
+        "after": 4
+      },
+      {
+        "id": "flower-18023717391",
+        "relevantShown": 3,
+        "before": 2,
+        "after": 4
+      },
+      {
+        "id": "flower-4413849849",
+        "relevantShown": 4,
+        "before": 3,
+        "after": 5
+      },
+      {
+        "id": "flower-2481823240",
+        "relevantShown": 0,
+        "before": 0,
+        "after": 1
+      },
+      {
+        "id": "flower-8645839873",
+        "relevantShown": 3,
+        "before": 2,
+        "after": 5
+      },
+      {
+        "id": "flower-16482676953",
+        "relevantShown": 5,
+        "before": 3,
+        "after": 5
+      },
+      {
+        "id": "flower-2611119198",
+        "relevantShown": 1,
+        "before": 2,
+        "after": 2
+      },
+      {
+        "id": "flower-3356112863",
+        "relevantShown": 3,
+        "before": 2,
+        "after": 5
+      },
+      {
+        "id": "flower-5853276960",
+        "relevantShown": 4,
+        "before": 4,
+        "after": 5
+      },
+      {
+        "id": "flower-2579018590",
+        "relevantShown": 5,
+        "before": 4,
+        "after": 5
+      },
+      {
+        "id": "flower-4861391074",
+        "relevantShown": 1,
+        "before": 3,
+        "after": 4
+      },
+      {
+        "id": "flower-102841525",
+        "relevantShown": 5,
+        "before": 5,
+        "after": 4
+      },
+      {
+        "id": "flower-4646886118",
+        "relevantShown": 0,
+        "before": 2,
+        "after": 4
+      },
+      {
+        "id": "flower-7189043225",
+        "relevantShown": 3,
+        "before": 1,
+        "after": 3
+      },
+      {
+        "id": "flower-8709110478",
+        "relevantShown": 5,
+        "before": 5,
+        "after": 5
+      },
+      {
+        "id": "flower-5434914569",
+        "relevantShown": 4,
+        "before": 4,
+        "after": 5
+      },
+      {
+        "id": "flower-9242705328",
+        "relevantShown": 4,
+        "before": 4,
+        "after": 5
+      },
+      {
+        "id": "flower-4544110929",
+        "relevantShown": 2,
+        "before": 2,
+        "after": 2
+      },
+      {
+        "id": "flower-512477177",
+        "relevantShown": 1,
+        "before": 2,
+        "after": 5
+      },
+      {
+        "id": "flower-10993818044",
+        "relevantShown": 5,
+        "before": 3,
+        "after": 2
+      },
+      {
+        "id": "flower-8709535323",
+        "relevantShown": 4,
+        "before": 1,
+        "after": 4
+      },
+      {
+        "id": "flower-7133935763",
+        "relevantShown": 3,
+        "before": 0,
+        "after": 1
+      },
+      {
+        "id": "flower-16237158409",
+        "relevantShown": 2,
+        "before": 1,
+        "after": 1
+      },
+      {
+        "id": "flower-13946048982",
+        "relevantShown": 5,
+        "before": 3,
+        "after": 5
+      },
+      {
+        "id": "flower-4953240903",
+        "relevantShown": 5,
+        "before": 5,
+        "after": 5
+      },
+      {
+        "id": "flower-3451646670",
+        "relevantShown": 0,
+        "before": 1,
+        "after": 1
+      },
+      {
+        "id": "flower-2517777524",
+        "relevantShown": 5,
+        "before": 5,
+        "after": 5
+      },
+      {
+        "id": "flower-3365850019",
+        "relevantShown": 3,
+        "before": 3,
+        "after": 5
+      },
+      {
+        "id": "flower-17457028309",
+        "relevantShown": 2,
+        "before": 1,
+        "after": 2
+      },
+      {
+        "id": "flower-510897767",
+        "relevantShown": 2,
+        "before": 1,
+        "after": 5
+      },
+      {
+        "id": "flower-8749577087",
+        "relevantShown": 4,
+        "before": 5,
+        "after": 5
+      },
+      {
+        "id": "flower-284497233",
+        "relevantShown": 5,
+        "before": 5,
+        "after": 5
+      },
+      {
+        "id": "flower-14185089716",
+        "relevantShown": 5,
+        "before": 5,
+        "after": 5
+      },
+      {
+        "id": "flower-4586018734",
+        "relevantShown": 4,
+        "before": 3,
+        "after": 5
+      },
+      {
+        "id": "flower-3612582808",
+        "relevantShown": 5,
+        "before": 4,
+        "after": 5
+      },
+      {
+        "id": "flower-15381511376",
+        "relevantShown": 5,
+        "before": 5,
+        "after": 5
+      },
+      {
+        "id": "flower-10043234166",
+        "relevantShown": 5,
+        "before": 5,
+        "after": 5
+      },
+      {
+        "id": "flower-8978962053",
+        "relevantShown": 5,
+        "before": 5,
+        "after": 5
+      },
+      {
+        "id": "flower-2476098674",
+        "relevantShown": 3,
+        "before": 3,
+        "after": 5
+      },
+      {
+        "id": "flower-3459346147",
+        "relevantShown": 0,
+        "before": 3,
+        "after": 3
+      },
+      {
+        "id": "flower-2502613166",
+        "relevantShown": 5,
+        "before": 5,
+        "after": 5
+      },
+      {
+        "id": "flower-14576445793",
+        "relevantShown": 5,
+        "before": 5,
+        "after": 5
+      },
+      {
+        "id": "flower-8681388520",
+        "relevantShown": 5,
+        "before": 4,
+        "after": 5
+      },
+      {
+        "id": "flower-3539077354",
+        "relevantShown": 5,
+        "before": 5,
+        "after": 5
+      },
+      {
+        "id": "flower-98992760",
+        "relevantShown": 5,
+        "before": 4,
+        "after": 5
+      },
+      {
+        "id": "flower-13471273823",
+        "relevantShown": 1,
+        "before": 0,
+        "after": 2
+      },
+      {
+        "id": "flower-19602790836",
+        "relevantShown": 0,
+        "before": 2,
+        "after": 4
+      },
+      {
+        "id": "flower-5109501167",
+        "relevantShown": 1,
+        "before": 0,
+        "after": 1
+      },
+      {
+        "id": "flower-6994931102",
+        "relevantShown": 5,
+        "before": 5,
+        "after": 5
+      },
+      {
+        "id": "flower-3419166382",
+        "relevantShown": 1,
+        "before": 1,
+        "after": 1
+      },
+      {
+        "id": "flower-4265711814",
+        "relevantShown": 5,
+        "before": 5,
+        "after": 5
+      },
+      {
+        "id": "flower-17649230811",
+        "relevantShown": 5,
+        "before": 4,
+        "after": 5
+      },
+      {
+        "id": "flower-2225411981",
+        "relevantShown": 1,
+        "before": 2,
+        "after": 4
+      },
+      {
+        "id": "flower-5840476802",
+        "relevantShown": 3,
+        "before": 1,
+        "after": 3
+      },
+      {
+        "id": "flower-3415176946",
+        "relevantShown": 4,
+        "before": 2,
+        "after": 4
+      },
+      {
+        "id": "flower-16316557109",
+        "relevantShown": 2,
+        "before": 0,
+        "after": 4
+      },
+      {
+        "id": "flower-13342823005",
+        "relevantShown": 3,
+        "before": 4,
+        "after": 5
+      },
+      {
+        "id": "flower-9609569441",
+        "relevantShown": 1,
+        "before": 2,
+        "after": 3
+      },
+      {
+        "id": "flower-17165596357",
+        "relevantShown": 1,
+        "before": 1,
+        "after": 2
+      },
+      {
+        "id": "flower-4735314389",
+        "relevantShown": 5,
+        "before": 2,
+        "after": 4
+      },
+      {
+        "id": "flower-4765063233",
+        "relevantShown": 5,
+        "before": 1,
+        "after": 1
+      },
+      {
+        "id": "flower-2788276815",
+        "relevantShown": 4,
+        "before": 3,
+        "after": 3
+      },
+      {
+        "id": "flower-15901230359",
+        "relevantShown": 2,
+        "before": 1,
+        "after": 3
+      },
+      {
+        "id": "flower-8671682526",
+        "relevantShown": 5,
+        "before": 5,
+        "after": 5
+      },
+      {
+        "id": "flower-898102603",
+        "relevantShown": 1,
+        "before": 1,
+        "after": 4
+      },
+      {
+        "id": "flower-2409069862",
+        "relevantShown": 5,
+        "before": 3,
+        "after": 2
+      },
+      {
+        "id": "flower-11102341464",
+        "relevantShown": 1,
+        "before": 0,
+        "after": 0
+      },
+      {
+        "id": "flower-3873271620",
+        "relevantShown": 4,
+        "before": 3,
+        "after": 5
+      },
+      {
+        "id": "flower-3526860692",
+        "relevantShown": 0,
+        "before": 0,
+        "after": 1
+      },
+      {
+        "id": "flower-4609166128",
+        "relevantShown": 5,
+        "before": 4,
+        "after": 5
+      },
+      {
+        "id": "flower-394990940",
+        "relevantShown": 4,
+        "before": 1,
+        "after": 3
+      },
+      {
+        "id": "flower-145862135",
+        "relevantShown": 5,
+        "before": 4,
+        "after": 4
+      },
+      {
+        "id": "flower-5088766459",
+        "relevantShown": 4,
+        "before": 2,
+        "after": 5
+      },
+      {
+        "id": "flower-16018886851",
+        "relevantShown": 0,
+        "before": 2,
+        "after": 2
+      },
+      {
+        "id": "flower-3713368809",
+        "relevantShown": 1,
+        "before": 0,
+        "after": 1
+      },
+      {
+        "id": "flower-13264214185",
+        "relevantShown": 1,
+        "before": 1,
+        "after": 5
+      },
+      {
+        "id": "flower-17062080069",
+        "relevantShown": 5,
+        "before": 1,
+        "after": 1
+      },
+      {
+        "id": "flower-110472418",
+        "relevantShown": 3,
+        "before": 2,
+        "after": 4
+      },
+      {
+        "id": "flower-3661675690",
+        "relevantShown": 3,
+        "before": 3,
+        "after": 2
+      },
+      {
+        "id": "flower-3500121696",
+        "relevantShown": 4,
+        "before": 1,
+        "after": 1
+      },
+      {
+        "id": "flower-14683774134",
+        "relevantShown": 4,
+        "before": 2,
+        "after": 2
+      },
+      {
+        "id": "flower-14414100710",
+        "relevantShown": 3,
+        "before": 3,
+        "after": 4
+      },
+      {
+        "id": "flower-3001531316",
+        "relevantShown": 3,
+        "before": 2,
+        "after": 4
+      },
+      {
+        "id": "flower-19697910486",
+        "relevantShown": 4,
+        "before": 1,
+        "after": 4
+      },
+      {
+        "id": "flower-274848710",
+        "relevantShown": 4,
+        "before": 4,
+        "after": 5
+      },
+      {
+        "id": "flower-20905163782",
+        "relevantShown": 2,
+        "before": 3,
+        "after": 3
+      },
+      {
+        "id": "flower-15266715291",
+        "relevantShown": 4,
+        "before": 2,
+        "after": 2
+      },
+      {
+        "id": "flower-9485002920",
+        "relevantShown": 4,
+        "before": 4,
+        "after": 5
+      },
+      {
+        "id": "flower-4080112931",
+        "relevantShown": 4,
+        "before": 3,
+        "after": 5
+      },
+      {
+        "id": "flower-16143151468",
+        "relevantShown": 4,
+        "before": 2,
+        "after": 3
+      },
+      {
+        "id": "flower-14889779907",
+        "relevantShown": 1,
+        "before": 2,
+        "after": 4
+      },
+      {
+        "id": "flower-6482016425",
+        "relevantShown": 3,
+        "before": 3,
+        "after": 3
+      },
+      {
+        "id": "flower-3514340206",
+        "relevantShown": 3,
+        "before": 2,
+        "after": 3
+      },
+      {
+        "id": "flower-20704967595",
+        "relevantShown": 4,
+        "before": 3,
+        "after": 4
+      },
+      {
+        "id": "flower-1880606744",
+        "relevantShown": 3,
+        "before": 2,
+        "after": 3
+      },
+      {
+        "id": "flower-3466923719",
+        "relevantShown": 2,
+        "before": 4,
+        "after": 4
+      },
+      {
+        "id": "flower-5979668702",
+        "relevantShown": 3,
+        "before": 2,
+        "after": 2
+      },
+      {
+        "id": "flower-5556633113",
+        "relevantShown": 3,
+        "before": 3,
+        "after": 3
+      },
+      {
+        "id": "flower-1240626292",
+        "relevantShown": 3,
+        "before": 2,
+        "after": 3
+      },
+      {
+        "id": "flower-8174970894",
+        "relevantShown": 4,
+        "before": 3,
+        "after": 1
+      },
+      {
+        "id": "flower-7857605684",
+        "relevantShown": 4,
+        "before": 3,
+        "after": 5
+      },
+      {
+        "id": "flower-8563099326",
+        "relevantShown": 4,
+        "before": 1,
+        "after": 5
+      },
+      {
+        "id": "flower-9558632814",
+        "relevantShown": 3,
+        "before": 3,
+        "after": 5
+      },
+      {
+        "id": "flower-8705462313",
+        "relevantShown": 3,
+        "before": 3,
+        "after": 3
+      },
+      {
+        "id": "flower-9231555352",
+        "relevantShown": 3,
+        "before": 1,
+        "after": 3
+      },
+      {
+        "id": "flower-4160805260",
+        "relevantShown": 4,
+        "before": 3,
+        "after": 3
+      },
+      {
+        "id": "flower-20777358950",
+        "relevantShown": 4,
+        "before": 3,
+        "after": 3
+      },
+      {
+        "id": "flower-15241052342",
+        "relevantShown": 1,
+        "before": 2,
+        "after": 2
+      },
+      {
+        "id": "flower-4933230547",
+        "relevantShown": 2,
+        "before": 4,
+        "after": 4
+      },
+      {
+        "id": "flower-3883895985",
+        "relevantShown": 4,
+        "before": 1,
+        "after": 2
+      },
+      {
+        "id": "flower-4816636411",
+        "relevantShown": 5,
+        "before": 2,
+        "after": 2
+      },
+      {
+        "id": "flower-9783416751",
+        "relevantShown": 3,
+        "before": 3,
+        "after": 3
+      },
+      {
+        "id": "flower-8712270243",
+        "relevantShown": 4,
+        "before": 3,
+        "after": 5
+      },
+      {
+        "id": "flower-5716293002",
+        "relevantShown": 5,
+        "before": 3,
+        "after": 4
+      },
+      {
+        "id": "flower-5811004432",
+        "relevantShown": 3,
+        "before": 3,
+        "after": 5
+      },
+      {
+        "id": "flower-2421740440",
+        "relevantShown": 2,
+        "before": 1,
+        "after": 4
+      },
+      {
+        "id": "flower-146884869",
+        "relevantShown": 5,
+        "before": 4,
+        "after": 3
+      },
+      {
+        "id": "flower-4644110077",
+        "relevantShown": 4,
+        "before": 4,
+        "after": 4
+      },
+      {
+        "id": "flower-779359602",
+        "relevantShown": 4,
+        "before": 4,
+        "after": 4
+      },
+      {
+        "id": "flower-11746367",
+        "relevantShown": 3,
+        "before": 1,
+        "after": 5
+      },
+      {
+        "id": "flower-5674167473",
+        "relevantShown": 4,
+        "before": 4,
+        "after": 3
+      },
+      {
+        "id": "flower-17408197905",
+        "relevantShown": 0,
+        "before": 2,
+        "after": 3
+      },
+      {
+        "id": "flower-2374855021",
+        "relevantShown": 1,
+        "before": 1,
+        "after": 3
+      },
+      {
+        "id": "flower-16644790896",
+        "relevantShown": 5,
+        "before": 2,
+        "after": 3
+      },
+      {
+        "id": "flower-16751015081",
+        "relevantShown": 4,
+        "before": 0,
+        "after": 1
+      },
+      {
+        "id": "flower-17189456156",
+        "relevantShown": 3,
+        "before": 3,
+        "after": 4
+      },
+      {
+        "id": "flower-17012955700",
+        "relevantShown": 4,
+        "before": 2,
+        "after": 5
+      },
+      {
+        "id": "flower-2426849837",
+        "relevantShown": 3,
+        "before": 4,
+        "after": 5
+      },
+      {
+        "id": "flower-7042692841",
+        "relevantShown": 2,
+        "before": 3,
+        "after": 5
+      },
+      {
+        "id": "flower-4546316433",
+        "relevantShown": 2,
+        "before": 2,
+        "after": 3
+      },
+      {
+        "id": "flower-5891485349",
+        "relevantShown": 5,
+        "before": 3,
+        "after": 2
+      },
+      {
+        "id": "flower-7775145448",
+        "relevantShown": 3,
+        "before": 2,
+        "after": 3
+      },
+      {
+        "id": "flower-14078067903",
+        "relevantShown": 2,
+        "before": 3,
+        "after": 3
+      },
+      {
+        "id": "flower-6998661030",
+        "relevantShown": 0,
+        "before": 1,
+        "after": 1
+      },
+      {
+        "id": "flower-3502615974",
+        "relevantShown": 2,
+        "before": 3,
+        "after": 4
+      },
+      {
+        "id": "flower-3511104954",
+        "relevantShown": 4,
+        "before": 5,
+        "after": 4
+      },
+      {
+        "id": "flower-5603625247",
+        "relevantShown": 3,
+        "before": 3,
+        "after": 5
+      },
+      {
+        "id": "flower-14097366955",
+        "relevantShown": 5,
+        "before": 5,
+        "after": 4
+      },
+      {
+        "id": "flower-7144016605",
+        "relevantShown": 3,
+        "before": 4,
+        "after": 5
+      },
+      {
+        "id": "flower-14087860553",
+        "relevantShown": 0,
+        "before": 0,
+        "after": 0
+      },
+      {
+        "id": "flower-15275144259",
+        "relevantShown": 0,
+        "before": 2,
+        "after": 0
+      },
+      {
+        "id": "flower-4571353297",
+        "relevantShown": 3,
+        "before": 0,
+        "after": 3
+      }
+    ]
+  },
+  "earth": {
+    "atlasSHA256": "e25613271fd42b36bcafc58bafc314d5f004c720a747b53d1892bedea1be6917",
+    "vectorsSHA256": "1149b245fb105e380db2f9ff18b0bddeb856dda83bbc2564dd8c0a403c07f464",
+    "queries": 240,
+    "randomPrecisionAt5": 0.09623431,
+    "remainingRandomPrecisionAt5": 0.08413462,
+    "color": {
+      "precisionAt5": 0.48166667,
+      "hitRateAt5": 0.825,
+      "meanAveragePrecision": 0.32137746
+    },
+    "balanced": {
+      "precisionAt5": 0.66583333,
+      "hitRateAt5": 0.93333333,
+      "meanAveragePrecision": 0.47569184
+    },
+    "semantic": {
+      "precisionAt5": 0.6625,
+      "hitRateAt5": 0.93333333,
+      "meanAveragePrecision": 0.50825027
+    },
+    "unchanged": {
+      "precisionAt5": 0.545,
+      "hitRateAt5": 0.87083333,
+      "meanAveragePrecision": 0.43470971
+    },
+    "feedback": {
+      "precisionAt5": 0.7125,
+      "hitRateAt5": 0.9625,
+      "meanAveragePrecision": 0.53654024
+    },
+    "changes": {
+      "improved": 127,
+      "tied": 95,
+      "worsened": 18
+    },
+    "examples": [
+      {
+        "id": "earth-AnnualCrop-205",
+        "label": "annual crop",
+        "originalURL": "https://sebby1770.github.io/realtime-object-detection-web-app/?atlas=earth#i=22&c=0",
+        "feedbackURL": "https://sebby1770.github.io/realtime-object-detection-web-app/?atlas=earth#i=22&c=0&yes=13%2C6&no=231%2C31%2C228",
+        "relevantShown": 2,
+        "before": 0,
+        "after": 5
+      },
+      {
+        "id": "earth-Highway-1628",
+        "label": "highway",
+        "originalURL": "https://sebby1770.github.io/realtime-object-detection-web-app/?atlas=earth#i=78&c=0",
+        "feedbackURL": "https://sebby1770.github.io/realtime-object-detection-web-app/?atlas=earth#i=78&c=0&yes=75%2C89%2C95&no=199%2C189",
+        "relevantShown": 3,
+        "before": 4,
+        "after": 2
+      }
+    ],
+    "classes": [
+      {
+        "label": "annual crop",
+        "queries": 24,
+        "color": {
+          "precisionAt5": 0.25833333,
+          "hitRateAt5": 0.625,
+          "meanAveragePrecision": 0.18393098
+        },
+        "balanced": {
+          "precisionAt5": 0.64166667,
+          "hitRateAt5": 0.95833333,
+          "meanAveragePrecision": 0.41652214
+        },
+        "semantic": {
+          "precisionAt5": 0.675,
+          "hitRateAt5": 0.95833333,
+          "meanAveragePrecision": 0.49726337
+        },
+        "unchanged": {
+          "precisionAt5": 0.525,
+          "hitRateAt5": 0.79166667,
+          "meanAveragePrecision": 0.42094006
+        },
+        "feedback": {
+          "precisionAt5": 0.725,
+          "hitRateAt5": 0.95833333,
+          "meanAveragePrecision": 0.57121624
+        }
+      },
+      {
+        "label": "forest",
+        "queries": 24,
+        "color": {
+          "precisionAt5": 0.80833333,
+          "hitRateAt5": 0.91666667,
+          "meanAveragePrecision": 0.57979352
+        },
+        "balanced": {
+          "precisionAt5": 0.93333333,
+          "hitRateAt5": 0.95833333,
+          "meanAveragePrecision": 0.81307132
+        },
+        "semantic": {
+          "precisionAt5": 0.925,
+          "hitRateAt5": 1,
+          "meanAveragePrecision": 0.76251334
+        },
+        "unchanged": {
+          "precisionAt5": 0.83333333,
+          "hitRateAt5": 1,
+          "meanAveragePrecision": 0.67400785
+        },
+        "feedback": {
+          "precisionAt5": 0.925,
+          "hitRateAt5": 1,
+          "meanAveragePrecision": 0.73730842
+        }
+      },
+      {
+        "label": "herbaceous vegetation",
+        "queries": 24,
+        "color": {
+          "precisionAt5": 0.35,
+          "hitRateAt5": 0.83333333,
+          "meanAveragePrecision": 0.20114608
+        },
+        "balanced": {
+          "precisionAt5": 0.575,
+          "hitRateAt5": 1,
+          "meanAveragePrecision": 0.4092906
+        },
+        "semantic": {
+          "precisionAt5": 0.625,
+          "hitRateAt5": 0.95833333,
+          "meanAveragePrecision": 0.46991927
+        },
+        "unchanged": {
+          "precisionAt5": 0.50833333,
+          "hitRateAt5": 0.91666667,
+          "meanAveragePrecision": 0.39872222
+        },
+        "feedback": {
+          "precisionAt5": 0.75,
+          "hitRateAt5": 1,
+          "meanAveragePrecision": 0.49055742
+        }
+      },
+      {
+        "label": "highway",
+        "queries": 24,
+        "color": {
+          "precisionAt5": 0.35,
+          "hitRateAt5": 0.875,
+          "meanAveragePrecision": 0.24895077
+        },
+        "balanced": {
+          "precisionAt5": 0.54166667,
+          "hitRateAt5": 0.95833333,
+          "meanAveragePrecision": 0.35127992
+        },
+        "semantic": {
+          "precisionAt5": 0.5,
+          "hitRateAt5": 0.91666667,
+          "meanAveragePrecision": 0.35197994
+        },
+        "unchanged": {
+          "precisionAt5": 0.34166667,
+          "hitRateAt5": 0.83333333,
+          "meanAveragePrecision": 0.28587162
+        },
+        "feedback": {
+          "precisionAt5": 0.45833333,
+          "hitRateAt5": 0.875,
+          "meanAveragePrecision": 0.39609752
+        }
+      },
+      {
+        "label": "industrial",
+        "queries": 24,
+        "color": {
+          "precisionAt5": 0.79166667,
+          "hitRateAt5": 1,
+          "meanAveragePrecision": 0.6266594
+        },
+        "balanced": {
+          "precisionAt5": 0.9,
+          "hitRateAt5": 0.95833333,
+          "meanAveragePrecision": 0.7865936
+        },
+        "semantic": {
+          "precisionAt5": 0.85833333,
+          "hitRateAt5": 0.95833333,
+          "meanAveragePrecision": 0.70674144
+        },
+        "unchanged": {
+          "precisionAt5": 0.78333333,
+          "hitRateAt5": 0.91666667,
+          "meanAveragePrecision": 0.62749548
+        },
+        "feedback": {
+          "precisionAt5": 0.96666667,
+          "hitRateAt5": 1,
+          "meanAveragePrecision": 0.78990036
+        }
+      },
+      {
+        "label": "pasture",
+        "queries": 24,
+        "color": {
+          "precisionAt5": 0.65833333,
+          "hitRateAt5": 0.91666667,
+          "meanAveragePrecision": 0.31753364
+        },
+        "balanced": {
+          "precisionAt5": 0.83333333,
+          "hitRateAt5": 0.95833333,
+          "meanAveragePrecision": 0.47332944
+        },
+        "semantic": {
+          "precisionAt5": 0.73333333,
+          "hitRateAt5": 0.91666667,
+          "meanAveragePrecision": 0.53272687
+        },
+        "unchanged": {
+          "precisionAt5": 0.61666667,
+          "hitRateAt5": 0.95833333,
+          "meanAveragePrecision": 0.44092187
+        },
+        "feedback": {
+          "precisionAt5": 0.79166667,
+          "hitRateAt5": 1,
+          "meanAveragePrecision": 0.5459361
+        }
+      },
+      {
+        "label": "permanent crop",
+        "queries": 24,
+        "color": {
+          "precisionAt5": 0.25833333,
+          "hitRateAt5": 0.70833333,
+          "meanAveragePrecision": 0.21611032
+        },
+        "balanced": {
+          "precisionAt5": 0.49166667,
+          "hitRateAt5": 0.875,
+          "meanAveragePrecision": 0.34101307
+        },
+        "semantic": {
+          "precisionAt5": 0.575,
+          "hitRateAt5": 0.91666667,
+          "meanAveragePrecision": 0.38604198
+        },
+        "unchanged": {
+          "precisionAt5": 0.375,
+          "hitRateAt5": 0.83333333,
+          "meanAveragePrecision": 0.29962965
+        },
+        "feedback": {
+          "precisionAt5": 0.54166667,
+          "hitRateAt5": 0.875,
+          "meanAveragePrecision": 0.39459046
+        }
+      },
+      {
+        "label": "residential",
+        "queries": 24,
+        "color": {
+          "precisionAt5": 0.45833333,
+          "hitRateAt5": 0.83333333,
+          "meanAveragePrecision": 0.25560681
+        },
+        "balanced": {
+          "precisionAt5": 0.66666667,
+          "hitRateAt5": 1,
+          "meanAveragePrecision": 0.41204955
+        },
+        "semantic": {
+          "precisionAt5": 0.675,
+          "hitRateAt5": 1,
+          "meanAveragePrecision": 0.45970637
+        },
+        "unchanged": {
+          "precisionAt5": 0.475,
+          "hitRateAt5": 0.91666667,
+          "meanAveragePrecision": 0.35698763
+        },
+        "feedback": {
+          "precisionAt5": 0.69166667,
+          "hitRateAt5": 0.95833333,
+          "meanAveragePrecision": 0.47686636
+        }
+      },
+      {
+        "label": "river",
+        "queries": 24,
+        "color": {
+          "precisionAt5": 0.3,
+          "hitRateAt5": 0.75,
+          "meanAveragePrecision": 0.23979984
+        },
+        "balanced": {
+          "precisionAt5": 0.25833333,
+          "hitRateAt5": 0.75,
+          "meanAveragePrecision": 0.2470061
+        },
+        "semantic": {
+          "precisionAt5": 0.26666667,
+          "hitRateAt5": 0.79166667,
+          "meanAveragePrecision": 0.21151452
+        },
+        "unchanged": {
+          "precisionAt5": 0.2,
+          "hitRateAt5": 0.66666667,
+          "meanAveragePrecision": 0.19464283
+        },
+        "feedback": {
+          "precisionAt5": 0.36666667,
+          "hitRateAt5": 1,
+          "meanAveragePrecision": 0.2401667
+        }
+      },
+      {
+        "label": "sea or lake",
+        "queries": 24,
+        "color": {
+          "precisionAt5": 0.58333333,
+          "hitRateAt5": 0.79166667,
+          "meanAveragePrecision": 0.34424323
+        },
+        "balanced": {
+          "precisionAt5": 0.81666667,
+          "hitRateAt5": 0.91666667,
+          "meanAveragePrecision": 0.50676262
+        },
+        "semantic": {
+          "precisionAt5": 0.79166667,
+          "hitRateAt5": 0.91666667,
+          "meanAveragePrecision": 0.70409558
+        },
+        "unchanged": {
+          "precisionAt5": 0.79166667,
+          "hitRateAt5": 0.875,
+          "meanAveragePrecision": 0.6478779
+        },
+        "feedback": {
+          "precisionAt5": 0.90833333,
+          "hitRateAt5": 0.95833333,
+          "meanAveragePrecision": 0.72276284
+        }
+      }
+    ],
+    "feedbackHits": [
+      {
+        "id": "earth-AnnualCrop-944",
+        "relevantShown": 4,
+        "before": 4,
+        "after": 4
+      },
+      {
+        "id": "earth-AnnualCrop-320",
+        "relevantShown": 3,
+        "before": 4,
+        "after": 4
+      },
+      {
+        "id": "earth-AnnualCrop-692",
+        "relevantShown": 5,
+        "before": 3,
+        "after": 4
+      },
+      {
+        "id": "earth-AnnualCrop-1333",
+        "relevantShown": 5,
+        "before": 3,
+        "after": 4
+      },
+      {
+        "id": "earth-AnnualCrop-2926",
+        "relevantShown": 4,
+        "before": 4,
+        "after": 4
+      },
+      {
+        "id": "earth-AnnualCrop-339",
+        "relevantShown": 3,
+        "before": 2,
+        "after": 3
+      },
+      {
+        "id": "earth-AnnualCrop-2865",
+        "relevantShown": 5,
+        "before": 4,
+        "after": 4
+      },
+      {
+        "id": "earth-AnnualCrop-2745",
+        "relevantShown": 5,
+        "before": 4,
+        "after": 4
+      },
+      {
+        "id": "earth-AnnualCrop-1687",
+        "relevantShown": 5,
+        "before": 5,
+        "after": 5
+      },
+      {
+        "id": "earth-AnnualCrop-2683",
+        "relevantShown": 1,
+        "before": 1,
+        "after": 4
+      },
+      {
+        "id": "earth-AnnualCrop-256",
+        "relevantShown": 5,
+        "before": 4,
+        "after": 4
+      },
+      {
+        "id": "earth-AnnualCrop-759",
+        "relevantShown": 0,
+        "before": 0,
+        "after": 3
+      },
+      {
+        "id": "earth-AnnualCrop-118",
+        "relevantShown": 3,
+        "before": 1,
+        "after": 1
+      },
+      {
+        "id": "earth-AnnualCrop-1771",
+        "relevantShown": 2,
+        "before": 0,
+        "after": 4
+      },
+      {
+        "id": "earth-AnnualCrop-2892",
+        "relevantShown": 3,
+        "before": 5,
+        "after": 5
+      },
+      {
+        "id": "earth-AnnualCrop-379",
+        "relevantShown": 5,
+        "before": 5,
+        "after": 4
+      },
+      {
+        "id": "earth-AnnualCrop-2733",
+        "relevantShown": 4,
+        "before": 5,
+        "after": 4
+      },
+      {
+        "id": "earth-AnnualCrop-2556",
+        "relevantShown": 4,
+        "before": 2,
+        "after": 4
+      },
+      {
+        "id": "earth-AnnualCrop-2970",
+        "relevantShown": 4,
+        "before": 2,
+        "after": 4
+      },
+      {
+        "id": "earth-AnnualCrop-2619",
+        "relevantShown": 1,
+        "before": 0,
+        "after": 1
+      },
+      {
+        "id": "earth-AnnualCrop-2587",
+        "relevantShown": 4,
+        "before": 3,
+        "after": 5
+      },
+      {
+        "id": "earth-AnnualCrop-232",
+        "relevantShown": 3,
+        "before": 2,
+        "after": 3
+      },
+      {
+        "id": "earth-AnnualCrop-205",
+        "relevantShown": 2,
+        "before": 0,
+        "after": 5
+      },
+      {
+        "id": "earth-AnnualCrop-6",
+        "relevantShown": 1,
+        "before": 0,
+        "after": 0
+      },
+      {
+        "id": "earth-Forest-1037",
+        "relevantShown": 5,
+        "before": 5,
+        "after": 5
+      },
+      {
+        "id": "earth-Forest-2591",
+        "relevantShown": 5,
+        "before": 4,
+        "after": 4
+      },
+      {
+        "id": "earth-Forest-1855",
+        "relevantShown": 5,
+        "before": 4,
+        "after": 5
+      },
+      {
+        "id": "earth-Forest-2630",
+        "relevantShown": 5,
+        "before": 5,
+        "after": 5
+      },
+      {
+        "id": "earth-Forest-1876",
+        "relevantShown": 5,
+        "before": 3,
+        "after": 4
+      },
+      {
+        "id": "earth-Forest-2768",
+        "relevantShown": 5,
+        "before": 5,
+        "after": 5
+      },
+      {
+        "id": "earth-Forest-2209",
+        "relevantShown": 5,
+        "before": 4,
+        "after": 4
+      },
+      {
+        "id": "earth-Forest-1916",
+        "relevantShown": 3,
+        "before": 2,
+        "after": 5
+      },
+      {
+        "id": "earth-Forest-2544",
+        "relevantShown": 5,
+        "before": 3,
+        "after": 4
+      },
+      {
+        "id": "earth-Forest-2734",
+        "relevantShown": 5,
+        "before": 5,
+        "after": 5
+      },
+      {
+        "id": "earth-Forest-2549",
+        "relevantShown": 5,
+        "before": 4,
+        "after": 4
+      },
+      {
+        "id": "earth-Forest-265",
+        "relevantShown": 5,
+        "before": 5,
+        "after": 5
+      },
+      {
+        "id": "earth-Forest-2493",
+        "relevantShown": 5,
+        "before": 3,
+        "after": 4
+      },
+      {
+        "id": "earth-Forest-597",
+        "relevantShown": 5,
+        "before": 4,
+        "after": 4
+      },
+      {
+        "id": "earth-Forest-1071",
+        "relevantShown": 5,
+        "before": 5,
+        "after": 5
+      },
+      {
+        "id": "earth-Forest-475",
+        "relevantShown": 5,
+        "before": 5,
+        "after": 5
+      },
+      {
+        "id": "earth-Forest-2475",
+        "relevantShown": 4,
+        "before": 2,
+        "after": 4
+      },
+      {
+        "id": "earth-Forest-510",
+        "relevantShown": 5,
+        "before": 5,
+        "after": 5
+      },
+      {
+        "id": "earth-Forest-2986",
+        "relevantShown": 1,
+        "before": 4,
+        "after": 5
+      },
+      {
+        "id": "earth-Forest-734",
+        "relevantShown": 5,
+        "before": 5,
+        "after": 5
+      },
+      {
+        "id": "earth-Forest-190",
+        "relevantShown": 5,
+        "before": 4,
+        "after": 5
+      },
+      {
+        "id": "earth-Forest-1134",
+        "relevantShown": 5,
+        "before": 4,
+        "after": 4
+      },
+      {
+        "id": "earth-Forest-2113",
+        "relevantShown": 5,
+        "before": 5,
+        "after": 5
+      },
+      {
+        "id": "earth-Forest-1760",
+        "relevantShown": 3,
+        "before": 5,
+        "after": 5
+      },
+      {
+        "id": "earth-HerbaceousVegetation-282",
+        "relevantShown": 5,
+        "before": 3,
+        "after": 4
+      },
+      {
+        "id": "earth-HerbaceousVegetation-165",
+        "relevantShown": 4,
+        "before": 5,
+        "after": 5
+      },
+      {
+        "id": "earth-HerbaceousVegetation-632",
+        "relevantShown": 3,
+        "before": 3,
+        "after": 5
+      },
+      {
+        "id": "earth-HerbaceousVegetation-293",
+        "relevantShown": 2,
+        "before": 0,
+        "after": 1
+      },
+      {
+        "id": "earth-HerbaceousVegetation-2317",
+        "relevantShown": 5,
+        "before": 3,
+        "after": 4
+      },
+      {
+        "id": "earth-HerbaceousVegetation-1043",
+        "relevantShown": 3,
+        "before": 2,
+        "after": 4
+      },
+      {
+        "id": "earth-HerbaceousVegetation-4",
+        "relevantShown": 5,
+        "before": 3,
+        "after": 4
+      },
+      {
+        "id": "earth-HerbaceousVegetation-2228",
+        "relevantShown": 3,
+        "before": 2,
+        "after": 4
+      },
+      {
+        "id": "earth-HerbaceousVegetation-2144",
+        "relevantShown": 4,
+        "before": 2,
+        "after": 4
+      },
+      {
+        "id": "earth-HerbaceousVegetation-2776",
+        "relevantShown": 1,
+        "before": 1,
+        "after": 4
+      },
+      {
+        "id": "earth-HerbaceousVegetation-612",
+        "relevantShown": 3,
+        "before": 2,
+        "after": 3
+      },
+      {
+        "id": "earth-HerbaceousVegetation-16",
+        "relevantShown": 5,
+        "before": 3,
+        "after": 4
+      },
+      {
+        "id": "earth-HerbaceousVegetation-793",
+        "relevantShown": 1,
+        "before": 2,
+        "after": 4
+      },
+      {
+        "id": "earth-HerbaceousVegetation-2170",
+        "relevantShown": 0,
+        "before": 1,
+        "after": 2
+      },
+      {
+        "id": "earth-HerbaceousVegetation-875",
+        "relevantShown": 5,
+        "before": 4,
+        "after": 4
+      },
+      {
+        "id": "earth-HerbaceousVegetation-2572",
+        "relevantShown": 4,
+        "before": 4,
+        "after": 4
+      },
+      {
+        "id": "earth-HerbaceousVegetation-2525",
+        "relevantShown": 4,
+        "before": 4,
+        "after": 5
+      },
+      {
+        "id": "earth-HerbaceousVegetation-1246",
+        "relevantShown": 4,
+        "before": 5,
+        "after": 5
+      },
+      {
+        "id": "earth-HerbaceousVegetation-2077",
+        "relevantShown": 3,
+        "before": 1,
+        "after": 2
+      },
+      {
+        "id": "earth-HerbaceousVegetation-68",
+        "relevantShown": 1,
+        "before": 2,
+        "after": 3
+      },
+      {
+        "id": "earth-HerbaceousVegetation-872",
+        "relevantShown": 3,
+        "before": 3,
+        "after": 4
+      },
+      {
+        "id": "earth-HerbaceousVegetation-904",
+        "relevantShown": 3,
+        "before": 0,
+        "after": 4
+      },
+      {
+        "id": "earth-HerbaceousVegetation-2679",
+        "relevantShown": 3,
+        "before": 2,
+        "after": 3
+      },
+      {
+        "id": "earth-HerbaceousVegetation-454",
+        "relevantShown": 1,
+        "before": 4,
+        "after": 4
+      },
+      {
+        "id": "earth-Highway-2363",
+        "relevantShown": 1,
+        "before": 1,
+        "after": 3
+      },
+      {
+        "id": "earth-Highway-7",
+        "relevantShown": 3,
+        "before": 2,
+        "after": 3
+      },
+      {
+        "id": "earth-Highway-324",
+        "relevantShown": 0,
+        "before": 1,
+        "after": 1
+      },
+      {
+        "id": "earth-Highway-1510",
+        "relevantShown": 4,
+        "before": 0,
+        "after": 1
+      },
+      {
+        "id": "earth-Highway-1897",
+        "relevantShown": 0,
+        "before": 0,
+        "after": 0
+      },
+      {
+        "id": "earth-Highway-1099",
+        "relevantShown": 2,
+        "before": 0,
+        "after": 2
+      },
+      {
+        "id": "earth-Highway-1628",
+        "relevantShown": 3,
+        "before": 4,
+        "after": 2
+      },
+      {
+        "id": "earth-Highway-1137",
+        "relevantShown": 4,
+        "before": 2,
+        "after": 3
+      },
+      {
+        "id": "earth-Highway-1451",
+        "relevantShown": 1,
+        "before": 0,
+        "after": 1
+      },
+      {
+        "id": "earth-Highway-348",
+        "relevantShown": 4,
+        "before": 3,
+        "after": 3
+      },
+      {
+        "id": "earth-Highway-612",
+        "relevantShown": 1,
+        "before": 1,
+        "after": 0
+      },
+      {
+        "id": "earth-Highway-770",
+        "relevantShown": 2,
+        "before": 1,
+        "after": 4
+      },
+      {
+        "id": "earth-Highway-2155",
+        "relevantShown": 2,
+        "before": 3,
+        "after": 3
+      },
+      {
+        "id": "earth-Highway-1143",
+        "relevantShown": 4,
+        "before": 3,
+        "after": 4
+      },
+      {
+        "id": "earth-Highway-188",
+        "relevantShown": 3,
+        "before": 3,
+        "after": 3
+      },
+      {
+        "id": "earth-Highway-882",
+        "relevantShown": 1,
+        "before": 2,
+        "after": 2
+      },
+      {
+        "id": "earth-Highway-953",
+        "relevantShown": 4,
+        "before": 3,
+        "after": 3
+      },
+      {
+        "id": "earth-Highway-589",
+        "relevantShown": 3,
+        "before": 2,
+        "after": 2
+      },
+      {
+        "id": "earth-Highway-410",
+        "relevantShown": 2,
+        "before": 1,
+        "after": 4
+      },
+      {
+        "id": "earth-Highway-396",
+        "relevantShown": 1,
+        "before": 2,
+        "after": 3
+      },
+      {
+        "id": "earth-Highway-1691",
+        "relevantShown": 1,
+        "before": 2,
+        "after": 3
+      },
+      {
+        "id": "earth-Highway-2373",
+        "relevantShown": 4,
+        "before": 3,
+        "after": 4
+      },
+      {
+        "id": "earth-Highway-50",
+        "relevantShown": 5,
+        "before": 1,
+        "after": 1
+      },
+      {
+        "id": "earth-Highway-2168",
+        "relevantShown": 5,
+        "before": 1,
+        "after": 0
+      },
+      {
+        "id": "earth-Industrial-869",
+        "relevantShown": 5,
+        "before": 5,
+        "after": 5
+      },
+      {
+        "id": "earth-Industrial-13",
+        "relevantShown": 2,
+        "before": 2,
+        "after": 5
+      },
+      {
+        "id": "earth-Industrial-1031",
+        "relevantShown": 4,
+        "before": 0,
+        "after": 5
+      },
+      {
+        "id": "earth-Industrial-1392",
+        "relevantShown": 5,
+        "before": 5,
+        "after": 5
+      },
+      {
+        "id": "earth-Industrial-432",
+        "relevantShown": 5,
+        "before": 5,
+        "after": 5
+      },
+      {
+        "id": "earth-Industrial-2059",
+        "relevantShown": 5,
+        "before": 5,
+        "after": 5
+      },
+      {
+        "id": "earth-Industrial-2185",
+        "relevantShown": 5,
+        "before": 4,
+        "after": 5
+      },
+      {
+        "id": "earth-Industrial-1537",
+        "relevantShown": 5,
+        "before": 5,
+        "after": 5
+      },
+      {
+        "id": "earth-Industrial-1849",
+        "relevantShown": 5,
+        "before": 4,
+        "after": 5
+      },
+      {
+        "id": "earth-Industrial-841",
+        "relevantShown": 3,
+        "before": 4,
+        "after": 5
+      },
+      {
+        "id": "earth-Industrial-861",
+        "relevantShown": 5,
+        "before": 5,
+        "after": 5
+      },
+      {
+        "id": "earth-Industrial-823",
+        "relevantShown": 5,
+        "before": 2,
+        "after": 5
+      },
+      {
+        "id": "earth-Industrial-118",
+        "relevantShown": 5,
+        "before": 5,
+        "after": 5
+      },
+      {
+        "id": "earth-Industrial-929",
+        "relevantShown": 5,
+        "before": 5,
+        "after": 5
+      },
+      {
+        "id": "earth-Industrial-1633",
+        "relevantShown": 3,
+        "before": 4,
+        "after": 5
+      },
+      {
+        "id": "earth-Industrial-1336",
+        "relevantShown": 4,
+        "before": 4,
+        "after": 5
+      },
+      {
+        "id": "earth-Industrial-2277",
+        "relevantShown": 5,
+        "before": 4,
+        "after": 5
+      },
+      {
+        "id": "earth-Industrial-1321",
+        "relevantShown": 3,
+        "before": 1,
+        "after": 4
+      },
+      {
+        "id": "earth-Industrial-1396",
+        "relevantShown": 5,
+        "before": 5,
+        "after": 5
+      },
+      {
+        "id": "earth-Industrial-1505",
+        "relevantShown": 5,
+        "before": 5,
+        "after": 5
+      },
+      {
+        "id": "earth-Industrial-887",
+        "relevantShown": 4,
+        "before": 5,
+        "after": 5
+      },
+      {
+        "id": "earth-Industrial-1338",
+        "relevantShown": 0,
+        "before": 0,
+        "after": 2
+      },
+      {
+        "id": "earth-Industrial-1923",
+        "relevantShown": 5,
+        "before": 5,
+        "after": 5
+      },
+      {
+        "id": "earth-Industrial-1048",
+        "relevantShown": 5,
+        "before": 5,
+        "after": 5
+      },
+      {
+        "id": "earth-Pasture-467",
+        "relevantShown": 1,
+        "before": 4,
+        "after": 5
+      },
+      {
+        "id": "earth-Pasture-495",
+        "relevantShown": 5,
+        "before": 4,
+        "after": 4
+      },
+      {
+        "id": "earth-Pasture-614",
+        "relevantShown": 4,
+        "before": 2,
+        "after": 4
+      },
+      {
+        "id": "earth-Pasture-1483",
+        "relevantShown": 3,
+        "before": 2,
+        "after": 4
+      },
+      {
+        "id": "earth-Pasture-1689",
+        "relevantShown": 4,
+        "before": 3,
+        "after": 4
+      },
+      {
+        "id": "earth-Pasture-418",
+        "relevantShown": 5,
+        "before": 5,
+        "after": 4
+      },
+      {
+        "id": "earth-Pasture-1554",
+        "relevantShown": 3,
+        "before": 2,
+        "after": 3
+      },
+      {
+        "id": "earth-Pasture-304",
+        "relevantShown": 5,
+        "before": 4,
+        "after": 4
+      },
+      {
+        "id": "earth-Pasture-1577",
+        "relevantShown": 4,
+        "before": 4,
+        "after": 5
+      },
+      {
+        "id": "earth-Pasture-843",
+        "relevantShown": 5,
+        "before": 3,
+        "after": 3
+      },
+      {
+        "id": "earth-Pasture-379",
+        "relevantShown": 2,
+        "before": 4,
+        "after": 5
+      },
+      {
+        "id": "earth-Pasture-657",
+        "relevantShown": 0,
+        "before": 1,
+        "after": 2
+      },
+      {
+        "id": "earth-Pasture-831",
+        "relevantShown": 5,
+        "before": 3,
+        "after": 5
+      },
+      {
+        "id": "earth-Pasture-94",
+        "relevantShown": 5,
+        "before": 3,
+        "after": 4
+      },
+      {
+        "id": "earth-Pasture-1331",
+        "relevantShown": 5,
+        "before": 5,
+        "after": 4
+      },
+      {
+        "id": "earth-Pasture-122",
+        "relevantShown": 4,
+        "before": 4,
+        "after": 4
+      },
+      {
+        "id": "earth-Pasture-505",
+        "relevantShown": 5,
+        "before": 4,
+        "after": 3
+      },
+      {
+        "id": "earth-Pasture-1913",
+        "relevantShown": 5,
+        "before": 4,
+        "after": 4
+      },
+      {
+        "id": "earth-Pasture-111",
+        "relevantShown": 5,
+        "before": 1,
+        "after": 1
+      },
+      {
+        "id": "earth-Pasture-1653",
+        "relevantShown": 0,
+        "before": 1,
+        "after": 4
+      },
+      {
+        "id": "earth-Pasture-1198",
+        "relevantShown": 4,
+        "before": 4,
+        "after": 5
+      },
+      {
+        "id": "earth-Pasture-462",
+        "relevantShown": 4,
+        "before": 4,
+        "after": 5
+      },
+      {
+        "id": "earth-Pasture-1119",
+        "relevantShown": 2,
+        "before": 3,
+        "after": 5
+      },
+      {
+        "id": "earth-Pasture-1194",
+        "relevantShown": 3,
+        "before": 0,
+        "after": 4
+      },
+      {
+        "id": "earth-PermanentCrop-444",
+        "relevantShown": 3,
+        "before": 1,
+        "after": 4
+      },
+      {
+        "id": "earth-PermanentCrop-1063",
+        "relevantShown": 4,
+        "before": 3,
+        "after": 5
+      },
+      {
+        "id": "earth-PermanentCrop-1381",
+        "relevantShown": 4,
+        "before": 3,
+        "after": 2
+      },
+      {
+        "id": "earth-PermanentCrop-2401",
+        "relevantShown": 4,
+        "before": 5,
+        "after": 5
+      },
+      {
+        "id": "earth-PermanentCrop-1245",
+        "relevantShown": 4,
+        "before": 1,
+        "after": 3
+      },
+      {
+        "id": "earth-PermanentCrop-1277",
+        "relevantShown": 0,
+        "before": 1,
+        "after": 0
+      },
+      {
+        "id": "earth-PermanentCrop-1112",
+        "relevantShown": 1,
+        "before": 0,
+        "after": 0
+      },
+      {
+        "id": "earth-PermanentCrop-1005",
+        "relevantShown": 3,
+        "before": 2,
+        "after": 2
+      },
+      {
+        "id": "earth-PermanentCrop-1950",
+        "relevantShown": 2,
+        "before": 4,
+        "after": 5
+      },
+      {
+        "id": "earth-PermanentCrop-2233",
+        "relevantShown": 2,
+        "before": 0,
+        "after": 3
+      },
+      {
+        "id": "earth-PermanentCrop-229",
+        "relevantShown": 4,
+        "before": 1,
+        "after": 4
+      },
+      {
+        "id": "earth-PermanentCrop-17",
+        "relevantShown": 3,
+        "before": 2,
+        "after": 4
+      },
+      {
+        "id": "earth-PermanentCrop-145",
+        "relevantShown": 5,
+        "before": 2,
+        "after": 3
+      },
+      {
+        "id": "earth-PermanentCrop-463",
+        "relevantShown": 5,
+        "before": 2,
+        "after": 1
+      },
+      {
+        "id": "earth-PermanentCrop-619",
+        "relevantShown": 2,
+        "before": 3,
+        "after": 5
+      },
+      {
+        "id": "earth-PermanentCrop-1094",
+        "relevantShown": 5,
+        "before": 3,
+        "after": 2
+      },
+      {
+        "id": "earth-PermanentCrop-2284",
+        "relevantShown": 2,
+        "before": 1,
+        "after": 2
+      },
+      {
+        "id": "earth-PermanentCrop-1027",
+        "relevantShown": 3,
+        "before": 1,
+        "after": 3
+      },
+      {
+        "id": "earth-PermanentCrop-768",
+        "relevantShown": 2,
+        "before": 2,
+        "after": 3
+      },
+      {
+        "id": "earth-PermanentCrop-1976",
+        "relevantShown": 1,
+        "before": 0,
+        "after": 1
+      },
+      {
+        "id": "earth-PermanentCrop-1569",
+        "relevantShown": 3,
+        "before": 2,
+        "after": 2
+      },
+      {
+        "id": "earth-PermanentCrop-1175",
+        "relevantShown": 3,
+        "before": 3,
+        "after": 4
+      },
+      {
+        "id": "earth-PermanentCrop-60",
+        "relevantShown": 0,
+        "before": 0,
+        "after": 0
+      },
+      {
+        "id": "earth-PermanentCrop-1625",
+        "relevantShown": 4,
+        "before": 3,
+        "after": 2
+      },
+      {
+        "id": "earth-Residential-758",
+        "relevantShown": 2,
+        "before": 2,
+        "after": 4
+      },
+      {
+        "id": "earth-Residential-57",
+        "relevantShown": 4,
+        "before": 0,
+        "after": 0
+      },
+      {
+        "id": "earth-Residential-175",
+        "relevantShown": 4,
+        "before": 3,
+        "after": 5
+      },
+      {
+        "id": "earth-Residential-1334",
+        "relevantShown": 3,
+        "before": 3,
+        "after": 5
+      },
+      {
+        "id": "earth-Residential-296",
+        "relevantShown": 3,
+        "before": 4,
+        "after": 4
+      },
+      {
+        "id": "earth-Residential-84",
+        "relevantShown": 5,
+        "before": 2,
+        "after": 3
+      },
+      {
+        "id": "earth-Residential-896",
+        "relevantShown": 5,
+        "before": 3,
+        "after": 3
+      },
+      {
+        "id": "earth-Residential-1622",
+        "relevantShown": 4,
+        "before": 3,
+        "after": 3
+      },
+      {
+        "id": "earth-Residential-2377",
+        "relevantShown": 4,
+        "before": 3,
+        "after": 4
+      },
+      {
+        "id": "earth-Residential-1742",
+        "relevantShown": 2,
+        "before": 2,
+        "after": 3
+      },
+      {
+        "id": "earth-Residential-707",
+        "relevantShown": 5,
+        "before": 2,
+        "after": 4
+      },
+      {
+        "id": "earth-Residential-195",
+        "relevantShown": 5,
+        "before": 1,
+        "after": 2
+      },
+      {
+        "id": "earth-Residential-747",
+        "relevantShown": 3,
+        "before": 2,
+        "after": 5
+      },
+      {
+        "id": "earth-Residential-2512",
+        "relevantShown": 3,
+        "before": 3,
+        "after": 4
+      },
+      {
+        "id": "earth-Residential-2105",
+        "relevantShown": 3,
+        "before": 2,
+        "after": 3
+      },
+      {
+        "id": "earth-Residential-2597",
+        "relevantShown": 2,
+        "before": 1,
+        "after": 3
+      },
+      {
+        "id": "earth-Residential-756",
+        "relevantShown": 1,
+        "before": 1,
+        "after": 4
+      },
+      {
+        "id": "earth-Residential-1265",
+        "relevantShown": 3,
+        "before": 3,
+        "after": 2
+      },
+      {
+        "id": "earth-Residential-943",
+        "relevantShown": 4,
+        "before": 3,
+        "after": 3
+      },
+      {
+        "id": "earth-Residential-254",
+        "relevantShown": 3,
+        "before": 2,
+        "after": 4
+      },
+      {
+        "id": "earth-Residential-710",
+        "relevantShown": 3,
+        "before": 4,
+        "after": 4
+      },
+      {
+        "id": "earth-Residential-2174",
+        "relevantShown": 3,
+        "before": 0,
+        "after": 3
+      },
+      {
+        "id": "earth-Residential-2951",
+        "relevantShown": 3,
+        "before": 4,
+        "after": 4
+      },
+      {
+        "id": "earth-Residential-2705",
+        "relevantShown": 4,
+        "before": 4,
+        "after": 4
+      },
+      {
+        "id": "earth-River-1378",
+        "relevantShown": 1,
+        "before": 2,
+        "after": 1
+      },
+      {
+        "id": "earth-River-2462",
+        "relevantShown": 2,
+        "before": 1,
+        "after": 4
+      },
+      {
+        "id": "earth-River-1630",
+        "relevantShown": 2,
+        "before": 0,
+        "after": 1
+      },
+      {
+        "id": "earth-River-1526",
+        "relevantShown": 2,
+        "before": 1,
+        "after": 4
+      },
+      {
+        "id": "earth-River-1277",
+        "relevantShown": 1,
+        "before": 1,
+        "after": 1
+      },
+      {
+        "id": "earth-River-290",
+        "relevantShown": 1,
+        "before": 1,
+        "after": 2
+      },
+      {
+        "id": "earth-River-953",
+        "relevantShown": 0,
+        "before": 2,
+        "after": 2
+      },
+      {
+        "id": "earth-River-2331",
+        "relevantShown": 1,
+        "before": 1,
+        "after": 2
+      },
+      {
+        "id": "earth-River-1074",
+        "relevantShown": 3,
+        "before": 0,
+        "after": 1
+      },
+      {
+        "id": "earth-River-147",
+        "relevantShown": 4,
+        "before": 0,
+        "after": 1
+      },
+      {
+        "id": "earth-River-509",
+        "relevantShown": 1,
+        "before": 0,
+        "after": 1
+      },
+      {
+        "id": "earth-River-44",
+        "relevantShown": 3,
+        "before": 1,
+        "after": 2
+      },
+      {
+        "id": "earth-River-1241",
+        "relevantShown": 1,
+        "before": 0,
+        "after": 2
+      },
+      {
+        "id": "earth-River-1498",
+        "relevantShown": 1,
+        "before": 2,
+        "after": 2
+      },
+      {
+        "id": "earth-River-1697",
+        "relevantShown": 1,
+        "before": 3,
+        "after": 2
+      },
+      {
+        "id": "earth-River-534",
+        "relevantShown": 1,
+        "before": 0,
+        "after": 3
+      },
+      {
+        "id": "earth-River-71",
+        "relevantShown": 0,
+        "before": 2,
+        "after": 2
+      },
+      {
+        "id": "earth-River-2445",
+        "relevantShown": 0,
+        "before": 2,
+        "after": 1
+      },
+      {
+        "id": "earth-River-602",
+        "relevantShown": 3,
+        "before": 1,
+        "after": 1
+      },
+      {
+        "id": "earth-River-1332",
+        "relevantShown": 2,
+        "before": 1,
+        "after": 3
+      },
+      {
+        "id": "earth-River-652",
+        "relevantShown": 0,
+        "before": 0,
+        "after": 2
+      },
+      {
+        "id": "earth-River-507",
+        "relevantShown": 1,
+        "before": 2,
+        "after": 1
+      },
+      {
+        "id": "earth-River-306",
+        "relevantShown": 0,
+        "before": 0,
+        "after": 2
+      },
+      {
+        "id": "earth-River-176",
+        "relevantShown": 1,
+        "before": 1,
+        "after": 1
+      },
+      {
+        "id": "earth-SeaLake-623",
+        "relevantShown": 3,
+        "before": 5,
+        "after": 5
+      },
+      {
+        "id": "earth-SeaLake-85",
+        "relevantShown": 5,
+        "before": 5,
+        "after": 5
+      },
+      {
+        "id": "earth-SeaLake-1179",
+        "relevantShown": 5,
+        "before": 5,
+        "after": 5
+      },
+      {
+        "id": "earth-SeaLake-1497",
+        "relevantShown": 5,
+        "before": 5,
+        "after": 5
+      },
+      {
+        "id": "earth-SeaLake-1165",
+        "relevantShown": 5,
+        "before": 5,
+        "after": 5
+      },
+      {
+        "id": "earth-SeaLake-1986",
+        "relevantShown": 2,
+        "before": 2,
+        "after": 4
+      },
+      {
+        "id": "earth-SeaLake-2601",
+        "relevantShown": 2,
+        "before": 4,
+        "after": 5
+      },
+      {
+        "id": "earth-SeaLake-802",
+        "relevantShown": 5,
+        "before": 5,
+        "after": 5
+      },
+      {
+        "id": "earth-SeaLake-16",
+        "relevantShown": 5,
+        "before": 5,
+        "after": 5
+      },
+      {
+        "id": "earth-SeaLake-1966",
+        "relevantShown": 0,
+        "before": 0,
+        "after": 0
+      },
+      {
+        "id": "earth-SeaLake-1884",
+        "relevantShown": 2,
+        "before": 4,
+        "after": 4
+      },
+      {
+        "id": "earth-SeaLake-683",
+        "relevantShown": 4,
+        "before": 4,
+        "after": 5
+      },
+      {
+        "id": "earth-SeaLake-441",
+        "relevantShown": 5,
+        "before": 5,
+        "after": 5
+      },
+      {
+        "id": "earth-SeaLake-2427",
+        "relevantShown": 5,
+        "before": 5,
+        "after": 5
+      },
+      {
+        "id": "earth-SeaLake-1476",
+        "relevantShown": 5,
+        "before": 5,
+        "after": 5
+      },
+      {
+        "id": "earth-SeaLake-2265",
+        "relevantShown": 0,
+        "before": 2,
+        "after": 3
+      },
+      {
+        "id": "earth-SeaLake-2401",
+        "relevantShown": 5,
+        "before": 5,
+        "after": 5
+      },
+      {
+        "id": "earth-SeaLake-572",
+        "relevantShown": 5,
+        "before": 0,
+        "after": 4
+      },
+      {
+        "id": "earth-SeaLake-1736",
+        "relevantShown": 5,
+        "before": 5,
+        "after": 5
+      },
+      {
+        "id": "earth-SeaLake-2497",
+        "relevantShown": 5,
+        "before": 5,
+        "after": 5
+      },
+      {
+        "id": "earth-SeaLake-830",
+        "relevantShown": 5,
+        "before": 4,
+        "after": 5
+      },
+      {
+        "id": "earth-SeaLake-2477",
+        "relevantShown": 5,
+        "before": 5,
+        "after": 5
+      },
+      {
+        "id": "earth-SeaLake-2993",
+        "relevantShown": 5,
+        "before": 5,
+        "after": 5
+      },
+      {
+        "id": "earth-SeaLake-1251",
+        "relevantShown": 2,
+        "before": 0,
+        "after": 4
+      }
+    ]
+  }
+}

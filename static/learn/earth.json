@@ -1,0 +1,1453 @@
+{
+  "size": 224,
+  "columns": 12,
+  "license": "https://github.com/phelber/EuroSAT/blob/master/LICENSE",
+  "notice": "MIT License\n\nCopyright (c) 2023 Patrick Helber\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n",
+  "attribution": "Contains modified Copernicus Sentinel data (EuroSAT, published 2018).",
+  "source": "https://zenodo.org/records/7711810/files/EuroSAT_RGB.zip",
+  "archiveSHA256": "b4f5b234ecb7d7ff9c6cddb046543b4717c53fd6e9815be6c0e80cc614f51b90",
+  "seed": "rtd-eurosat-v1",
+  "sha256": "e25613271fd42b36bcafc58bafc314d5f004c720a747b53d1892bedea1be6917",
+  "samples": [
+    {
+      "id": "earth-AnnualCrop-944",
+      "group": "earth-AnnualCrop-944",
+      "label": "annual crop",
+      "file": "EuroSAT_RGB/AnnualCrop/AnnualCrop_944.jpg"
+    },
+    {
+      "id": "earth-AnnualCrop-320",
+      "group": "earth-AnnualCrop-320",
+      "label": "annual crop",
+      "file": "EuroSAT_RGB/AnnualCrop/AnnualCrop_320.jpg"
+    },
+    {
+      "id": "earth-AnnualCrop-692",
+      "group": "earth-AnnualCrop-692",
+      "label": "annual crop",
+      "file": "EuroSAT_RGB/AnnualCrop/AnnualCrop_692.jpg"
+    },
+    {
+      "id": "earth-AnnualCrop-1333",
+      "group": "earth-AnnualCrop-1333",
+      "label": "annual crop",
+      "file": "EuroSAT_RGB/AnnualCrop/AnnualCrop_1333.jpg"
+    },
+    {
+      "id": "earth-AnnualCrop-2926",
+      "group": "earth-AnnualCrop-2926",
+      "label": "annual crop",
+      "file": "EuroSAT_RGB/AnnualCrop/AnnualCrop_2926.jpg"
+    },
+    {
+      "id": "earth-AnnualCrop-339",
+      "group": "earth-AnnualCrop-339",
+      "label": "annual crop",
+      "file": "EuroSAT_RGB/AnnualCrop/AnnualCrop_339.jpg"
+    },
+    {
+      "id": "earth-AnnualCrop-2865",
+      "group": "earth-AnnualCrop-2865",
+      "label": "annual crop",
+      "file": "EuroSAT_RGB/AnnualCrop/AnnualCrop_2865.jpg"
+    },
+    {
+      "id": "earth-AnnualCrop-2745",
+      "group": "earth-AnnualCrop-2745",
+      "label": "annual crop",
+      "file": "EuroSAT_RGB/AnnualCrop/AnnualCrop_2745.jpg"
+    },
+    {
+      "id": "earth-AnnualCrop-1687",
+      "group": "earth-AnnualCrop-1687",
+      "label": "annual crop",
+      "file": "EuroSAT_RGB/AnnualCrop/AnnualCrop_1687.jpg"
+    },
+    {
+      "id": "earth-AnnualCrop-2683",
+      "group": "earth-AnnualCrop-2683",
+      "label": "annual crop",
+      "file": "EuroSAT_RGB/AnnualCrop/AnnualCrop_2683.jpg"
+    },
+    {
+      "id": "earth-AnnualCrop-256",
+      "group": "earth-AnnualCrop-256",
+      "label": "annual crop",
+      "file": "EuroSAT_RGB/AnnualCrop/AnnualCrop_256.jpg"
+    },
+    {
+      "id": "earth-AnnualCrop-759",
+      "group": "earth-AnnualCrop-759",
+      "label": "annual crop",
+      "file": "EuroSAT_RGB/AnnualCrop/AnnualCrop_759.jpg"
+    },
+    {
+      "id": "earth-AnnualCrop-118",
+      "group": "earth-AnnualCrop-118",
+      "label": "annual crop",
+      "file": "EuroSAT_RGB/AnnualCrop/AnnualCrop_118.jpg"
+    },
+    {
+      "id": "earth-AnnualCrop-1771",
+      "group": "earth-AnnualCrop-1771",
+      "label": "annual crop",
+      "file": "EuroSAT_RGB/AnnualCrop/AnnualCrop_1771.jpg"
+    },
+    {
+      "id": "earth-AnnualCrop-2892",
+      "group": "earth-AnnualCrop-2892",
+      "label": "annual crop",
+      "file": "EuroSAT_RGB/AnnualCrop/AnnualCrop_2892.jpg"
+    },
+    {
+      "id": "earth-AnnualCrop-379",
+      "group": "earth-AnnualCrop-379",
+      "label": "annual crop",
+      "file": "EuroSAT_RGB/AnnualCrop/AnnualCrop_379.jpg"
+    },
+    {
+      "id": "earth-AnnualCrop-2733",
+      "group": "earth-AnnualCrop-2733",
+      "label": "annual crop",
+      "file": "EuroSAT_RGB/AnnualCrop/AnnualCrop_2733.jpg"
+    },
+    {
+      "id": "earth-AnnualCrop-2556",
+      "group": "earth-AnnualCrop-2556",
+      "label": "annual crop",
+      "file": "EuroSAT_RGB/AnnualCrop/AnnualCrop_2556.jpg"
+    },
+    {
+      "id": "earth-AnnualCrop-2970",
+      "group": "earth-AnnualCrop-2970",
+      "label": "annual crop",
+      "file": "EuroSAT_RGB/AnnualCrop/AnnualCrop_2970.jpg"
+    },
+    {
+      "id": "earth-AnnualCrop-2619",
+      "group": "earth-AnnualCrop-2619",
+      "label": "annual crop",
+      "file": "EuroSAT_RGB/AnnualCrop/AnnualCrop_2619.jpg"
+    },
+    {
+      "id": "earth-AnnualCrop-2587",
+      "group": "earth-AnnualCrop-2587",
+      "label": "annual crop",
+      "file": "EuroSAT_RGB/AnnualCrop/AnnualCrop_2587.jpg"
+    },
+    {
+      "id": "earth-AnnualCrop-232",
+      "group": "earth-AnnualCrop-232",
+      "label": "annual crop",
+      "file": "EuroSAT_RGB/AnnualCrop/AnnualCrop_232.jpg"
+    },
+    {
+      "id": "earth-AnnualCrop-205",
+      "group": "earth-AnnualCrop-205",
+      "label": "annual crop",
+      "file": "EuroSAT_RGB/AnnualCrop/AnnualCrop_205.jpg"
+    },
+    {
+      "id": "earth-AnnualCrop-6",
+      "group": "earth-AnnualCrop-6",
+      "label": "annual crop",
+      "file": "EuroSAT_RGB/AnnualCrop/AnnualCrop_6.jpg"
+    },
+    {
+      "id": "earth-Forest-1037",
+      "group": "earth-Forest-1037",
+      "label": "forest",
+      "file": "EuroSAT_RGB/Forest/Forest_1037.jpg"
+    },
+    {
+      "id": "earth-Forest-2591",
+      "group": "earth-Forest-2591",
+      "label": "forest",
+      "file": "EuroSAT_RGB/Forest/Forest_2591.jpg"
+    },
+    {
+      "id": "earth-Forest-1855",
+      "group": "earth-Forest-1855",
+      "label": "forest",
+      "file": "EuroSAT_RGB/Forest/Forest_1855.jpg"
+    },
+    {
+      "id": "earth-Forest-2630",
+      "group": "earth-Forest-2630",
+      "label": "forest",
+      "file": "EuroSAT_RGB/Forest/Forest_2630.jpg"
+    },
+    {
+      "id": "earth-Forest-1876",
+      "group": "earth-Forest-1876",
+      "label": "forest",
+      "file": "EuroSAT_RGB/Forest/Forest_1876.jpg"
+    },
+    {
+      "id": "earth-Forest-2768",
+      "group": "earth-Forest-2768",
+      "label": "forest",
+      "file": "EuroSAT_RGB/Forest/Forest_2768.jpg"
+    },
+    {
+      "id": "earth-Forest-2209",
+      "group": "earth-Forest-2209",
+      "label": "forest",
+      "file": "EuroSAT_RGB/Forest/Forest_2209.jpg"
+    },
+    {
+      "id": "earth-Forest-1916",
+      "group": "earth-Forest-1916",
+      "label": "forest",
+      "file": "EuroSAT_RGB/Forest/Forest_1916.jpg"
+    },
+    {
+      "id": "earth-Forest-2544",
+      "group": "earth-Forest-2544",
+      "label": "forest",
+      "file": "EuroSAT_RGB/Forest/Forest_2544.jpg"
+    },
+    {
+      "id": "earth-Forest-2734",
+      "group": "earth-Forest-2734",
+      "label": "forest",
+      "file": "EuroSAT_RGB/Forest/Forest_2734.jpg"
+    },
+    {
+      "id": "earth-Forest-2549",
+      "group": "earth-Forest-2549",
+      "label": "forest",
+      "file": "EuroSAT_RGB/Forest/Forest_2549.jpg"
+    },
+    {
+      "id": "earth-Forest-265",
+      "group": "earth-Forest-265",
+      "label": "forest",
+      "file": "EuroSAT_RGB/Forest/Forest_265.jpg"
+    },
+    {
+      "id": "earth-Forest-2493",
+      "group": "earth-Forest-2493",
+      "label": "forest",
+      "file": "EuroSAT_RGB/Forest/Forest_2493.jpg"
+    },
+    {
+      "id": "earth-Forest-597",
+      "group": "earth-Forest-597",
+      "label": "forest",
+      "file": "EuroSAT_RGB/Forest/Forest_597.jpg"
+    },
+    {
+      "id": "earth-Forest-1071",
+      "group": "earth-Forest-1071",
+      "label": "forest",
+      "file": "EuroSAT_RGB/Forest/Forest_1071.jpg"
+    },
+    {
+      "id": "earth-Forest-475",
+      "group": "earth-Forest-475",
+      "label": "forest",
+      "file": "EuroSAT_RGB/Forest/Forest_475.jpg"
+    },
+    {
+      "id": "earth-Forest-2475",
+      "group": "earth-Forest-2475",
+      "label": "forest",
+      "file": "EuroSAT_RGB/Forest/Forest_2475.jpg"
+    },
+    {
+      "id": "earth-Forest-510",
+      "group": "earth-Forest-510",
+      "label": "forest",
+      "file": "EuroSAT_RGB/Forest/Forest_510.jpg"
+    },
+    {
+      "id": "earth-Forest-2986",
+      "group": "earth-Forest-2986",
+      "label": "forest",
+      "file": "EuroSAT_RGB/Forest/Forest_2986.jpg"
+    },
+    {
+      "id": "earth-Forest-734",
+      "group": "earth-Forest-734",
+      "label": "forest",
+      "file": "EuroSAT_RGB/Forest/Forest_734.jpg"
+    },
+    {
+      "id": "earth-Forest-190",
+      "group": "earth-Forest-190",
+      "label": "forest",
+      "file": "EuroSAT_RGB/Forest/Forest_190.jpg"
+    },
+    {
+      "id": "earth-Forest-1134",
+      "group": "earth-Forest-1134",
+      "label": "forest",
+      "file": "EuroSAT_RGB/Forest/Forest_1134.jpg"
+    },
+    {
+      "id": "earth-Forest-2113",
+      "group": "earth-Forest-2113",
+      "label": "forest",
+      "file": "EuroSAT_RGB/Forest/Forest_2113.jpg"
+    },
+    {
+      "id": "earth-Forest-1760",
+      "group": "earth-Forest-1760",
+      "label": "forest",
+      "file": "EuroSAT_RGB/Forest/Forest_1760.jpg"
+    },
+    {
+      "id": "earth-HerbaceousVegetation-282",
+      "group": "earth-HerbaceousVegetation-282",
+      "label": "herbaceous vegetation",
+      "file": "EuroSAT_RGB/HerbaceousVegetation/HerbaceousVegetation_282.jpg"
+    },
+    {
+      "id": "earth-HerbaceousVegetation-165",
+      "group": "earth-HerbaceousVegetation-165",
+      "label": "herbaceous vegetation",
+      "file": "EuroSAT_RGB/HerbaceousVegetation/HerbaceousVegetation_165.jpg"
+    },
+    {
+      "id": "earth-HerbaceousVegetation-632",
+      "group": "earth-HerbaceousVegetation-632",
+      "label": "herbaceous vegetation",
+      "file": "EuroSAT_RGB/HerbaceousVegetation/HerbaceousVegetation_632.jpg"
+    },
+    {
+      "id": "earth-HerbaceousVegetation-293",
+      "group": "earth-HerbaceousVegetation-293",
+      "label": "herbaceous vegetation",
+      "file": "EuroSAT_RGB/HerbaceousVegetation/HerbaceousVegetation_293.jpg"
+    },
+    {
+      "id": "earth-HerbaceousVegetation-2317",
+      "group": "earth-HerbaceousVegetation-2317",
+      "label": "herbaceous vegetation",
+      "file": "EuroSAT_RGB/HerbaceousVegetation/HerbaceousVegetation_2317.jpg"
+    },
+    {
+      "id": "earth-HerbaceousVegetation-1043",
+      "group": "earth-HerbaceousVegetation-1043",
+      "label": "herbaceous vegetation",
+      "file": "EuroSAT_RGB/HerbaceousVegetation/HerbaceousVegetation_1043.jpg"
+    },
+    {
+      "id": "earth-HerbaceousVegetation-4",
+      "group": "earth-HerbaceousVegetation-4",
+      "label": "herbaceous vegetation",
+      "file": "EuroSAT_RGB/HerbaceousVegetation/HerbaceousVegetation_4.jpg"
+    },
+    {
+      "id": "earth-HerbaceousVegetation-2228",
+      "group": "earth-HerbaceousVegetation-2228",
+      "label": "herbaceous vegetation",
+      "file": "EuroSAT_RGB/HerbaceousVegetation/HerbaceousVegetation_2228.jpg"
+    },
+    {
+      "id": "earth-HerbaceousVegetation-2144",
+      "group": "earth-HerbaceousVegetation-2144",
+      "label": "herbaceous vegetation",
+      "file": "EuroSAT_RGB/HerbaceousVegetation/HerbaceousVegetation_2144.jpg"
+    },
+    {
+      "id": "earth-HerbaceousVegetation-2776",
+      "group": "earth-HerbaceousVegetation-2776",
+      "label": "herbaceous vegetation",
+      "file": "EuroSAT_RGB/HerbaceousVegetation/HerbaceousVegetation_2776.jpg"
+    },
+    {
+      "id": "earth-HerbaceousVegetation-612",
+      "group": "earth-HerbaceousVegetation-612",
+      "label": "herbaceous vegetation",
+      "file": "EuroSAT_RGB/HerbaceousVegetation/HerbaceousVegetation_612.jpg"
+    },
+    {
+      "id": "earth-HerbaceousVegetation-16",
+      "group": "earth-HerbaceousVegetation-16",
+      "label": "herbaceous vegetation",
+      "file": "EuroSAT_RGB/HerbaceousVegetation/HerbaceousVegetation_16.jpg"
+    },
+    {
+      "id": "earth-HerbaceousVegetation-793",
+      "group": "earth-HerbaceousVegetation-793",
+      "label": "herbaceous vegetation",
+      "file": "EuroSAT_RGB/HerbaceousVegetation/HerbaceousVegetation_793.jpg"
+    },
+    {
+      "id": "earth-HerbaceousVegetation-2170",
+      "group": "earth-HerbaceousVegetation-2170",
+      "label": "herbaceous vegetation",
+      "file": "EuroSAT_RGB/HerbaceousVegetation/HerbaceousVegetation_2170.jpg"
+    },
+    {
+      "id": "earth-HerbaceousVegetation-875",
+      "group": "earth-HerbaceousVegetation-875",
+      "label": "herbaceous vegetation",
+      "file": "EuroSAT_RGB/HerbaceousVegetation/HerbaceousVegetation_875.jpg"
+    },
+    {
+      "id": "earth-HerbaceousVegetation-2572",
+      "group": "earth-HerbaceousVegetation-2572",
+      "label": "herbaceous vegetation",
+      "file": "EuroSAT_RGB/HerbaceousVegetation/HerbaceousVegetation_2572.jpg"
+    },
+    {
+      "id": "earth-HerbaceousVegetation-2525",
+      "group": "earth-HerbaceousVegetation-2525",
+      "label": "herbaceous vegetation",
+      "file": "EuroSAT_RGB/HerbaceousVegetation/HerbaceousVegetation_2525.jpg"
+    },
+    {
+      "id": "earth-HerbaceousVegetation-1246",
+      "group": "earth-HerbaceousVegetation-1246",
+      "label": "herbaceous vegetation",
+      "file": "EuroSAT_RGB/HerbaceousVegetation/HerbaceousVegetation_1246.jpg"
+    },
+    {
+      "id": "earth-HerbaceousVegetation-2077",
+      "group": "earth-HerbaceousVegetation-2077",
+      "label": "herbaceous vegetation",
+      "file": "EuroSAT_RGB/HerbaceousVegetation/HerbaceousVegetation_2077.jpg"
+    },
+    {
+      "id": "earth-HerbaceousVegetation-68",
+      "group": "earth-HerbaceousVegetation-68",
+      "label": "herbaceous vegetation",
+      "file": "EuroSAT_RGB/HerbaceousVegetation/HerbaceousVegetation_68.jpg"
+    },
+    {
+      "id": "earth-HerbaceousVegetation-872",
+      "group": "earth-HerbaceousVegetation-872",
+      "label": "herbaceous vegetation",
+      "file": "EuroSAT_RGB/HerbaceousVegetation/HerbaceousVegetation_872.jpg"
+    },
+    {
+      "id": "earth-HerbaceousVegetation-904",
+      "group": "earth-HerbaceousVegetation-904",
+      "label": "herbaceous vegetation",
+      "file": "EuroSAT_RGB/HerbaceousVegetation/HerbaceousVegetation_904.jpg"
+    },
+    {
+      "id": "earth-HerbaceousVegetation-2679",
+      "group": "earth-HerbaceousVegetation-2679",
+      "label": "herbaceous vegetation",
+      "file": "EuroSAT_RGB/HerbaceousVegetation/HerbaceousVegetation_2679.jpg"
+    },
+    {
+      "id": "earth-HerbaceousVegetation-454",
+      "group": "earth-HerbaceousVegetation-454",
+      "label": "herbaceous vegetation",
+      "file": "EuroSAT_RGB/HerbaceousVegetation/HerbaceousVegetation_454.jpg"
+    },
+    {
+      "id": "earth-Highway-2363",
+      "group": "earth-Highway-2363",
+      "label": "highway",
+      "file": "EuroSAT_RGB/Highway/Highway_2363.jpg"
+    },
+    {
+      "id": "earth-Highway-7",
+      "group": "earth-Highway-7",
+      "label": "highway",
+      "file": "EuroSAT_RGB/Highway/Highway_7.jpg"
+    },
+    {
+      "id": "earth-Highway-324",
+      "group": "earth-Highway-324",
+      "label": "highway",
+      "file": "EuroSAT_RGB/Highway/Highway_324.jpg"
+    },
+    {
+      "id": "earth-Highway-1510",
+      "group": "earth-Highway-1510",
+      "label": "highway",
+      "file": "EuroSAT_RGB/Highway/Highway_1510.jpg"
+    },
+    {
+      "id": "earth-Highway-1897",
+      "group": "earth-Highway-1897",
+      "label": "highway",
+      "file": "EuroSAT_RGB/Highway/Highway_1897.jpg"
+    },
+    {
+      "id": "earth-Highway-1099",
+      "group": "earth-Highway-1099",
+      "label": "highway",
+      "file": "EuroSAT_RGB/Highway/Highway_1099.jpg"
+    },
+    {
+      "id": "earth-Highway-1628",
+      "group": "earth-Highway-1628",
+      "label": "highway",
+      "file": "EuroSAT_RGB/Highway/Highway_1628.jpg"
+    },
+    {
+      "id": "earth-Highway-1137",
+      "group": "earth-Highway-1137",
+      "label": "highway",
+      "file": "EuroSAT_RGB/Highway/Highway_1137.jpg"
+    },
+    {
+      "id": "earth-Highway-1451",
+      "group": "earth-Highway-1451",
+      "label": "highway",
+      "file": "EuroSAT_RGB/Highway/Highway_1451.jpg"
+    },
+    {
+      "id": "earth-Highway-348",
+      "group": "earth-Highway-348",
+      "label": "highway",
+      "file": "EuroSAT_RGB/Highway/Highway_348.jpg"
+    },
+    {
+      "id": "earth-Highway-612",
+      "group": "earth-Highway-612",
+      "label": "highway",
+      "file": "EuroSAT_RGB/Highway/Highway_612.jpg"
+    },
+    {
+      "id": "earth-Highway-770",
+      "group": "earth-Highway-770",
+      "label": "highway",
+      "file": "EuroSAT_RGB/Highway/Highway_770.jpg"
+    },
+    {
+      "id": "earth-Highway-2155",
+      "group": "earth-Highway-2155",
+      "label": "highway",
+      "file": "EuroSAT_RGB/Highway/Highway_2155.jpg"
+    },
+    {
+      "id": "earth-Highway-1143",
+      "group": "earth-Highway-1143",
+      "label": "highway",
+      "file": "EuroSAT_RGB/Highway/Highway_1143.jpg"
+    },
+    {
+      "id": "earth-Highway-188",
+      "group": "earth-Highway-188",
+      "label": "highway",
+      "file": "EuroSAT_RGB/Highway/Highway_188.jpg"
+    },
+    {
+      "id": "earth-Highway-882",
+      "group": "earth-Highway-882",
+      "label": "highway",
+      "file": "EuroSAT_RGB/Highway/Highway_882.jpg"
+    },
+    {
+      "id": "earth-Highway-953",
+      "group": "earth-Highway-953",
+      "label": "highway",
+      "file": "EuroSAT_RGB/Highway/Highway_953.jpg"
+    },
+    {
+      "id": "earth-Highway-589",
+      "group": "earth-Highway-589",
+      "label": "highway",
+      "file": "EuroSAT_RGB/Highway/Highway_589.jpg"
+    },
+    {
+      "id": "earth-Highway-410",
+      "group": "earth-Highway-410",
+      "label": "highway",
+      "file": "EuroSAT_RGB/Highway/Highway_410.jpg"
+    },
+    {
+      "id": "earth-Highway-396",
+      "group": "earth-Highway-396",
+      "label": "highway",
+      "file": "EuroSAT_RGB/Highway/Highway_396.jpg"
+    },
+    {
+      "id": "earth-Highway-1691",
+      "group": "earth-Highway-1691",
+      "label": "highway",
+      "file": "EuroSAT_RGB/Highway/Highway_1691.jpg"
+    },
+    {
+      "id": "earth-Highway-2373",
+      "group": "earth-Highway-2373",
+      "label": "highway",
+      "file": "EuroSAT_RGB/Highway/Highway_2373.jpg"
+    },
+    {
+      "id": "earth-Highway-50",
+      "group": "earth-Highway-50",
+      "label": "highway",
+      "file": "EuroSAT_RGB/Highway/Highway_50.jpg"
+    },
+    {
+      "id": "earth-Highway-2168",
+      "group": "earth-Highway-2168",
+      "label": "highway",
+      "file": "EuroSAT_RGB/Highway/Highway_2168.jpg"
+    },
+    {
+      "id": "earth-Industrial-869",
+      "group": "earth-Industrial-869",
+      "label": "industrial",
+      "file": "EuroSAT_RGB/Industrial/Industrial_869.jpg"
+    },
+    {
+      "id": "earth-Industrial-13",
+      "group": "earth-Industrial-13",
+      "label": "industrial",
+      "file": "EuroSAT_RGB/Industrial/Industrial_13.jpg"
+    },
+    {
+      "id": "earth-Industrial-1031",
+      "group": "earth-Industrial-1031",
+      "label": "industrial",
+      "file": "EuroSAT_RGB/Industrial/Industrial_1031.jpg"
+    },
+    {
+      "id": "earth-Industrial-1392",
+      "group": "earth-Industrial-1392",
+      "label": "industrial",
+      "file": "EuroSAT_RGB/Industrial/Industrial_1392.jpg"
+    },
+    {
+      "id": "earth-Industrial-432",
+      "group": "earth-Industrial-432",
+      "label": "industrial",
+      "file": "EuroSAT_RGB/Industrial/Industrial_432.jpg"
+    },
+    {
+      "id": "earth-Industrial-2059",
+      "group": "earth-Industrial-2059",
+      "label": "industrial",
+      "file": "EuroSAT_RGB/Industrial/Industrial_2059.jpg"
+    },
+    {
+      "id": "earth-Industrial-2185",
+      "group": "earth-Industrial-2185",
+      "label": "industrial",
+      "file": "EuroSAT_RGB/Industrial/Industrial_2185.jpg"
+    },
+    {
+      "id": "earth-Industrial-1537",
+      "group": "earth-Industrial-1537",
+      "label": "industrial",
+      "file": "EuroSAT_RGB/Industrial/Industrial_1537.jpg"
+    },
+    {
+      "id": "earth-Industrial-1849",
+      "group": "earth-Industrial-1849",
+      "label": "industrial",
+      "file": "EuroSAT_RGB/Industrial/Industrial_1849.jpg"
+    },
+    {
+      "id": "earth-Industrial-841",
+      "group": "earth-Industrial-841",
+      "label": "industrial",
+      "file": "EuroSAT_RGB/Industrial/Industrial_841.jpg"
+    },
+    {
+      "id": "earth-Industrial-861",
+      "group": "earth-Industrial-861",
+      "label": "industrial",
+      "file": "EuroSAT_RGB/Industrial/Industrial_861.jpg"
+    },
+    {
+      "id": "earth-Industrial-823",
+      "group": "earth-Industrial-823",
+      "label": "industrial",
+      "file": "EuroSAT_RGB/Industrial/Industrial_823.jpg"
+    },
+    {
+      "id": "earth-Industrial-118",
+      "group": "earth-Industrial-118",
+      "label": "industrial",
+      "file": "EuroSAT_RGB/Industrial/Industrial_118.jpg"
+    },
+    {
+      "id": "earth-Industrial-929",
+      "group": "earth-Industrial-929",
+      "label": "industrial",
+      "file": "EuroSAT_RGB/Industrial/Industrial_929.jpg"
+    },
+    {
+      "id": "earth-Industrial-1633",
+      "group": "earth-Industrial-1633",
+      "label": "industrial",
+      "file": "EuroSAT_RGB/Industrial/Industrial_1633.jpg"
+    },
+    {
+      "id": "earth-Industrial-1336",
+      "group": "earth-Industrial-1336",
+      "label": "industrial",
+      "file": "EuroSAT_RGB/Industrial/Industrial_1336.jpg"
+    },
+    {
+      "id": "earth-Industrial-2277",
+      "group": "earth-Industrial-2277",
+      "label": "industrial",
+      "file": "EuroSAT_RGB/Industrial/Industrial_2277.jpg"
+    },
+    {
+      "id": "earth-Industrial-1321",
+      "group": "earth-Industrial-1321",
+      "label": "industrial",
+      "file": "EuroSAT_RGB/Industrial/Industrial_1321.jpg"
+    },
+    {
+      "id": "earth-Industrial-1396",
+      "group": "earth-Industrial-1396",
+      "label": "industrial",
+      "file": "EuroSAT_RGB/Industrial/Industrial_1396.jpg"
+    },
+    {
+      "id": "earth-Industrial-1505",
+      "group": "earth-Industrial-1505",
+      "label": "industrial",
+      "file": "EuroSAT_RGB/Industrial/Industrial_1505.jpg"
+    },
+    {
+      "id": "earth-Industrial-887",
+      "group": "earth-Industrial-887",
+      "label": "industrial",
+      "file": "EuroSAT_RGB/Industrial/Industrial_887.jpg"
+    },
+    {
+      "id": "earth-Industrial-1338",
+      "group": "earth-Industrial-1338",
+      "label": "industrial",
+      "file": "EuroSAT_RGB/Industrial/Industrial_1338.jpg"
+    },
+    {
+      "id": "earth-Industrial-1923",
+      "group": "earth-Industrial-1923",
+      "label": "industrial",
+      "file": "EuroSAT_RGB/Industrial/Industrial_1923.jpg"
+    },
+    {
+      "id": "earth-Industrial-1048",
+      "group": "earth-Industrial-1048",
+      "label": "industrial",
+      "file": "EuroSAT_RGB/Industrial/Industrial_1048.jpg"
+    },
+    {
+      "id": "earth-Pasture-467",
+      "group": "earth-Pasture-467",
+      "label": "pasture",
+      "file": "EuroSAT_RGB/Pasture/Pasture_467.jpg"
+    },
+    {
+      "id": "earth-Pasture-495",
+      "group": "earth-Pasture-495",
+      "label": "pasture",
+      "file": "EuroSAT_RGB/Pasture/Pasture_495.jpg"
+    },
+    {
+      "id": "earth-Pasture-614",
+      "group": "earth-Pasture-614",
+      "label": "pasture",
+      "file": "EuroSAT_RGB/Pasture/Pasture_614.jpg"
+    },
+    {
+      "id": "earth-Pasture-1483",
+      "group": "earth-Pasture-1483",
+      "label": "pasture",
+      "file": "EuroSAT_RGB/Pasture/Pasture_1483.jpg"
+    },
+    {
+      "id": "earth-Pasture-1689",
+      "group": "earth-Pasture-1689",
+      "label": "pasture",
+      "file": "EuroSAT_RGB/Pasture/Pasture_1689.jpg"
+    },
+    {
+      "id": "earth-Pasture-418",
+      "group": "earth-Pasture-418",
+      "label": "pasture",
+      "file": "EuroSAT_RGB/Pasture/Pasture_418.jpg"
+    },
+    {
+      "id": "earth-Pasture-1554",
+      "group": "earth-Pasture-1554",
+      "label": "pasture",
+      "file": "EuroSAT_RGB/Pasture/Pasture_1554.jpg"
+    },
+    {
+      "id": "earth-Pasture-304",
+      "group": "earth-Pasture-304",
+      "label": "pasture",
+      "file": "EuroSAT_RGB/Pasture/Pasture_304.jpg"
+    },
+    {
+      "id": "earth-Pasture-1577",
+      "group": "earth-Pasture-1577",
+      "label": "pasture",
+      "file": "EuroSAT_RGB/Pasture/Pasture_1577.jpg"
+    },
+    {
+      "id": "earth-Pasture-843",
+      "group": "earth-Pasture-843",
+      "label": "pasture",
+      "file": "EuroSAT_RGB/Pasture/Pasture_843.jpg"
+    },
+    {
+      "id": "earth-Pasture-379",
+      "group": "earth-Pasture-379",
+      "label": "pasture",
+      "file": "EuroSAT_RGB/Pasture/Pasture_379.jpg"
+    },
+    {
+      "id": "earth-Pasture-657",
+      "group": "earth-Pasture-657",
+      "label": "pasture",
+      "file": "EuroSAT_RGB/Pasture/Pasture_657.jpg"
+    },
+    {
+      "id": "earth-Pasture-831",
+      "group": "earth-Pasture-831",
+      "label": "pasture",
+      "file": "EuroSAT_RGB/Pasture/Pasture_831.jpg"
+    },
+    {
+      "id": "earth-Pasture-94",
+      "group": "earth-Pasture-94",
+      "label": "pasture",
+      "file": "EuroSAT_RGB/Pasture/Pasture_94.jpg"
+    },
+    {
+      "id": "earth-Pasture-1331",
+      "group": "earth-Pasture-1331",
+      "label": "pasture",
+      "file": "EuroSAT_RGB/Pasture/Pasture_1331.jpg"
+    },
+    {
+      "id": "earth-Pasture-122",
+      "group": "earth-Pasture-122",
+      "label": "pasture",
+      "file": "EuroSAT_RGB/Pasture/Pasture_122.jpg"
+    },
+    {
+      "id": "earth-Pasture-505",
+      "group": "earth-Pasture-505",
+      "label": "pasture",
+      "file": "EuroSAT_RGB/Pasture/Pasture_505.jpg"
+    },
+    {
+      "id": "earth-Pasture-1913",
+      "group": "earth-Pasture-1913",
+      "label": "pasture",
+      "file": "EuroSAT_RGB/Pasture/Pasture_1913.jpg"
+    },
+    {
+      "id": "earth-Pasture-111",
+      "group": "earth-Pasture-111",
+      "label": "pasture",
+      "file": "EuroSAT_RGB/Pasture/Pasture_111.jpg"
+    },
+    {
+      "id": "earth-Pasture-1653",
+      "group": "earth-Pasture-1653",
+      "label": "pasture",
+      "file": "EuroSAT_RGB/Pasture/Pasture_1653.jpg"
+    },
+    {
+      "id": "earth-Pasture-1198",
+      "group": "earth-Pasture-1198",
+      "label": "pasture",
+      "file": "EuroSAT_RGB/Pasture/Pasture_1198.jpg"
+    },
+    {
+      "id": "earth-Pasture-462",
+      "group": "earth-Pasture-462",
+      "label": "pasture",
+      "file": "EuroSAT_RGB/Pasture/Pasture_462.jpg"
+    },
+    {
+      "id": "earth-Pasture-1119",
+      "group": "earth-Pasture-1119",
+      "label": "pasture",
+      "file": "EuroSAT_RGB/Pasture/Pasture_1119.jpg"
+    },
+    {
+      "id": "earth-Pasture-1194",
+      "group": "earth-Pasture-1194",
+      "label": "pasture",
+      "file": "EuroSAT_RGB/Pasture/Pasture_1194.jpg"
+    },
+    {
+      "id": "earth-PermanentCrop-444",
+      "group": "earth-PermanentCrop-444",
+      "label": "permanent crop",
+      "file": "EuroSAT_RGB/PermanentCrop/PermanentCrop_444.jpg"
+    },
+    {
+      "id": "earth-PermanentCrop-1063",
+      "group": "earth-PermanentCrop-1063",
+      "label": "permanent crop",
+      "file": "EuroSAT_RGB/PermanentCrop/PermanentCrop_1063.jpg"
+    },
+    {
+      "id": "earth-PermanentCrop-1381",
+      "group": "earth-PermanentCrop-1381",
+      "label": "permanent crop",
+      "file": "EuroSAT_RGB/PermanentCrop/PermanentCrop_1381.jpg"
+    },
+    {
+      "id": "earth-PermanentCrop-2401",
+      "group": "earth-PermanentCrop-2401",
+      "label": "permanent crop",
+      "file": "EuroSAT_RGB/PermanentCrop/PermanentCrop_2401.jpg"
+    },
+    {
+      "id": "earth-PermanentCrop-1245",
+      "group": "earth-PermanentCrop-1245",
+      "label": "permanent crop",
+      "file": "EuroSAT_RGB/PermanentCrop/PermanentCrop_1245.jpg"
+    },
+    {
+      "id": "earth-PermanentCrop-1277",
+      "group": "earth-PermanentCrop-1277",
+      "label": "permanent crop",
+      "file": "EuroSAT_RGB/PermanentCrop/PermanentCrop_1277.jpg"
+    },
+    {
+      "id": "earth-PermanentCrop-1112",
+      "group": "earth-PermanentCrop-1112",
+      "label": "permanent crop",
+      "file": "EuroSAT_RGB/PermanentCrop/PermanentCrop_1112.jpg"
+    },
+    {
+      "id": "earth-PermanentCrop-1005",
+      "group": "earth-PermanentCrop-1005",
+      "label": "permanent crop",
+      "file": "EuroSAT_RGB/PermanentCrop/PermanentCrop_1005.jpg"
+    },
+    {
+      "id": "earth-PermanentCrop-1950",
+      "group": "earth-PermanentCrop-1950",
+      "label": "permanent crop",
+      "file": "EuroSAT_RGB/PermanentCrop/PermanentCrop_1950.jpg"
+    },
+    {
+      "id": "earth-PermanentCrop-2233",
+      "group": "earth-PermanentCrop-2233",
+      "label": "permanent crop",
+      "file": "EuroSAT_RGB/PermanentCrop/PermanentCrop_2233.jpg"
+    },
+    {
+      "id": "earth-PermanentCrop-229",
+      "group": "earth-PermanentCrop-229",
+      "label": "permanent crop",
+      "file": "EuroSAT_RGB/PermanentCrop/PermanentCrop_229.jpg"
+    },
+    {
+      "id": "earth-PermanentCrop-17",
+      "group": "earth-PermanentCrop-17",
+      "label": "permanent crop",
+      "file": "EuroSAT_RGB/PermanentCrop/PermanentCrop_17.jpg"
+    },
+    {
+      "id": "earth-PermanentCrop-145",
+      "group": "earth-PermanentCrop-145",
+      "label": "permanent crop",
+      "file": "EuroSAT_RGB/PermanentCrop/PermanentCrop_145.jpg"
+    },
+    {
+      "id": "earth-PermanentCrop-463",
+      "group": "earth-PermanentCrop-463",
+      "label": "permanent crop",
+      "file": "EuroSAT_RGB/PermanentCrop/PermanentCrop_463.jpg"
+    },
+    {
+      "id": "earth-PermanentCrop-619",
+      "group": "earth-PermanentCrop-619",
+      "label": "permanent crop",
+      "file": "EuroSAT_RGB/PermanentCrop/PermanentCrop_619.jpg"
+    },
+    {
+      "id": "earth-PermanentCrop-1094",
+      "group": "earth-PermanentCrop-1094",
+      "label": "permanent crop",
+      "file": "EuroSAT_RGB/PermanentCrop/PermanentCrop_1094.jpg"
+    },
+    {
+      "id": "earth-PermanentCrop-2284",
+      "group": "earth-PermanentCrop-2284",
+      "label": "permanent crop",
+      "file": "EuroSAT_RGB/PermanentCrop/PermanentCrop_2284.jpg"
+    },
+    {
+      "id": "earth-PermanentCrop-1027",
+      "group": "earth-PermanentCrop-1027",
+      "label": "permanent crop",
+      "file": "EuroSAT_RGB/PermanentCrop/PermanentCrop_1027.jpg"
+    },
+    {
+      "id": "earth-PermanentCrop-768",
+      "group": "earth-PermanentCrop-768",
+      "label": "permanent crop",
+      "file": "EuroSAT_RGB/PermanentCrop/PermanentCrop_768.jpg"
+    },
+    {
+      "id": "earth-PermanentCrop-1976",
+      "group": "earth-PermanentCrop-1976",
+      "label": "permanent crop",
+      "file": "EuroSAT_RGB/PermanentCrop/PermanentCrop_1976.jpg"
+    },
+    {
+      "id": "earth-PermanentCrop-1569",
+      "group": "earth-PermanentCrop-1569",
+      "label": "permanent crop",
+      "file": "EuroSAT_RGB/PermanentCrop/PermanentCrop_1569.jpg"
+    },
+    {
+      "id": "earth-PermanentCrop-1175",
+      "group": "earth-PermanentCrop-1175",
+      "label": "permanent crop",
+      "file": "EuroSAT_RGB/PermanentCrop/PermanentCrop_1175.jpg"
+    },
+    {
+      "id": "earth-PermanentCrop-60",
+      "group": "earth-PermanentCrop-60",
+      "label": "permanent crop",
+      "file": "EuroSAT_RGB/PermanentCrop/PermanentCrop_60.jpg"
+    },
+    {
+      "id": "earth-PermanentCrop-1625",
+      "group": "earth-PermanentCrop-1625",
+      "label": "permanent crop",
+      "file": "EuroSAT_RGB/PermanentCrop/PermanentCrop_1625.jpg"
+    },
+    {
+      "id": "earth-Residential-758",
+      "group": "earth-Residential-758",
+      "label": "residential",
+      "file": "EuroSAT_RGB/Residential/Residential_758.jpg"
+    },
+    {
+      "id": "earth-Residential-57",
+      "group": "earth-Residential-57",
+      "label": "residential",
+      "file": "EuroSAT_RGB/Residential/Residential_57.jpg"
+    },
+    {
+      "id": "earth-Residential-175",
+      "group": "earth-Residential-175",
+      "label": "residential",
+      "file": "EuroSAT_RGB/Residential/Residential_175.jpg"
+    },
+    {
+      "id": "earth-Residential-1334",
+      "group": "earth-Residential-1334",
+      "label": "residential",
+      "file": "EuroSAT_RGB/Residential/Residential_1334.jpg"
+    },
+    {
+      "id": "earth-Residential-296",
+      "group": "earth-Residential-296",
+      "label": "residential",
+      "file": "EuroSAT_RGB/Residential/Residential_296.jpg"
+    },
+    {
+      "id": "earth-Residential-84",
+      "group": "earth-Residential-84",
+      "label": "residential",
+      "file": "EuroSAT_RGB/Residential/Residential_84.jpg"
+    },
+    {
+      "id": "earth-Residential-896",
+      "group": "earth-Residential-896",
+      "label": "residential",
+      "file": "EuroSAT_RGB/Residential/Residential_896.jpg"
+    },
+    {
+      "id": "earth-Residential-1622",
+      "group": "earth-Residential-1622",
+      "label": "residential",
+      "file": "EuroSAT_RGB/Residential/Residential_1622.jpg"
+    },
+    {
+      "id": "earth-Residential-2377",
+      "group": "earth-Residential-2377",
+      "label": "residential",
+      "file": "EuroSAT_RGB/Residential/Residential_2377.jpg"
+    },
+    {
+      "id": "earth-Residential-1742",
+      "group": "earth-Residential-1742",
+      "label": "residential",
+      "file": "EuroSAT_RGB/Residential/Residential_1742.jpg"
+    },
+    {
+      "id": "earth-Residential-707",
+      "group": "earth-Residential-707",
+      "label": "residential",
+      "file": "EuroSAT_RGB/Residential/Residential_707.jpg"
+    },
+    {
+      "id": "earth-Residential-195",
+      "group": "earth-Residential-195",
+      "label": "residential",
+      "file": "EuroSAT_RGB/Residential/Residential_195.jpg"
+    },
+    {
+      "id": "earth-Residential-747",
+      "group": "earth-Residential-747",
+      "label": "residential",
+      "file": "EuroSAT_RGB/Residential/Residential_747.jpg"
+    },
+    {
+      "id": "earth-Residential-2512",
+      "group": "earth-Residential-2512",
+      "label": "residential",
+      "file": "EuroSAT_RGB/Residential/Residential_2512.jpg"
+    },
+    {
+      "id": "earth-Residential-2105",
+      "group": "earth-Residential-2105",
+      "label": "residential",
+      "file": "EuroSAT_RGB/Residential/Residential_2105.jpg"
+    },
+    {
+      "id": "earth-Residential-2597",
+      "group": "earth-Residential-2597",
+      "label": "residential",
+      "file": "EuroSAT_RGB/Residential/Residential_2597.jpg"
+    },
+    {
+      "id": "earth-Residential-756",
+      "group": "earth-Residential-756",
+      "label": "residential",
+      "file": "EuroSAT_RGB/Residential/Residential_756.jpg"
+    },
+    {
+      "id": "earth-Residential-1265",
+      "group": "earth-Residential-1265",
+      "label": "residential",
+      "file": "EuroSAT_RGB/Residential/Residential_1265.jpg"
+    },
+    {
+      "id": "earth-Residential-943",
+      "group": "earth-Residential-943",
+      "label": "residential",
+      "file": "EuroSAT_RGB/Residential/Residential_943.jpg"
+    },
+    {
+      "id": "earth-Residential-254",
+      "group": "earth-Residential-254",
+      "label": "residential",
+      "file": "EuroSAT_RGB/Residential/Residential_254.jpg"
+    },
+    {
+      "id": "earth-Residential-710",
+      "group": "earth-Residential-710",
+      "label": "residential",
+      "file": "EuroSAT_RGB/Residential/Residential_710.jpg"
+    },
+    {
+      "id": "earth-Residential-2174",
+      "group": "earth-Residential-2174",
+      "label": "residential",
+      "file": "EuroSAT_RGB/Residential/Residential_2174.jpg"
+    },
+    {
+      "id": "earth-Residential-2951",
+      "group": "earth-Residential-2951",
+      "label": "residential",
+      "file": "EuroSAT_RGB/Residential/Residential_2951.jpg"
+    },
+    {
+      "id": "earth-Residential-2705",
+      "group": "earth-Residential-2705",
+      "label": "residential",
+      "file": "EuroSAT_RGB/Residential/Residential_2705.jpg"
+    },
+    {
+      "id": "earth-River-1378",
+      "group": "earth-River-1378",
+      "label": "river",
+      "file": "EuroSAT_RGB/River/River_1378.jpg"
+    },
+    {
+      "id": "earth-River-2462",
+      "group": "earth-River-2462",
+      "label": "river",
+      "file": "EuroSAT_RGB/River/River_2462.jpg"
+    },
+    {
+      "id": "earth-River-1630",
+      "group": "earth-River-1630",
+      "label": "river",
+      "file": "EuroSAT_RGB/River/River_1630.jpg"
+    },
+    {
+      "id": "earth-River-1526",
+      "group": "earth-River-1526",
+      "label": "river",
+      "file": "EuroSAT_RGB/River/River_1526.jpg"
+    },
+    {
+      "id": "earth-River-1277",
+      "group": "earth-River-1277",
+      "label": "river",
+      "file": "EuroSAT_RGB/River/River_1277.jpg"
+    },
+    {
+      "id": "earth-River-290",
+      "group": "earth-River-290",
+      "label": "river",
+      "file": "EuroSAT_RGB/River/River_290.jpg"
+    },
+    {
+      "id": "earth-River-953",
+      "group": "earth-River-953",
+      "label": "river",
+      "file": "EuroSAT_RGB/River/River_953.jpg"
+    },
+    {
+      "id": "earth-River-2331",
+      "group": "earth-River-2331",
+      "label": "river",
+      "file": "EuroSAT_RGB/River/River_2331.jpg"
+    },
+    {
+      "id": "earth-River-1074",
+      "group": "earth-River-1074",
+      "label": "river",
+      "file": "EuroSAT_RGB/River/River_1074.jpg"
+    },
+    {
+      "id": "earth-River-147",
+      "group": "earth-River-147",
+      "label": "river",
+      "file": "EuroSAT_RGB/River/River_147.jpg"
+    },
+    {
+      "id": "earth-River-509",
+      "group": "earth-River-509",
+      "label": "river",
+      "file": "EuroSAT_RGB/River/River_509.jpg"
+    },
+    {
+      "id": "earth-River-44",
+      "group": "earth-River-44",
+      "label": "river",
+      "file": "EuroSAT_RGB/River/River_44.jpg"
+    },
+    {
+      "id": "earth-River-1241",
+      "group": "earth-River-1241",
+      "label": "river",
+      "file": "EuroSAT_RGB/River/River_1241.jpg"
+    },
+    {
+      "id": "earth-River-1498",
+      "group": "earth-River-1498",
+      "label": "river",
+      "file": "EuroSAT_RGB/River/River_1498.jpg"
+    },
+    {
+      "id": "earth-River-1697",
+      "group": "earth-River-1697",
+      "label": "river",
+      "file": "EuroSAT_RGB/River/River_1697.jpg"
+    },
+    {
+      "id": "earth-River-534",
+      "group": "earth-River-534",
+      "label": "river",
+      "file": "EuroSAT_RGB/River/River_534.jpg"
+    },
+    {
+      "id": "earth-River-71",
+      "group": "earth-River-71",
+      "label": "river",
+      "file": "EuroSAT_RGB/River/River_71.jpg"
+    },
+    {
+      "id": "earth-River-2445",
+      "group": "earth-River-2445",
+      "label": "river",
+      "file": "EuroSAT_RGB/River/River_2445.jpg"
+    },
+    {
+      "id": "earth-River-602",
+      "group": "earth-River-602",
+      "label": "river",
+      "file": "EuroSAT_RGB/River/River_602.jpg"
+    },
+    {
+      "id": "earth-River-1332",
+      "group": "earth-River-1332",
+      "label": "river",
+      "file": "EuroSAT_RGB/River/River_1332.jpg"
+    },
+    {
+      "id": "earth-River-652",
+      "group": "earth-River-652",
+      "label": "river",
+      "file": "EuroSAT_RGB/River/River_652.jpg"
+    },
+    {
+      "id": "earth-River-507",
+      "group": "earth-River-507",
+      "label": "river",
+      "file": "EuroSAT_RGB/River/River_507.jpg"
+    },
+    {
+      "id": "earth-River-306",
+      "group": "earth-River-306",
+      "label": "river",
+      "file": "EuroSAT_RGB/River/River_306.jpg"
+    },
+    {
+      "id": "earth-River-176",
+      "group": "earth-River-176",
+      "label": "river",
+      "file": "EuroSAT_RGB/River/River_176.jpg"
+    },
+    {
+      "id": "earth-SeaLake-623",
+      "group": "earth-SeaLake-623",
+      "label": "sea or lake",
+      "file": "EuroSAT_RGB/SeaLake/SeaLake_623.jpg"
+    },
+    {
+      "id": "earth-SeaLake-85",
+      "group": "earth-SeaLake-85",
+      "label": "sea or lake",
+      "file": "EuroSAT_RGB/SeaLake/SeaLake_85.jpg"
+    },
+    {
+      "id": "earth-SeaLake-1179",
+      "group": "earth-SeaLake-1179",
+      "label": "sea or lake",
+      "file": "EuroSAT_RGB/SeaLake/SeaLake_1179.jpg"
+    },
+    {
+      "id": "earth-SeaLake-1497",
+      "group": "earth-SeaLake-1497",
+      "label": "sea or lake",
+      "file": "EuroSAT_RGB/SeaLake/SeaLake_1497.jpg"
+    },
+    {
+      "id": "earth-SeaLake-1165",
+      "group": "earth-SeaLake-1165",
+      "label": "sea or lake",
+      "file": "EuroSAT_RGB/SeaLake/SeaLake_1165.jpg"
+    },
+    {
+      "id": "earth-SeaLake-1986",
+      "group": "earth-SeaLake-1986",
+      "label": "sea or lake",
+      "file": "EuroSAT_RGB/SeaLake/SeaLake_1986.jpg"
+    },
+    {
+      "id": "earth-SeaLake-2601",
+      "group": "earth-SeaLake-2601",
+      "label": "sea or lake",
+      "file": "EuroSAT_RGB/SeaLake/SeaLake_2601.jpg"
+    },
+    {
+      "id": "earth-SeaLake-802",
+      "group": "earth-SeaLake-802",
+      "label": "sea or lake",
+      "file": "EuroSAT_RGB/SeaLake/SeaLake_802.jpg"
+    },
+    {
+      "id": "earth-SeaLake-16",
+      "group": "earth-SeaLake-16",
+      "label": "sea or lake",
+      "file": "EuroSAT_RGB/SeaLake/SeaLake_16.jpg"
+    },
+    {
+      "id": "earth-SeaLake-1966",
+      "group": "earth-SeaLake-1966",
+      "label": "sea or lake",
+      "file": "EuroSAT_RGB/SeaLake/SeaLake_1966.jpg"
+    },
+    {
+      "id": "earth-SeaLake-1884",
+      "group": "earth-SeaLake-1884",
+      "label": "sea or lake",
+      "file": "EuroSAT_RGB/SeaLake/SeaLake_1884.jpg"
+    },
+    {
+      "id": "earth-SeaLake-683",
+      "group": "earth-SeaLake-683",
+      "label": "sea or lake",
+      "file": "EuroSAT_RGB/SeaLake/SeaLake_683.jpg"
+    },
+    {
+      "id": "earth-SeaLake-441",
+      "group": "earth-SeaLake-441",
+      "label": "sea or lake",
+      "file": "EuroSAT_RGB/SeaLake/SeaLake_441.jpg"
+    },
+    {
+      "id": "earth-SeaLake-2427",
+      "group": "earth-SeaLake-2427",
+      "label": "sea or lake",
+      "file": "EuroSAT_RGB/SeaLake/SeaLake_2427.jpg"
+    },
+    {
+      "id": "earth-SeaLake-1476",
+      "group": "earth-SeaLake-1476",
+      "label": "sea or lake",
+      "file": "EuroSAT_RGB/SeaLake/SeaLake_1476.jpg"
+    },
+    {
+      "id": "earth-SeaLake-2265",
+      "group": "earth-SeaLake-2265",
+      "label": "sea or lake",
+      "file": "EuroSAT_RGB/SeaLake/SeaLake_2265.jpg"
+    },
+    {
+      "id": "earth-SeaLake-2401",
+      "group": "earth-SeaLake-2401",
+      "label": "sea or lake",
+      "file": "EuroSAT_RGB/SeaLake/SeaLake_2401.jpg"
+    },
+    {
+      "id": "earth-SeaLake-572",
+      "group": "earth-SeaLake-572",
+      "label": "sea or lake",
+      "file": "EuroSAT_RGB/SeaLake/SeaLake_572.jpg"
+    },
+    {
+      "id": "earth-SeaLake-1736",
+      "group": "earth-SeaLake-1736",
+      "label": "sea or lake",
+      "file": "EuroSAT_RGB/SeaLake/SeaLake_1736.jpg"
+    },
+    {
+      "id": "earth-SeaLake-2497",
+      "group": "earth-SeaLake-2497",
+      "label": "sea or lake",
+      "file": "EuroSAT_RGB/SeaLake/SeaLake_2497.jpg"
+    },
+    {
+      "id": "earth-SeaLake-830",
+      "group": "earth-SeaLake-830",
+      "label": "sea or lake",
+      "file": "EuroSAT_RGB/SeaLake/SeaLake_830.jpg"
+    },
+    {
+      "id": "earth-SeaLake-2477",
+      "group": "earth-SeaLake-2477",
+      "label": "sea or lake",
+      "file": "EuroSAT_RGB/SeaLake/SeaLake_2477.jpg"
+    },
+    {
+      "id": "earth-SeaLake-2993",
+      "group": "earth-SeaLake-2993",
+      "label": "sea or lake",
+      "file": "EuroSAT_RGB/SeaLake/SeaLake_2993.jpg"
+    },
+    {
+      "id": "earth-SeaLake-1251",
+      "group": "earth-SeaLake-1251",
+      "label": "sea or lake",
+      "file": "EuroSAT_RGB/SeaLake/SeaLake_1251.jpg"
+    }
+  ]
+}

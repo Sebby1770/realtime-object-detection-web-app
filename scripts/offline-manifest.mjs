@@ -9,7 +9,7 @@ const destination = "static/offline-manifest.json";
 const digest = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const paths = readdirSync(root + "static", { recursive: true })
   .map((file) => "static/" + file.replaceAll("\\", "/"))
-  .filter((file) => /\.(?:js|css|woff2|html|svg|jpg|png|webm|mp4|json)$/.test(file))
+  .filter((file) => file === "static/learn/earth-license.txt" || /\.(?:js|css|woff2|html|svg|jpg|png|webm|mp4|json)$/.test(file))
   .filter((file) => file !== destination && !/ \d+\./.test(file) && file !== "static/og.png");
 
 const assets = ["./", "favicon.svg", ...paths.sort()].map((url) => {

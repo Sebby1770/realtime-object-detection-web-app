@@ -1,10 +1,10 @@
 {
-  "version": "c1f1e8f7cc343545",
+  "version": "4a56183f6c83cb49",
   "assets": [
     {
       "url": "./",
-      "bytes": 87011,
-      "sha256": "1d7e2da789ba0e30cc80fb1f0dded03eeee387546d4f4a29846f77ad4ad44978"
+      "bytes": 97452,
+      "sha256": "ba897cebdcf047c37d5ce72f317274877ab77daf7410034589ca1659670b43bd"
     },
     {
       "url": "favicon.svg",
@@ -18,8 +18,48 @@
     },
     {
       "url": "static/app.js",
-      "bytes": 116337,
-      "sha256": "762052cb7fcde0ba9bb599dfa5b233693db7a5529778e043a356d5fa1c8f5ab2"
+      "bytes": 117277,
+      "sha256": "14e8a8a6e3d6ad3f5dbef84a76356b27dd99804ff90014e5539d0d4998e63d5d"
+    },
+    {
+      "url": "static/atlas/atlas.css",
+      "bytes": 16779,
+      "sha256": "bdd48f50e4e7a0a3dbbf5756b707c08fa2b5375fdc2c223fdc89e6afe9b95568"
+    },
+    {
+      "url": "static/atlas/layout.js",
+      "bytes": 4279,
+      "sha256": "de85c522ec2c64eef9699c1b0e691f9733cf38a4c6e3fbca98fb5347f9e5f24b"
+    },
+    {
+      "url": "static/atlas/library.js",
+      "bytes": 3329,
+      "sha256": "862f3b1ae519087d79aa08db9b2e3c48f813db4bde2d9983b254487e26e0ee64"
+    },
+    {
+      "url": "static/atlas/map.js",
+      "bytes": 11585,
+      "sha256": "e3be1413565f306a4ef0fc1ea891119c9fbe2b1ab7057ab5be564be916330b61"
+    },
+    {
+      "url": "static/atlas/report.js",
+      "bytes": 3648,
+      "sha256": "757002813e3b327436247b689cc708ab1e9e769d571578a56afaf8b697a664fa"
+    },
+    {
+      "url": "static/atlas/retrieval.js",
+      "bytes": 5670,
+      "sha256": "575d2b2dcb46b47eeed64acffc5b3f0777e856c4443d8c2e7c17e2fa2cdb0c6e"
+    },
+    {
+      "url": "static/atlas/session.js",
+      "bytes": 4278,
+      "sha256": "e9d7f62ed3ebc52f7ea748d4795b33373d8510f2b5d7b8b2265064d940a5d65e"
+    },
+    {
+      "url": "static/atlas/workspace.js",
+      "bytes": 18714,
+      "sha256": "fe64d5a8c89f6bfe1483e696b8364218331fa61a5d0056b4f26d375ee18810a2"
     },
     {
       "url": "static/audio.js",
@@ -178,8 +218,28 @@
     },
     {
       "url": "static/learn/data.js",
-      "bytes": 3700,
-      "sha256": "f8f08aed511e4ee30e1d9f9e2c90e01f7161332a4ffc9aaa0c62996b4c7f9e6a"
+      "bytes": 4097,
+      "sha256": "71ec8e29389a57d25e8b7850bb2f1b9e41d3e6f6c2a5982ad7bff43a0784b63c"
+    },
+    {
+      "url": "static/learn/earth-license.txt",
+      "bytes": 1071,
+      "sha256": "73b8c5d100ff46a84845702b9e78d76ddb1effaacdb386b91dc07061c6123362"
+    },
+    {
+      "url": "static/learn/earth-vectors.json",
+      "bytes": 1318354,
+      "sha256": "1149b245fb105e380db2f9ff18b0bddeb856dda83bbc2564dd8c0a403c07f464"
+    },
+    {
+      "url": "static/learn/earth.jpg",
+      "bytes": 1290101,
+      "sha256": "e25613271fd42b36bcafc58bafc314d5f004c720a747b53d1892bedea1be6917"
+    },
+    {
+      "url": "static/learn/earth.json",
+      "bytes": 43627,
+      "sha256": "c3a0a2bfd0e2c518925f5302d09778288f4770e393eefd66376e62847b71edca"
     },
     {
       "url": "static/learn/encoder.js",
@@ -193,8 +253,8 @@
     },
     {
       "url": "static/learn/features.js",
-      "bytes": 1349,
-      "sha256": "9a0dbcb8accb0130d3ba5d4e9b79cd8f2f4e227aa74c9843dba50a38eb3a8609"
+      "bytes": 1333,
+      "sha256": "c11d760b577dd49b1f15a38cc360810b83335e93775c481a41a16ce374b7f585"
     },
     {
       "url": "static/learn/flowers.jpg",
@@ -223,8 +283,8 @@
     },
     {
       "url": "static/learn/lab.js",
-      "bytes": 14494,
-      "sha256": "25d3eec142b3e31540c2e6c83542938266705a65b4e2603b7fe9e324bdb882b1"
+      "bytes": 15678,
+      "sha256": "93714d9b13b8dcb78d60d81f60c1967dc334bca948669b2e6dcc818c64c2159e"
     },
     {
       "url": "static/learn/map.js",

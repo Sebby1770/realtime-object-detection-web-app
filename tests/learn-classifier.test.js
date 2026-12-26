@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
-import { decodeFlowers, ENCODER } from "../static/learn/features.js";
+import { decodeAtlas, ENCODER } from "../static/learn/features.js";
 import {
   LEARN_LIMITS, evaluateClassifier, parseModel, predict, splitSamples, trainClassifier,
 } from "../static/learn/classifier.js";
@@ -168,7 +168,7 @@ test("portable classifiers contain only encoder identity, labels and learned par
 
 test("published flower vectors reproduce the reference run with no photographer leakage", async () => {
   const read = name => JSON.parse(readFileSync(new URL("../static/learn/"+name,import.meta.url)));
-  const dataset = decodeFlowers(read("flowers.json"),read("vectors.json"));
+  const dataset = decodeAtlas(read("flowers.json"),read("vectors.json"));
   assert.equal(dataset.length,150);
   assert.equal(new Set(dataset.map(s => s.group)).size,150);
   const {model,split,test,baseline} = await trainClassifier(dataset);

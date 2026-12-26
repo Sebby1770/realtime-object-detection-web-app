@@ -12,6 +12,12 @@ Can a model tell a mug from a bowl, or has it just learned which shelf you keep 
 4. **Choose Explain prediction.** The app runs 37 passes. It scores the original, then covers one tile at a time in a 6 × 6 grid with the image’s mean colour. Warm areas show where masking lowered the original prediction’s score. This measures sensitivity to a particular edit. The mask itself can change the image in surprising ways.
 5. **Open Explore.** Colours indicate labels, circles show training photos and diamonds show held-out photos. Select a point to inspect it. Principal component analysis (PCA) fits two axes to the training features alone. The percentages show how much training variation each axis captures. Two photos can look close on the map while differing along directions the plot leaves out.
 
+## Explore satellite images
+
+[Train on Earth](https://sebby1770.github.io/realtime-object-detection-web-app/?learn=earth) or select **Earth · EuroSAT** under Dataset. The 240 Sentinel-2 tiles cover ten classes. Each original RGB tile is 64 × 64 pixels. The default split reserves five examples from each class. The classifier gets 44 of 50 right and the baseline gets 43. In **Evaluate**, check the river row and highway column. Nearby tiles may share landscape features and the split does not test a new region. [Credits](EARTH.md) · [Ten-split benchmark](EARTH_BENCHMARK.md)
+
+[Train with Image Atlas feedback](IMAGE_ATLAS.md#turn-feedback-into-a-classifier) to define your own two-class task without typing labels.
+
 ## Teach it your own classes
 
 Open [My examples](https://sebby1770.github.io/realtime-object-detection-web-app/?learn=custom) or choose it under **Dataset**. Set a few photos aside for a final test before you start.

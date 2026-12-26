@@ -1,0 +1,758 @@
+{
+  "dataset": {
+    "photos": 240,
+    "groups": 240,
+    "labels": [
+      "annual crop",
+      "forest",
+      "herbaceous vegetation",
+      "highway",
+      "industrial",
+      "pasture",
+      "permanent crop",
+      "residential",
+      "river",
+      "sea or lake"
+    ],
+    "atlasSHA256": "e25613271fd42b36bcafc58bafc314d5f004c720a747b53d1892bedea1be6917",
+    "encoderSHA256": "bbbb4c51a55a53905af1daec995ca1aae355046f8839bb8c9f5ce9271394bc40",
+    "featuresSHA256": "1149b245fb105e380db2f9ff18b0bddeb856dda83bbc2564dd8c0a403c07f464"
+  },
+  "options": {
+    "encoder": "mobilenet-v3-small/float32/1/center-224/l2",
+    "holdout": 0.2,
+    "epochs": 50,
+    "dimensions": 1024,
+    "seed": 42
+  },
+  "summary": {
+    "testedPhotos": 215,
+    "pairedAccuracyDifference": {
+      "mean": 0.02,
+      "sd": 0.03771236,
+      "min": -0.02,
+      "max": 0.1
+    },
+    "wins": 5,
+    "ties": 3,
+    "losses": 2,
+    "classifier": {
+      "accuracy": {
+        "mean": 0.852,
+        "sd": 0.06477311,
+        "min": 0.7,
+        "max": 0.94
+      },
+      "macroF1": {
+        "mean": 0.84893512,
+        "sd": 0.06572047,
+        "min": 0.69808081,
+        "max": 0.93959596
+      }
+    },
+    "baseline": {
+      "accuracy": {
+        "mean": 0.832,
+        "sd": 0.07495184,
+        "min": 0.7,
+        "max": 0.96
+      },
+      "macroF1": {
+        "mean": 0.82777278,
+        "sd": 0.07651235,
+        "min": 0.69787879,
+        "max": 0.95979798
+      }
+    }
+  },
+  "trials": [
+    {
+      "seed": 42,
+      "trainCount": 190,
+      "testCount": 50,
+      "trainAccuracy": 0.98421053,
+      "classifier": {
+        "accuracy": 0.88,
+        "macroF1": 0.88
+      },
+      "baseline": {
+        "accuracy": 0.86,
+        "macroF1": 0.85424242
+      }
+    },
+    {
+      "seed": 43,
+      "trainCount": 190,
+      "testCount": 50,
+      "trainAccuracy": 0.99473684,
+      "classifier": {
+        "accuracy": 0.7,
+        "macroF1": 0.69808081
+      },
+      "baseline": {
+        "accuracy": 0.7,
+        "macroF1": 0.69787879
+      }
+    },
+    {
+      "seed": 44,
+      "trainCount": 190,
+      "testCount": 50,
+      "trainAccuracy": 0.98947368,
+      "classifier": {
+        "accuracy": 0.8,
+        "macroF1": 0.79126263
+      },
+      "baseline": {
+        "accuracy": 0.76,
+        "macroF1": 0.75466811
+      }
+    },
+    {
+      "seed": 45,
+      "trainCount": 190,
+      "testCount": 50,
+      "trainAccuracy": 0.98421053,
+      "classifier": {
+        "accuracy": 0.94,
+        "macroF1": 0.93959596
+      },
+      "baseline": {
+        "accuracy": 0.96,
+        "macroF1": 0.95979798
+      }
+    },
+    {
+      "seed": 46,
+      "trainCount": 190,
+      "testCount": 50,
+      "trainAccuracy": 0.98947368,
+      "classifier": {
+        "accuracy": 0.86,
+        "macroF1": 0.85676768
+      },
+      "baseline": {
+        "accuracy": 0.86,
+        "macroF1": 0.86090909
+      }
+    },
+    {
+      "seed": 47,
+      "trainCount": 190,
+      "testCount": 50,
+      "trainAccuracy": 0.98421053,
+      "classifier": {
+        "accuracy": 0.88,
+        "macroF1": 0.88040793
+      },
+      "baseline": {
+        "accuracy": 0.9,
+        "macroF1": 0.90060995
+      }
+    },
+    {
+      "seed": 48,
+      "trainCount": 190,
+      "testCount": 50,
+      "trainAccuracy": 0.98947368,
+      "classifier": {
+        "accuracy": 0.9,
+        "macroF1": 0.89792929
+      },
+      "baseline": {
+        "accuracy": 0.84,
+        "macroF1": 0.829773
+      }
+    },
+    {
+      "seed": 49,
+      "trainCount": 190,
+      "testCount": 50,
+      "trainAccuracy": 0.98421053,
+      "classifier": {
+        "accuracy": 0.84,
+        "macroF1": 0.83838772
+      },
+      "baseline": {
+        "accuracy": 0.84,
+        "macroF1": 0.83646465
+      }
+    },
+    {
+      "seed": 50,
+      "trainCount": 190,
+      "testCount": 50,
+      "trainAccuracy": 0.99473684,
+      "classifier": {
+        "accuracy": 0.86,
+        "macroF1": 0.8539899
+      },
+      "baseline": {
+        "accuracy": 0.76,
+        "macroF1": 0.75136364
+      }
+    },
+    {
+      "seed": 51,
+      "trainCount": 190,
+      "testCount": 50,
+      "trainAccuracy": 0.98947368,
+      "classifier": {
+        "accuracy": 0.86,
+        "macroF1": 0.85292929
+      },
+      "baseline": {
+        "accuracy": 0.84,
+        "macroF1": 0.8320202
+      }
+    }
+  ],
+  "defaultSplit": {
+    "confusion": [
+      [
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        4,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        1,
+        0,
+        0,
+        4,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        5,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        2,
+        0,
+        0,
+        0,
+        0,
+        3,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        5
+      ]
+    ],
+    "perClass": [
+      {
+        "label": "annual crop",
+        "precision": 0.8,
+        "recall": 0.8,
+        "f1": 0.8,
+        "support": 5
+      },
+      {
+        "label": "forest",
+        "precision": 1,
+        "recall": 0.8,
+        "f1": 0.88888889,
+        "support": 5
+      },
+      {
+        "label": "herbaceous vegetation",
+        "precision": 0.71428571,
+        "recall": 1,
+        "f1": 0.83333333,
+        "support": 5
+      },
+      {
+        "label": "highway",
+        "precision": 0.71428571,
+        "recall": 1,
+        "f1": 0.83333333,
+        "support": 5
+      },
+      {
+        "label": "industrial",
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "support": 5
+      },
+      {
+        "label": "pasture",
+        "precision": 1,
+        "recall": 0.8,
+        "f1": 0.88888889,
+        "support": 5
+      },
+      {
+        "label": "permanent crop",
+        "precision": 1,
+        "recall": 0.8,
+        "f1": 0.88888889,
+        "support": 5
+      },
+      {
+        "label": "residential",
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "support": 5
+      },
+      {
+        "label": "river",
+        "precision": 0.75,
+        "recall": 0.6,
+        "f1": 0.66666667,
+        "support": 5
+      },
+      {
+        "label": "sea or lake",
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "support": 5
+      }
+    ],
+    "predictions": [
+      {
+        "id": "earth-AnnualCrop-205",
+        "label": "annual crop",
+        "predicted": "annual crop",
+        "confidence": 0.51271547,
+        "baseline": "annual crop"
+      },
+      {
+        "id": "earth-AnnualCrop-2587",
+        "label": "annual crop",
+        "predicted": "annual crop",
+        "confidence": 0.55013584,
+        "baseline": "annual crop"
+      },
+      {
+        "id": "earth-AnnualCrop-2619",
+        "label": "annual crop",
+        "predicted": "river",
+        "confidence": 0.5165062,
+        "baseline": "river"
+      },
+      {
+        "id": "earth-AnnualCrop-2745",
+        "label": "annual crop",
+        "predicted": "annual crop",
+        "confidence": 0.71842959,
+        "baseline": "annual crop"
+      },
+      {
+        "id": "earth-AnnualCrop-2926",
+        "label": "annual crop",
+        "predicted": "annual crop",
+        "confidence": 0.75062793,
+        "baseline": "annual crop"
+      },
+      {
+        "id": "earth-Forest-2113",
+        "label": "forest",
+        "predicted": "forest",
+        "confidence": 0.71730772,
+        "baseline": "forest"
+      },
+      {
+        "id": "earth-Forest-2475",
+        "label": "forest",
+        "predicted": "herbaceous vegetation",
+        "confidence": 0.42667084,
+        "baseline": "forest"
+      },
+      {
+        "id": "earth-Forest-2591",
+        "label": "forest",
+        "predicted": "forest",
+        "confidence": 0.83535712,
+        "baseline": "forest"
+      },
+      {
+        "id": "earth-Forest-265",
+        "label": "forest",
+        "predicted": "forest",
+        "confidence": 0.8621428,
+        "baseline": "forest"
+      },
+      {
+        "id": "earth-Forest-2768",
+        "label": "forest",
+        "predicted": "forest",
+        "confidence": 0.7384149,
+        "baseline": "forest"
+      },
+      {
+        "id": "earth-HerbaceousVegetation-2077",
+        "label": "herbaceous vegetation",
+        "predicted": "herbaceous vegetation",
+        "confidence": 0.70803478,
+        "baseline": "herbaceous vegetation"
+      },
+      {
+        "id": "earth-HerbaceousVegetation-2317",
+        "label": "herbaceous vegetation",
+        "predicted": "herbaceous vegetation",
+        "confidence": 0.56345263,
+        "baseline": "herbaceous vegetation"
+      },
+      {
+        "id": "earth-HerbaceousVegetation-293",
+        "label": "herbaceous vegetation",
+        "predicted": "herbaceous vegetation",
+        "confidence": 0.66072673,
+        "baseline": "forest"
+      },
+      {
+        "id": "earth-HerbaceousVegetation-632",
+        "label": "herbaceous vegetation",
+        "predicted": "herbaceous vegetation",
+        "confidence": 0.31679743,
+        "baseline": "herbaceous vegetation"
+      },
+      {
+        "id": "earth-HerbaceousVegetation-904",
+        "label": "herbaceous vegetation",
+        "predicted": "herbaceous vegetation",
+        "confidence": 0.4144595,
+        "baseline": "herbaceous vegetation"
+      },
+      {
+        "id": "earth-Highway-1137",
+        "label": "highway",
+        "predicted": "highway",
+        "confidence": 0.59193299,
+        "baseline": "highway"
+      },
+      {
+        "id": "earth-Highway-2363",
+        "label": "highway",
+        "predicted": "highway",
+        "confidence": 0.37147539,
+        "baseline": "highway"
+      },
+      {
+        "id": "earth-Highway-2373",
+        "label": "highway",
+        "predicted": "highway",
+        "confidence": 0.7427281,
+        "baseline": "highway"
+      },
+      {
+        "id": "earth-Highway-589",
+        "label": "highway",
+        "predicted": "highway",
+        "confidence": 0.66743,
+        "baseline": "highway"
+      },
+      {
+        "id": "earth-Highway-612",
+        "label": "highway",
+        "predicted": "highway",
+        "confidence": 0.60571732,
+        "baseline": "highway"
+      },
+      {
+        "id": "earth-Industrial-1392",
+        "label": "industrial",
+        "predicted": "industrial",
+        "confidence": 0.82031218,
+        "baseline": "industrial"
+      },
+      {
+        "id": "earth-Industrial-1849",
+        "label": "industrial",
+        "predicted": "industrial",
+        "confidence": 0.73411678,
+        "baseline": "industrial"
+      },
+      {
+        "id": "earth-Industrial-2059",
+        "label": "industrial",
+        "predicted": "industrial",
+        "confidence": 0.91116419,
+        "baseline": "industrial"
+      },
+      {
+        "id": "earth-Industrial-2185",
+        "label": "industrial",
+        "predicted": "industrial",
+        "confidence": 0.78586348,
+        "baseline": "industrial"
+      },
+      {
+        "id": "earth-Industrial-887",
+        "label": "industrial",
+        "predicted": "industrial",
+        "confidence": 0.61770486,
+        "baseline": "industrial"
+      },
+      {
+        "id": "earth-Pasture-1483",
+        "label": "pasture",
+        "predicted": "pasture",
+        "confidence": 0.72879536,
+        "baseline": "pasture"
+      },
+      {
+        "id": "earth-Pasture-1689",
+        "label": "pasture",
+        "predicted": "pasture",
+        "confidence": 0.58373388,
+        "baseline": "pasture"
+      },
+      {
+        "id": "earth-Pasture-1913",
+        "label": "pasture",
+        "predicted": "pasture",
+        "confidence": 0.63794212,
+        "baseline": "pasture"
+      },
+      {
+        "id": "earth-Pasture-505",
+        "label": "pasture",
+        "predicted": "pasture",
+        "confidence": 0.85247759,
+        "baseline": "pasture"
+      },
+      {
+        "id": "earth-Pasture-657",
+        "label": "pasture",
+        "predicted": "herbaceous vegetation",
+        "confidence": 0.28984329,
+        "baseline": "herbaceous vegetation"
+      },
+      {
+        "id": "earth-PermanentCrop-1112",
+        "label": "permanent crop",
+        "predicted": "annual crop",
+        "confidence": 0.28363054,
+        "baseline": "residential"
+      },
+      {
+        "id": "earth-PermanentCrop-1569",
+        "label": "permanent crop",
+        "predicted": "permanent crop",
+        "confidence": 0.33590811,
+        "baseline": "permanent crop"
+      },
+      {
+        "id": "earth-PermanentCrop-229",
+        "label": "permanent crop",
+        "predicted": "permanent crop",
+        "confidence": 0.49820925,
+        "baseline": "permanent crop"
+      },
+      {
+        "id": "earth-PermanentCrop-2401",
+        "label": "permanent crop",
+        "predicted": "permanent crop",
+        "confidence": 0.64460585,
+        "baseline": "permanent crop"
+      },
+      {
+        "id": "earth-PermanentCrop-444",
+        "label": "permanent crop",
+        "predicted": "permanent crop",
+        "confidence": 0.46824104,
+        "baseline": "permanent crop"
+      },
+      {
+        "id": "earth-Residential-1334",
+        "label": "residential",
+        "predicted": "residential",
+        "confidence": 0.44690605,
+        "baseline": "residential"
+      },
+      {
+        "id": "earth-Residential-2174",
+        "label": "residential",
+        "predicted": "residential",
+        "confidence": 0.29324735,
+        "baseline": "residential"
+      },
+      {
+        "id": "earth-Residential-254",
+        "label": "residential",
+        "predicted": "residential",
+        "confidence": 0.70001495,
+        "baseline": "residential"
+      },
+      {
+        "id": "earth-Residential-2951",
+        "label": "residential",
+        "predicted": "residential",
+        "confidence": 0.63300524,
+        "baseline": "residential"
+      },
+      {
+        "id": "earth-Residential-296",
+        "label": "residential",
+        "predicted": "residential",
+        "confidence": 0.44201024,
+        "baseline": "residential"
+      },
+      {
+        "id": "earth-River-1241",
+        "label": "river",
+        "predicted": "river",
+        "confidence": 0.4177494,
+        "baseline": "forest"
+      },
+      {
+        "id": "earth-River-1378",
+        "label": "river",
+        "predicted": "river",
+        "confidence": 0.54594084,
+        "baseline": "river"
+      },
+      {
+        "id": "earth-River-1526",
+        "label": "river",
+        "predicted": "river",
+        "confidence": 0.484558,
+        "baseline": "river"
+      },
+      {
+        "id": "earth-River-2331",
+        "label": "river",
+        "predicted": "highway",
+        "confidence": 0.52523427,
+        "baseline": "highway"
+      },
+      {
+        "id": "earth-River-953",
+        "label": "river",
+        "predicted": "highway",
+        "confidence": 0.27893407,
+        "baseline": "highway"
+      },
+      {
+        "id": "earth-SeaLake-1165",
+        "label": "sea or lake",
+        "predicted": "sea or lake",
+        "confidence": 0.89041858,
+        "baseline": "sea or lake"
+      },
+      {
+        "id": "earth-SeaLake-16",
+        "label": "sea or lake",
+        "predicted": "sea or lake",
+        "confidence": 0.85029707,
+        "baseline": "sea or lake"
+      },
+      {
+        "id": "earth-SeaLake-2601",
+        "label": "sea or lake",
+        "predicted": "sea or lake",
+        "confidence": 0.571995,
+        "baseline": "sea or lake"
+      },
+      {
+        "id": "earth-SeaLake-2993",
+        "label": "sea or lake",
+        "predicted": "sea or lake",
+        "confidence": 0.88210265,
+        "baseline": "sea or lake"
+      },
+      {
+        "id": "earth-SeaLake-802",
+        "label": "sea or lake",
+        "predicted": "sea or lake",
+        "confidence": 0.89608883,
+        "baseline": "sea or lake"
+      }
+    ]
+  }
+}

@@ -2,7 +2,7 @@ import { $, $$, h, wait, downloadBlob, fileStamp, plural } from "../core/dom.js"
 import { cleanLabel } from "../labels/project.js";
 import { createEncoder, DIM, ENCODER } from "./encoder.js";
 import { splitSamples, trainClassifier, parseModel, LEARN_LIMITS } from "./classifier.js";
-import { flowers, photoInputs, reviewedInputs, addSamples } from "./data.js";
+import { loadCollection, photoInputs, reviewedInputs, addSamples } from "./data.js";
 import { createGallery, classColors } from "./gallery.js";
 import { createInspector } from "./inspector.js";
 import { createCapture } from "./capture.js";
@@ -17,7 +17,8 @@ export function createModelLab({canRead,cameraActive}) {
   const dialog = $("#modelLab"), dataset = $("#mlDataset"), trainButton = $("#mlTrain");
   const fields = $$(".ml-inputs select, .ml-inputs input");
   const tabs = $$("[data-ml-view]");
-  let demoSamples = [], custom = [], samples = [], selected, colors, split, result, imported, history = [];
+  const demos = new Map();
+  let picks = [], custom = [], samples = [], selected, colors, split, result, imported, history = [];
   let view, job, encoder, toastTimer, splitError;
   const model = () => imported || result?.model;
   const status = text => { $("#mlStatus").textContent = text; };
@@ -92,7 +93,9 @@ export function createModelLab({canRead,cameraActive}) {
       result ? "Training complete. Review mistakes in Evaluate." : "Ready to train in this browser."));
     $("#mlSourceNote").textContent = !allowed ? "Turn off privacy and Studio effects to use personal photos or the camera." :
       own ? "Examples stay in this tab until cleared, reloaded or privacy is enabled." :
-      imported ? "This file contains weights only." : "5 classes · 1,024 features per image";
+      imported ? "This file contains weights only." :
+      dataset.value === "picks" ? "From your Atlas feedback. These examples disappear when you close the Atlas." :
+      dataset.value === "earth" ? "10 land cover classes · 64 px Sentinel-2 tiles" : "5 classes · 1,024 features per image";
   }
 
   async function run(message, work, training = false) {
@@ -137,11 +140,16 @@ export function createModelLab({canRead,cameraActive}) {
   }
 
   function renderData() {
-    samples = imported ? [] : dataset.value === "custom" ? (canRead() ? custom : []) : demoSamples;
+    const name = dataset.value;
+    samples = demos.get(name) || (!canRead() ? [] : name === "custom" ? custom : name === "picks" ? picks : []);
     const classes = imported?.labels || [...new Set(samples.map(s => s.label))].sort();
     colors = classColors(classes);
     $("#mlCount").textContent = imported ? plural(classes.length,"class","classes") : plural(samples.length,"photo");
-    $("#mlCredits").hidden = dataset.value !== "flowers";
+    $("#mlCredits").hidden = !demos.has(name);
+    const link = $("#mlCredits a");
+    link.textContent = name === "earth" ? "EuroSAT · Sentinel-2 credits ↗" : "Photo credits · CC BY 2.0 ↗";
+    link.href = "https://github.com/Sebby1770/realtime-object-detection-web-app/blob/main/docs/" +
+      (name === "earth" ? "EARTH.md" : "FLOWERS.md");
     $("#mlClasses").replaceChildren(...classes.map(name => {
       const matches = samples.filter(s => s.label === name);
       const cover = matches[dataset.value === "flowers" ? [4,20,18,7,4][classes.indexOf(name)] : 0];
@@ -205,11 +213,11 @@ export function createModelLab({canRead,cameraActive}) {
   }
 
   async function choose(name) {
-    if (name === "flowers" && !demoSamples.length) {
-      const done = await run("Loading flower photos and features…",async signal => {
-        const data = await flowers(signal);
+    if (["flowers","earth"].includes(name) && !demos.has(name)) {
+      const done = await run("Loading images and features…",async signal => {
+        const data = await loadCollection(name,signal);
         signal.throwIfAborted();
-        demoSamples = data;
+        demos.set(name,data);
       });
       if (!done) {
         dataset.value = imported ? "loaded" : "custom";
@@ -321,7 +329,17 @@ export function createModelLab({canRead,cameraActive}) {
   $("#mlClose").onclick = () => dialog.close();
   dialog.onclose = shutdown;
   return {
-    async open({demo=false,custom:own=false,reviewed} = {}) {
+    examples:() => canRead() ? custom.slice() : [],
+    forgetPicks() {
+      if (!picks.length) return;
+      picks = [];
+      if (dataset.value === "picks") {
+        dataset.value = "custom";
+        reset();
+      }
+      dataset.querySelector('[value="picks"]')?.remove();
+    },
+    async open({demo=false,custom:own=false,reviewed,collection="flowers",feedback} = {}) {
       if (dialog.open) return;
       dialog.showModal();
       dialog.scrollTop = 0;
@@ -329,11 +347,15 @@ export function createModelLab({canRead,cameraActive}) {
         result = null;
         dataset.value = "flowers";
       }
-      if (reviewed && canRead()) {
+      if (feedback && canRead()) {
+        picks = feedback;
+        if (!dataset.querySelector('[value="picks"]')) dataset.add(new Option("Atlas feedback","picks"));
+        await choose("picks");
+      } else if (reviewed && canRead()) {
         await choose("custom");
         await add(signal => reviewedInputs(reviewed,signal));
       } else if (demo || own || (!imported && !result)) {
-        const ready = await choose(demo ? "flowers" : own ? "custom" : dataset.value);
+        const ready = await choose(demo ? collection : own ? "custom" : dataset.value);
         if (ready && demo) await train();
       } else {
         renderData();
@@ -345,6 +367,8 @@ export function createModelLab({canRead,cameraActive}) {
       if (dialog.open) dialog.close();
       shutdown();
       custom = [];
+      picks = [];
+      dataset.querySelector('[value="picks"]')?.remove();
       className.value = "";
       $("#mlNames").replaceChildren();
       dataset.value = "flowers";

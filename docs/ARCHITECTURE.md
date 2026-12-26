@@ -1,4 +1,4 @@
-# Architecture (v5.0)
+# Architecture (v5.1)
 
 Realtime Detection is one page that runs in two places. GitHub Pages serves it as static files and detection runs in the tab. The local FastAPI server serves the same `index.html` and adds YOLOv8, the virtual camera bridge, and the copilot. There is no build step: the browser loads ES modules from `static/` directly.
 
@@ -143,6 +143,14 @@ A transaction writes the run manifest and new IndexedDB chunks together. Checkpo
 2. **Box mask** otherwise: feathered rounded rectangles at quarter resolution.
 
 Both go through the same compositor. Invisible fills the person region from the learned plate where the room has been seen, and elsewhere from a push-pull fill of the room's colours. The plate learns only outside the mask and the target boxes, and only after the current source has detections, so it never learns what the person looks like.
+
+## Image Atlas (`static/atlas/`)
+
+[Library ingestion](../static/atlas/library.js) normalises user files and object crops to the Model Lab input geometry. The two public collections include MobileNet features and a hash-checked image atlas. [Retrieval](../static/atlas/retrieval.js) computes the colour descriptor from decoded pixels. Both descriptors are unit vectors. Similarity blends the two cosines at query time.
+
+The [map](../static/atlas/map.js) fits two PCA projections to the current collection and interpolates their coordinates. A deterministic grid assignment separates overlapping tiles. This layout is for navigation only. Queries score all original dimensions directly. [Session state](../static/atlas/session.js) stores the reference, two feedback lists and the mix. Comparing rankings excludes every marked candidate from both lists. A public link encodes only collection positions and display settings. A local reference disables sharing.
+
+Feedback can become a new two-class Model Lab dataset. Its examples preserve source groups and disappear with the Atlas session. Exports retain filenames or rendered crops as described in the [user guide](IMAGE_ATLAS.md). See the [retrieval benchmark](ATLAS_BENCHMARK.md) and the [Earth classification benchmark](EARTH_BENCHMARK.md) for measured limitations.
 
 ## Model Lab (`static/learn/`)
 

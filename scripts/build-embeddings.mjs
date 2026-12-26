@@ -9,14 +9,16 @@ import { EMBEDDER, TASKS_VERSION } from "../static/offline-assets.js";
 
 const root = new URL("../",import.meta.url);
 const folder = new URL("static/learn/",root);
-const atlas = JSON.parse(await readFile(new URL("flowers.json",folder)));
-const jpg = await readFile(new URL("flowers.jpg",folder));
+const name = process.argv.includes("--earth") ? "earth" : "flowers";
+const image = "static/learn/" + name + ".jpg";
+const atlas = JSON.parse(await readFile(new URL(name+".json",folder)));
+const jpg = await readFile(new URL(name+".jpg",folder));
 const hash = createHash("sha256").update(jpg).digest("hex");
-if (hash !== atlas.sha256) throw new Error("Rebuild the flower atlas before computing features.");
+if (hash !== atlas.sha256) throw new Error("Rebuild the image atlas before computing features.");
 const server = createServer(async (req,res) => {
   if (req.url === "/") return res.writeHead(200,{"Content-Type":"text/html"}).end("<!doctype html><title>Extract features</title>");
   const path = req.url.slice(1);
-  if (/^static\/[a-z0-9_/-]+\.js$/.test(path) || path === "static/learn/flowers.jpg") {
+  if (/^static\/[a-z0-9_/-]+\.js$/.test(path) || path === image) {
     try {
       const bytes = await readFile(new URL(path,root));
       return res.writeHead(200,{"Content-Type":path.endsWith(".jpg") ? "image/jpeg" : "text/javascript"}).end(bytes);
@@ -30,10 +32,10 @@ try {
   browser = await chromium.launch(process.env.PLAYWRIGHT_CHROME ? {channel:"chrome"} : {});
   const page = await browser.newPage();
   await page.goto("http://127.0.0.1:" + server.address().port + "/");
-  const features = await page.evaluate(async ({size,columns,samples}) => {
+  const features = await page.evaluate(async ({size,columns,samples,image}) => {
     const {createEncoder, square, DIM, ENCODER} = await import("./static/learn/encoder.js");
     const atlas = new Image();
-    atlas.src = "static/learn/flowers.jpg";
+    atlas.src = image;
     await atlas.decode();
     if (atlas.width !== columns*size || atlas.height !== Math.ceil(samples.length/columns)*size) {
       throw new Error("Atlas dimensions do not match.");
@@ -49,9 +51,9 @@ try {
       });
       return {encoder:ENCODER, dimensions:DIM, vectors};
     } finally { model.close(); }
-  },atlas);
+  },{...atlas,image});
   const file = {atlas:hash, version:TASKS_VERSION, model:EMBEDDER.sha256, ...features};
-  await writeFile(new URL("vectors.json",folder), JSON.stringify(file)+"\n");
+  await writeFile(new URL(name === "earth" ? "earth-vectors.json" : "vectors.json",folder), JSON.stringify(file)+"\n");
   console.log(`Embedded ${file.vectors.length} photographs · ${file.dimensions} dimensions · ${file.encoder}`);
 } finally {
   await browser?.close();
